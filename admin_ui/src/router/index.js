@@ -1,0 +1,123 @@
+import { createRouter, createWebHistory } from 'vue-router'
+
+// 管理员布局和页面（一般版）
+import AdminLayout from '@/views/admin/AdminLayout.vue'
+import DashboardView from '@/views/admin/DashboardView.vue'
+import KnowledgeManage from '@/views/admin/KnowledgeManage.vue'
+import DigitalHumanManage from '@/views/admin/DigitalHumanManage.vue'
+import ReportView from '@/views/admin/ReportView.vue'
+
+// 炫酷版布局和页面（文件名带2）
+import AdminLayout2 from '@/views/admin/AdminLayout2.vue'
+import DashboardView2 from '@/views/admin/DashboardView2.vue'
+import KnowledgeManage2 from '@/views/admin/KnowledgeManage2.vue'
+import DigitalHumanManage2 from '@/views/admin/DigitalHumanManage2.vue'
+import ReportView2 from '@/views/admin/ReportView2.vue'
+
+// 主应用页面
+import ChatWindow from '@/components/ChatWindow.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: ChatWindow,
+    meta: { title: 'AI数字导览' },
+  },
+  // 一般版管理后台
+  {
+    path: '/myadmin',
+    component: AdminLayout,
+    meta: { requiresAdmin: true },
+    children: [
+      { path: '', redirect: '/myadmin/dashboard' },
+      {
+        path: 'dashboard',
+        name: 'AdminDashboard',
+        component: DashboardView,
+        meta: { title: '仪表盘' },
+      },
+      {
+        path: 'knowledge',
+        name: 'AdminKnowledge',
+        component: KnowledgeManage,
+        meta: { title: '知识库管理' },
+      },
+      {
+        path: 'digital-human',
+        name: 'AdminDigitalHuman',
+        component: DigitalHumanManage,
+        meta: { title: '数字人配置' },
+      },
+      { path: 'report', name: 'AdminReport', component: ReportView, meta: { title: '数据分析' } },
+    ],
+  },
+  // 炫酷版管理后台（路径前缀 /myadmin2）
+  {
+    path: '/myadmin2',
+    component: AdminLayout2,
+    meta: { requiresAdmin: true },
+    children: [
+      { path: '', redirect: '/myadmin2/dashboard' },
+      {
+        path: 'dashboard',
+        name: 'AdminDashboard2',
+        component: DashboardView2,
+        meta: { title: '仪表盘' },
+      },
+      {
+        path: 'knowledge',
+        name: 'AdminKnowledge2',
+        component: KnowledgeManage2,
+        meta: { title: '知识库管理' },
+      },
+      {
+        path: 'digital-human',
+        name: 'AdminDigitalHuman2',
+        component: DigitalHumanManage2,
+        meta: { title: '数字人配置' },
+      },
+      { path: 'report', name: 'AdminReport2', component: ReportView2, meta: { title: '数据分析' } },
+    ],
+  },
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/Login.vue'),
+    meta: { title: '登录' },
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+})
+
+// 路由守卫：检查管理员权限（两个版本共用）
+router.beforeEach((to, from, next) => {
+  if (to.matched.some((record) => record.meta.requiresAdmin)) {
+    const userStr = localStorage.getItem('user')
+    if (!userStr) {
+      next('/login')
+      return
+    }
+    try {
+      const user = JSON.parse(userStr)
+      if (!user || !user.is_superuser) {
+        alert('您没有权限访问管理后台')
+        next('/')
+        return
+      }
+    } catch (error) {
+      console.error('解析用户信息失败:', error)
+      next('/login')
+      return
+    }
+  }
+  if (to.meta.title) {
+    document.title = `${to.meta.title} - 管理后台`
+  }
+  next()
+})
+
+export default router

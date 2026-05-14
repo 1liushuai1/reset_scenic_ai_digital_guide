@@ -1,0 +1,80 @@
+from rest_framework import serializers
+from apps.users.models import TUser
+from rest_framework import exceptions
+"""
+    序列化器作用：“把前端传入的原始数据（如 JSON）校验 / 转换后给后端用”，也 “把后端的模型实例（如 OAUser 对象）转换为前端能识别的格式（如 JSON）”。
+    这里是反序列化（校验），作用：前端→后端：校验 / 清洗前端提交的数据
+"""
+class LoginSerializer(serializers.Serializer):
+    telephone = serializers.CharField(required=True)  # 改成telephone！
+    password = serializers.CharField(max_length=20,min_length=6)
+
+    def validate(self,attrs):
+        telephone = attrs.get('telephone')
+        password = attrs.get('password')
+
+        if telephone and password:
+            user = TUser.objects.filter(telephone=telephone).first()  # 用telephone查！
+            if not user:
+                raise serializers.ValidationError('请输入正确手机号！')
+            if not user.check_password(password):
+                raise serializers.ValidationError('请输入正确密码！')
+            attrs['user'] = user
+        else:
+            raise serializers.ValidationError('请传入手机号和密码!')
+        return attrs
+
+
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TUser
+        exclude = ('password','groups','user_permissions')
+
+
+class ResetPwdSerializer(serializers.Serializer):
+    oldpwd = serializers.CharField(max_length=20,min_length=6)
+    pwd1 = serializers.CharField(max_length=20, min_length=6)
+    pwd2 = serializers.CharField(max_length=20, min_length=6)
+
+    def validate(self,attrs):
+        oldpwd = attrs['oldpwd']
+        pwd1 = attrs['pwd1']
+        pwd2 = attrs['pwd2']
+
+        user = self.context['request'].user
+
+        if not user.check_password(oldpwd):
+            raise exceptions.ValidationError("旧密码错误!")
+        if pwd1 != pwd2:
+            raise exceptions.ValidationError("两次密码不一致！")
+
+        return attrs
+
+
+class RegisterSerializer(serializers.Serializer):
+    realname = serializers.CharField(max_length=150, required=True, label="真实姓名")
+    telephone = serializers.CharField(max_length=20, required=True, label="手机号")
+    password = serializers.CharField(max_length=20, min_length=6, write_only=True, label="密码")
+    password2 = serializers.CharField(max_length=20, min_length=6, write_only=True, label="确认密码")
+
+    def validate_telephone(self, value):
+        if TUser.objects.filter(telephone=value).exists():
+            raise serializers.ValidationError("手机号已被注册")
+        return value
+
+    def validate(self, attrs):
+        password = attrs.get('password')
+        password2 = attrs.get('password2')
+        if password != password2:
+            raise serializers.ValidationError("两次密码不一致")
+        return attrs
+
+    def create(self, validated_data):
+        user = TUser.objects.create_user(
+            realname=validated_data['realname'],
+            telephone=validated_data['telephone'],
+            password=validated_data['password']
+        )
+        return user

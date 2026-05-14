@@ -1,0 +1,201 @@
+//在 src/api/admin.js 中封装管理后台 API（基于现有文件优化，函数名按您的要求调整）：
+
+import axios from 'axios'
+
+// 创建 axios 实例
+const api = axios.create({
+  baseURL: '/api/myadmin',
+  timeout: 30000, // 30秒超时
+})
+
+// 请求拦截器：添加认证 token
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = `JWT ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  },
+)
+
+// 响应拦截器：处理认证失败
+api.interceptors.response.use(
+  (response) => response.data,
+  (error) => {
+    if (error.response) {
+      if (error.response.status === 401) {
+        // 未认证，清除本地存储并跳转到登录页
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        window.location.href = '/login'
+      } else if (error.response.status === 403) {
+        // 权限不足
+        console.error('权限不足，需要管理员权限')
+        alert('您没有权限访问管理后台')
+        window.location.href = '/'
+      }
+    }
+    return Promise.reject(error)
+  },
+)
+
+/**
+ * 知识库管理
+ */
+
+/**
+ * 获取知识库列表
+ * @param {Object} params - 查询参数（包含 page, pageSize 等）
+ * @returns {Promise<Object>} 知识库列表数据
+ */
+export const getKnowledgeList = async (params = {}) => {
+  try {
+    const response = await api.get('/knowledge/', {
+      params: {
+        page: params.page || 1,
+        page_size: params.pageSize || 10,
+        ...params,
+      },
+    })
+    return response
+  } catch (error) {
+    console.error('获取知识库列表失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 上传知识文档
+ * @param {FormData} formData - 包含文档数据的 FormData
+ * @returns {Promise<Object>} 上传结果
+ */
+export const uploadKnowledge = async (formData) => {
+  try {
+    const response = await api.post('/knowledge/', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response
+  } catch (error) {
+    console.error('上传知识文档失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 删除知识文档
+ * @param {string|number} id - 文档ID
+ * @returns {Promise<void>}
+ */
+export const deleteKnowledge = async (id) => {
+  try {
+    await api.delete(`/knowledge/${id}/`)
+  } catch (error) {
+    console.error('删除知识文档失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 数字人管理
+ */
+
+/**
+ * 获取数字人配置
+ * @returns {Promise<Object>} 数字人配置信息
+ */
+export const getDigitalHuman = async () => {
+  try {
+    const response = await api.get('/digital_human/')
+    return response
+  } catch (error) {
+    console.error('获取数字人配置失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 更新数字人配置
+ * @param {Object} data - 更新数据
+ * @returns {Promise<Object>} 更新后的配置
+ */
+export const updateDigitalHuman = async (data) => {
+  try {
+    const response = await api.put('/digital_human/1/', data)
+    return response
+  } catch (error) {
+    console.error('更新数字人配置失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 数据报告
+ */
+
+/**
+ * 获取分析报告
+ * @param {Object} params - 查询参数（包含 startDate, endDate 等）
+ * @returns {Promise<Object>} 报告数据
+ */
+export const getReport = async (params = {}) => {
+  try {
+    const response = await api.get('/report/', {
+      params: {
+        start: params.startDate,
+        end: params.endDate,
+        ...params,
+      },
+    })
+    return response
+  } catch (error) {
+    console.error('获取分析报告失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 获取仪表盘数据
+ * @returns {Promise<Object>} 仪表盘数据
+ */
+export const getDashboard = async () => {
+  try {
+    const response = await api.get('/dashboard/')
+    return response
+  } catch (error) {
+    console.error('获取仪表盘数据失败:', error)
+    throw error
+  }
+}
+
+/**
+ * 管理后台智能助手
+ * @param {string} text - 用户输入的指令文本
+ * @returns {Promise<Object>} { action, message, redirect_url }
+ */
+export const sendAssistantMessage = async (text) => {
+  try {
+    const response = await api.post('/assistant/', { text })
+    return response
+  } catch (error) {
+    console.error('助手请求失败:', error)
+    throw error
+  }
+}
+
+// 默认导出所有 API
+export default {
+  getKnowledgeList,
+  uploadKnowledge,
+  deleteKnowledge,
+  getDigitalHuman,
+  updateDigitalHuman,
+  getReport,
+  getDashboard,
+  sendAssistantMessage,
+}

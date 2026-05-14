@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>数字人模型预览</title>
+    <script src="/static/js/live2dcubismcore.min.js"></script>
+    <script src="/static/js/live2d.min.js"></script>
+    <script src="/static/js/pixi.min.js"></script>
+    <script src="/static/js/cubism4.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 80%, #0f172a 100%);
+            width: 100vw;
+            height: 100vh;
+        }
+        #canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .loading-tip {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #94a3b8;
+            font-size: 14px;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            z-index: 10;
+            pointer-events: none;
+        }
+        .error-tip {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ef4444;
+            font-size: 14px;
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            z-index: 10;
+            text-align: center;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingTip" class="loading-tip">⏳ 模型加载中...</div>
+    <canvas id="canvas"></canvas>
+    <script>
+        // ================== 模型路径映射（与 index.html 保持一致） ==================
+        const modelMap = {
+            "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
+            "Hiyori": "/static/model/Hiyori/Hiyori.model3.json",
+            "March7th": "/static/model/March%207th/March%207th.model3.json",
+            "pachan": "/static/model/pachan/pachan.model3.json",
+            "tsumiki": "/static/model/tsumiki/runtime/tsumiki.model3.json",
+            "haru_greeter_pro_jp": "/static/model/haru_greeter_pro_jp/runtime/haru_greeter_t05.model3.json",
+            "miara_pro_en": "/static/model/miara_pro_en/runtime/miara_pro_t03.model3.json",
+            "natori_pro_zh": "/static/model/natori_pro_zh/runtime/natori_pro_t06.model3.json"
+        };
+
+        // ================== 从 URL 参数获取模型标识 ==================
+        const params = new URLSearchParams(window.location.search);
+        const modelName = params.get('model') || 'Hiyori';
+        const modelUrl = modelMap[modelName];
+
+        if (!modelUrl) {
+            document.getElementById('loadingTip').className = 'error-tip';
+            document.getElementById('loadingTip').innerHTML = '❌ 未知模型标识: ' + modelName;
+            throw new Error('Unknown model identifier: ' + modelName);
+        }
+
+        // ================== Live2D 渲染（精简自 index.html） ==================
+        let currentModel = null;
+        let currentApp = null;
+
+        async function switchModel(url) {
+            const w = document.body.clientWidth;
+            const h = document.body.clientHeight;
+
+            if (!currentApp) {
+                currentApp = new PIXI.Application({
+                    view: document.getElementById("canvas"),
+                    autoStart: true,
+                    width: w,
+                    height: h,
+                    backgroundColor: 0x0f172a,
+                    resolution: window.devicePixelRatio || 1
+                });
+            } else {
+                currentApp.renderer.resize(w, h);
+                if (currentModel) currentApp.stage.removeChild(currentModel);
+            }
+
+            try {
+                currentModel = await PIXI.live2d.Live2DModel.from(url);
+                currentApp.stage.addChild(currentModel);
+
+                setTimeout(() => {
+                    let scale = 0.28;
+                    let yOffset = 0.5;
+
+                    if (url.includes("haru")) {
+                        scale = 0.20; yOffset = 0.5;
+                    } else if (url.includes("Hiyori")) {
+                        scale = 0.23; yOffset = 0.5;
+                    } else if (url.includes("March")) {
+                        scale = 0.13; yOffset = 0.5;
+                    } else if (url.includes("tsumiki")) {
+                        scale = 0.21; yOffset = 0.5;
+                    } else if (url.includes("pachan")) {
+                        scale = 0.28; yOffset = 0.5;
+                    } else if (url.includes("natori")) {
+                        scale = 0.13; yOffset = 0.5;
+                    } else if (url.includes("miara")) {
+                        scale = 0.40; yOffset = 0.5;
+                    } else {
+                        scale = 0.50; yOffset = 0.5;
+                    }
+
+                    currentModel.scale.set(scale);
+                    currentModel.anchor.set(0.5, 0.5);
+                    currentModel.position.set(w / 2, h * yOffset);
+
+                    // 隐藏 loading 提示
+                    const tip = document.getElementById('loadingTip');
+                    tip.style.display = 'none';
+                }, 100);
+
+                // 拖拽支持
+                currentModel.buttonMode = true;
+                currentModel.interactive = true;
+                let dragging = false, dragX = 0, dragY = 0;
+
+                currentModel.on("pointerdown", (e) => {
+                    dragging = true;
+                    dragX = e.data.global.x - currentModel.x;
+                    dragY = e.data.global.y - currentModel.y;
+                });
+                currentModel.on("pointermove", (e) => {
+                    if (!dragging) return;
+                    let nx = e.data.global.x - dragX;
+                    let ny = e.data.global.y - dragY;
+                    currentModel.x = Math.max(0, Math.min(nx, w));
+                    currentModel.y = Math.max(0, Math.min(ny, h));
+                });
+                currentModel.on("pointerup", () => dragging = false);
+                currentModel.on("pointerupoutside", () => dragging = false);
+
+            } catch (e) {
+                console.error("预览模型加载失败:", e);
+                const tip = document.getElementById('loadingTip');
+                tip.className = 'error-tip';
+                tip.innerHTML = '❌ 模型加载失败<br><span style="font-size:12px;color:#94a3b8;">' + e.message + '</span>';
+            }
+        }
+
+        // ================== 窗口大小变化自适应 ==================
+        window.addEventListener("resize", () => {
+            if (currentApp && currentModel) {
+                const w = document.body.clientWidth;
+                const h = document.body.clientHeight;
+                currentApp.renderer.resize(w, h);
+                currentModel.position.set(w / 2, h * 0.5);
+            }
+        });
+
+        // ================== 启动 ==================
+        switchModel(modelUrl);
+    </script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(rm:*)",
+      "Bash(python manage.py makemigrations chat)",
+      "Bash(python manage.py migrate)",
+      "Bash(npm install:*)",
+      "Bash(ls -d */)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\" http://127.0.0.1:8000/api/chat/start/)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\" http://127.0.0.1:5000/api/tts)",
+      "Bash(curl:*)",
+      "Bash(netstat -ano)",
+      "Bash(tasklist //FI \"PID eq 52048\" //FO TABLE)",
+      "Bash(tasklist //FI \"PID eq 26360\" //FO TABLE)",
+      "Bash(tasklist //FI \"PID eq 54420\" //FO TABLE)",
+      "Bash(backend/.venv/Scripts/pip list:*)",
+      "Bash(digital_human/.venv/Scripts/pip list:*)",
+      "Bash(backend/.venv/Scripts/python.exe:*)",
+      "Bash(digital_human/.venv/Scripts/python.exe:*)",
+      "Bash(python:*)",
+      "Bash(uv:*)"
+    ]
+  }
+}

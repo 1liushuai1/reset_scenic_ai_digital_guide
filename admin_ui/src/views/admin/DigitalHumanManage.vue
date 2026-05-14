@@ -1,0 +1,359 @@
+<template>
+  <div class="digital-human-manage">
+    <div class="page-header">
+      <h2>数字人配置</h2>
+      <p>配置数字人模型和语音合成参数</p>
+    </div>
+
+    <el-card class="config-card">
+      <template #header>
+        <div class="card-header">
+          <span>配置编辑</span>
+        </div>
+      </template>
+
+      <el-form
+        ref="formRef"
+        :model="formData"
+        :rules="formRules"
+        label-width="120px"
+        v-loading="loading"
+      >
+        <el-form-item label="数字人模型" prop="model_identifier">
+          <el-select
+            v-model="formData.model_identifier"
+            placeholder="请选择数字人模型"
+            style="width: 300px"
+          >
+            <el-option
+              v-for="item in modelOptions"
+              :key="item.value"
+              :label="item.label"
+              :value="item.value"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="语音音色" prop="voice_id">
+          <div class="voice-select-wrapper">
+            <el-select
+              v-model="formData.voice_id"
+              placeholder="请选择语音音色"
+              style="width: 300px"
+            >
+              <el-option
+                v-for="item in voiceOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+            <el-button
+              size="small"
+              :type="voicePlaying ? 'warning' : 'default'"
+              :loading="voiceLoading"
+              :icon="Headset"
+              @click="previewVoice"
+            >
+              {{ voicePlaying ? '播放中' : '试听' }}
+            </el-button>
+          </div>
+          <div class="form-tip">点击「试听」播放预览音色</div>
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" @click="handleSave" :loading="saving">
+            {{ saving ? '保存中...' : '保存配置' }}
+          </el-button>
+          <el-button @click="handleReset">重置</el-button>
+          <el-button @click="fetchConfig">刷新配置</el-button>
+        </el-form-item>
+      </el-form>
+
+      <div class="current-config" v-if="currentConfig">
+        <h3>当前配置</h3>
+        <el-descriptions border :column="2">
+          <el-descriptions-item label="数字人模型">
+            {{ getModelLabel(currentConfig.model_identifier) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="语音音色">
+            {{ getVoiceLabel(currentConfig.voice_id) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="更新时间" v-if="currentConfig.updated_at">
+            {{ formatDateTime(currentConfig.updated_at) }}
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
+    </el-card>
+
+    <!-- 只保留模型预览，占满整行 -->
+    <el-card class="preview-card">
+      <template #header>
+        <div class="card-header">
+          <span>数字人模型预览</span>
+        </div>
+      </template>
+      <div class="model-preview-full">
+        <h4>当前预览：{{ getModelLabel(formData.model_identifier) }}</h4>
+        <div class="preview-iframe-wrapper">
+          <iframe
+            :src="previewIframeSrc"
+            frameborder="0"
+            width="100%"
+            height="950px"
+            scrolling="no"
+          ></iframe>
+        </div>
+      </div>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted, watch } from 'vue'
+import { ElMessage } from 'element-plus'
+import { Headset } from '@element-plus/icons-vue'
+import { getDigitalHuman, updateDigitalHuman } from '@/api/admin.js'
+
+const formRef = ref()
+const loading = ref(false)
+const saving = ref(false)
+const currentConfig = ref(null)
+
+const formData = reactive({
+  model_identifier: 'kei_vowels_pro',
+  voice_id: 'zh-CN-XiaoxiaoNeural',
+})
+
+// 音色试听
+const voicePlaying = ref(false)
+const voiceLoading = ref(false)
+let currentAudio = null
+
+const previewVoice = () => {
+  if (currentAudio) {
+    currentAudio.pause()
+    currentAudio = null
+    voicePlaying.value = false
+    voiceLoading.value = false
+    return
+  }
+
+  const voiceId = formData.voice_id
+  const audioUrl = `http://127.0.0.1:5000/static/preview/${voiceId}.mp3`
+  voiceLoading.value = true
+  const audio = new Audio(audioUrl)
+
+  audio.onerror = () => {
+    voiceLoading.value = false
+    voicePlaying.value = false
+    currentAudio = null
+    ElMessage.warning('暂无可试听音频')
+  }
+
+  audio.onended = () => {
+    voicePlaying.value = false
+    voiceLoading.value = false
+    currentAudio = null
+  }
+
+  audio
+    .play()
+    .then(() => {
+      voiceLoading.value = false
+      voicePlaying.value = true
+    })
+    .catch(() => {
+      voiceLoading.value = false
+      voicePlaying.value = false
+      currentAudio = null
+      ElMessage.warning('音频播放失败')
+    })
+
+  currentAudio = audio
+}
+
+watch(
+  () => formData.voice_id,
+  () => {
+    if (currentAudio) {
+      currentAudio.pause()
+      currentAudio = null
+      voicePlaying.value = false
+      voiceLoading.value = false
+    }
+  },
+)
+
+// 模型预览
+const FLASK_BASE = 'http://127.0.0.1:5000'
+const previewIframeSrc = ref(
+  `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`,
+)
+
+watch(
+  () => formData.model_identifier,
+  () => {
+    previewIframeSrc.value = `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`
+  },
+)
+
+const formRules = {
+  model_identifier: [{ required: true, message: '请选择数字人模型', trigger: 'change' }],
+  voice_id: [{ required: true, message: '请选择语音音色', trigger: 'change' }],
+}
+
+const modelOptions = [
+  { value: 'kei_vowels_pro', label: 'Kei Vowels Pro' },
+  { value: 'Hiyori', label: 'Hiyori' },
+  { value: 'March7th', label: 'March7th' },
+  { value: 'pachan', label: 'Pachan' },
+  { value: 'tsumiki', label: 'Tsumiki' },
+  { value: 'haru_greeter_pro_jp', label: 'Haru Greeter Pro JP' },
+  { value: 'miara_pro_en', label: 'Miara Pro EN' },
+  { value: 'natori_pro_zh', label: 'Natori Pro ZH' },
+]
+
+const voiceOptions = [
+  { value: 'zh-CN-XiaoxiaoNeural', label: '晓晓 - 女声 (zh-CN-XiaoxiaoNeural)' },
+  { value: 'zh-CN-XiaoyiNeural', label: '晓伊 - 女声 (zh-CN-XiaoyiNeural)' },
+  { value: 'zh-CN-YunxiNeural', label: '云希 - 男声 (zh-CN-YunxiNeural)' },
+  { value: 'zh-CN-YunjianNeural', label: '云健 - 新闻男声 (zh-CN-YunjianNeural)' },
+  { value: 'zh-CN-YunyangNeural', label: '云扬 - 男声 (zh-CN-YunyangNeural)' },
+]
+
+const fetchConfig = async () => {
+  loading.value = true
+  try {
+    const res = await getDigitalHuman()
+    currentConfig.value = res
+    formData.model_identifier = res.model_identifier || 'kei_vowels_pro'
+    formData.voice_id = res.voice_id || 'zh-CN-XiaoxiaoNeural'
+    ElMessage.success('配置获取成功')
+  } catch (err) {
+    ElMessage.error('获取失败：' + err.message)
+  } finally {
+    loading.value = false
+  }
+}
+
+const handleSave = async () => {
+  try {
+    await formRef.value.validate()
+  } catch {
+    ElMessage.error('请完成配置')
+    return
+  }
+  saving.value = true
+  try {
+    const res = await updateDigitalHuman(formData)
+    currentConfig.value = res
+    ElMessage.success('保存成功')
+  } catch (err) {
+    ElMessage.error('保存失败：' + err.message)
+  } finally {
+    saving.value = false
+  }
+}
+
+const handleReset = () => {
+  if (currentConfig.value) {
+    formData.model_identifier = currentConfig.value.model_identifier
+    formData.voice_id = currentConfig.value.voice_id
+  } else {
+    formData.model_identifier = 'kei_vowels_pro'
+    formData.voice_id = 'zh-CN-XiaoxiaoNeural'
+  }
+  ElMessage.info('已重置')
+}
+
+const getModelLabel = (val) => {
+  const m = modelOptions.find((x) => x.value === val)
+  return m ? m.label : val
+}
+
+const getVoiceLabel = (val) => {
+  const v = voiceOptions.find((x) => x.value === val)
+  return v ? v.label : val
+}
+
+const formatDateTime = (dt) => (dt ? new Date(dt).toLocaleString('zh-CN') : '-')
+
+onMounted(() => {
+  fetchConfig()
+})
+</script>
+
+<style scoped>
+.digital-human-manage {
+  padding: 20px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0 0 8px 0;
+  font-size: 24px;
+  color: #303133;
+}
+
+.page-header p {
+  margin: 0;
+  color: #909399;
+  font-size: 14px;
+}
+
+.config-card {
+  margin-bottom: 24px;
+}
+
+.form-tip {
+  margin-top: 8px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.current-config {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid #e6e6e6;
+}
+
+.current-config h3 {
+  margin: 0 0 15px 0;
+  font-size: 16px;
+  color: #303133;
+}
+
+/* 模型预览全屏 */
+.model-preview-full {
+  width: 100%;
+}
+
+.model-preview-full h4 {
+  margin: 0 0 15px 0;
+  font-size: 16px;
+  color: #303133;
+}
+
+.preview-iframe-wrapper {
+  border: 1px solid #dcdfe6;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0f172a;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+.preview-iframe-wrapper iframe {
+  display: block;
+  width: 100%;
+}
+
+.voice-select-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+</style>

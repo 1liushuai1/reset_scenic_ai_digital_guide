@@ -1,0 +1,32 @@
+{
+  "_comment": "所有路径均相对于本配置文件所在目录。修改 cwd / venv 即可适配不同环境。",
+  "services": {
+    "django": {
+      "name": "Django 后端",
+      "enabled": true,
+      "cwd": "backend",
+      "venv": ".venv",
+      "command": ["manage.py", "runserver", "0.0.0.0:8000"],
+      "port": 8000,
+      "log": "django.log"
+    },
+    "flask": {
+      "name": "Flask 数字人",
+      "enabled": true,
+      "cwd": "digital_human",
+      "venv": ".venv",
+      "command": ["app.py"],
+      "port": 5000,
+      "log": "flask.log"
+    },
+    "frontend": {
+      "name": "Vue 前端",
+      "enabled": true,
+      "cwd": "admin_ui",
+      "venv": null,
+      "command": ["npm", "run", "dev"],
+      "port": 3000,
+      "log": "frontend.log"
+    }
+  }
+}

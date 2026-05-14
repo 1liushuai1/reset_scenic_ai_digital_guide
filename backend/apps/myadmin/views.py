@@ -1,0 +1,512 @@
+import os
+import jieba
+from datetime import datetime, timedelta
+from django.conf import settings
+from django.db.models import Count, Avg, Q
+from django.utils import timezone
+from rest_framework import viewsets, status, views
+from rest_framework.decorators import action
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.renderers import JSONRenderer
+from .models import KnowledgeDocument, DigitalHumanConfig
+from .serializers import (
+    KnowledgeDocumentSerializer,
+    DigitalHumanConfigSerializer,
+    DocumentUploadSerializer
+)
+from .permissions import IsSuperUser
+from apps.chat.models import Session, Interaction
+import   logging
+
+logger = logging.getLogger(__name__)
+
+
+class KnowledgeDocumentViewSet(viewsets.ModelViewSet):
+    """
+    知识库文档管理视图集
+    仅允许超级用户访问
+    支持列表、创建、删除操作
+    """
+    queryset = KnowledgeDocument.objects.all()
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def get_serializer_class(self):
+        """根据请求方法选择序列化器"""
+        if self.action == 'create':
+            return DocumentUploadSerializer
+        return KnowledgeDocumentSerializer
+
+    def list(self, request, *args, **kwargs):
+        """获取文档列表"""
+        queryset = self.filter_queryset(self.get_queryset())
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        """上传文档并添加到知识库"""
+        serializer = DocumentUploadSerializer(data=request.data)
+        if serializer.is_valid():
+            try:
+                # 获取上传的文件
+                uploaded_file = serializer.validated_data['file']
+                title = serializer.validated_data['title']
+                category = serializer.validated_data['category']
+                tags = serializer.validated_data.get('tags', [])
+
+                # 创建 media/knowledge 目录（如果不存在）
+                knowledge_dir = os.path.join(settings.MEDIA_ROOT, 'knowledge')
+                os.makedirs(knowledge_dir, exist_ok=True)
+
+                # 生成唯一文件名
+                import uuid
+                file_ext = os.path.splitext(uploaded_file.name)[1]
+                filename = f"{uuid.uuid4().hex}{file_ext}"
+                file_path = os.path.join(knowledge_dir, filename)
+
+                # 保存文件
+                with open(file_path, 'wb+') as destination:
+                    for chunk in uploaded_file.chunks():
+                        destination.write(chunk)
+
+                # 创建文档记录（状态为pending）
+                document = KnowledgeDocument.objects.create(
+                    title=title,
+                    category=category,
+                    tags=tags,
+                    file_path=file_path,
+                    status='pending',
+                    created_by=request.user
+                )
+
+                try:
+                    # 调用 RAG 服务添加文档
+                    from rag_service import get_rag_service
+                    rag_service = get_rag_service()
+                    rag_service.add_document(file_path, doc_id=str(document.id))
+
+                    # 更新文档状态为已完成
+                    document.status = 'completed'
+                    document.save()
+
+                    # 序列化返回结果
+                    result_serializer = KnowledgeDocumentSerializer(document)
+                    return Response(result_serializer.data, status=status.HTTP_201_CREATED)
+
+                except Exception as e:
+                    # 处理失败，更新状态为错误
+                    document.status = 'error'
+                    document.save()
+                    logger.error(f'RAG服务添加文档失败: {str(e)}')
+                    return Response(
+                        {'error': f'文档添加失败: {str(e)}'},
+                        status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                    )
+
+            except Exception as e:
+                logger.error(f'文档上传失败: {str(e)}')
+                return Response(
+                    {'error': f'文档上传失败: {str(e)}'},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR
+                )
+        else:
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def destroy(self, request, *args, **kwargs):
+        """删除文档（同步清理向量库和物理文件）"""
+        instance = self.get_object()
+        doc_id = str(instance.id)
+        file_path = instance.file_path
+
+        # 步骤1：先清理向量库（优先按 doc_id 删除）
+        try:
+            from rag_service import get_rag_service
+            rag_service = get_rag_service()
+            rag_service.delete_document(doc_id=doc_id)
+            logger.info(f"向量库清理完成: doc_id={doc_id}")
+        except Exception as e:
+            logger.warning(f"向量库清理失败（不影响后续操作）: {e}")
+
+        # 步骤2：删除物理文件
+        if file_path and os.path.exists(file_path):
+            try:
+                os.remove(file_path)
+                logger.info(f"已删除物理文件: {file_path}")
+            except Exception as e:
+                logger.error(f"物理文件删除失败（继续删除数据库记录）: {e}")
+
+        # 步骤3：删除数据库记录
+        try:
+            instance.delete()
+            logger.info(f"已删除数据库记录: id={doc_id}")
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except Exception as e:
+            logger.error(f"数据库记录删除失败: {str(e)}")
+            return Response(
+                {'error': f'文档删除失败: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class DigitalHumanConfigViewSet(viewsets.ModelViewSet):
+    """
+    数字人配置管理视图集（单例）
+    明确只返回 JSON，避免 BrowsableAPIRenderer 的任何干扰
+    """
+    serializer_class = DigitalHumanConfigSerializer
+    renderer_classes = [JSONRenderer]
+    http_method_names = ['get', 'put', 'patch']
+
+    def get_permissions(self):
+        from rest_framework.permissions import AllowAny
+        if self.action in ['list', 'retrieve']:
+            return [AllowAny()]
+        return [IsAuthenticated(), IsSuperUser()]
+
+    def get_object(self):
+        return DigitalHumanConfig.get_singleton()
+
+    def list(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        logger.info(f"[DigitalHumanConfig] GET list 返回配置: model={serializer.data.get('model_identifier')}, voice={serializer.data.get('voice_id')}")
+        return Response(serializer.data)
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance)
+        logger.info(f"[DigitalHumanConfig] GET retrieve 返回配置: model={serializer.data.get('model_identifier')}, voice={serializer.data.get('voice_id')}")
+        return Response(serializer.data)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=False)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def partial_update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        serializer = self.get_serializer(instance, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ReportView(views.APIView):
+    """
+    数据分析报告视图
+    统计高频问题、情感趋势等
+    """
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def get(self, request):
+        """生成分析报告"""
+        # 获取查询参数
+        start_date = request.query_params.get('start')
+        end_date = request.query_params.get('end')
+
+        # 设置日期范围（默认最近7天）
+        if not start_date or not end_date:
+            end_date = timezone.now().date()
+            start_date = end_date - timedelta(days=7)
+        else:
+            try:
+                start_date = datetime.strptime(start_date, '%Y-%m-%d').date()
+                end_date = datetime.strptime(end_date, '%Y-%m-%d').date()
+            except ValueError:
+                return Response(
+                    {'error': '日期格式错误，请使用YYYY-MM-DD格式'},
+                    status=status.HTTP_400_BAD_REQUEST
+                )
+
+        # 确保结束日期不小于开始日期
+        if end_date < start_date:
+            return Response(
+                {'error': '结束日期不能早于开始日期'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            # 1. 高频问题统计（使用jieba分词）
+            interactions = Interaction.objects.filter(
+                created_at__date__range=[start_date, end_date]
+            ).exclude(input_content__isnull=True).exclude(input_content='')
+
+            # 收集所有输入内容
+            all_text = ' '.join([interaction.input_content for interaction in interactions])
+
+            # 使用jieba分词并统计词频
+            words = jieba.cut(all_text)
+            from collections import Counter
+            word_freq = Counter(words)
+
+            # 过滤停用词和短词
+            stop_words = {'的', '了', '在', '是', '我', '有', '和', '就', '不', '人', '都', '一', '一个', '上', '也', '很', '到', '说', '要', '去', '你', '会', '着', '没有', '看', '好', '问', '吗', '呢', '啊', '呀'}
+            filtered_words = {word: count for word, count in word_freq.items()
+                             if word not in stop_words and len(word) > 1 and count > 1}
+
+            # 取前20个高频词
+            hot_topics = [{'word': word, 'count': count}
+                         for word, count in sorted(filtered_words.items(),
+                                                  key=lambda x: x[1], reverse=True)[:20]]
+
+            # 2. 情感趋势分析（按日期和情感标签分组）
+            emotion_trend_data = Interaction.objects.filter(
+                created_at__date__range=[start_date, end_date],
+                emotion_label__isnull=False
+            ).exclude(emotion_label='').values('created_at__date', 'emotion_label').annotate(
+                count=Count('id')
+            ).order_by('created_at__date')
+
+            # 格式化为前端需要的格式
+            emotion_trend = {}
+            for item in emotion_trend_data:
+                date_str = item['created_at__date'].strftime('%Y-%m-%d')
+                emotion = item['emotion_label']
+                count = item['count']
+
+                if date_str not in emotion_trend:
+                    emotion_trend[date_str] = {}
+                emotion_trend[date_str][emotion] = count
+
+            # 3. 生成建议
+            suggestions = self._generate_suggestions(interactions, hot_topics, emotion_trend)
+
+            # 返回结果
+            return Response({
+                'date_range': {
+                    'start': start_date.strftime('%Y-%m-%d'),
+                    'end': end_date.strftime('%Y-%m-%d')
+                },
+                'hot_topics': hot_topics,
+                'emotion_trend': emotion_trend,
+                'suggestions': suggestions
+            })
+
+        except Exception as e:
+            logger.error(f'生成报告失败: {str(e)}')
+            return Response(
+                {'error': f'生成报告失败: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+    def _generate_suggestions(self, interactions, hot_topics, emotion_trend):
+        """生成分析建议"""
+        suggestions = []
+
+        # 基于高频话题的建议
+        if hot_topics:
+            top_topic = hot_topics[0]['word']
+            suggestions.append(f"用户最关注的话题是「{top_topic}」，建议在知识库中增加相关内容。")
+
+        # 基于情感分布的建议
+        emotion_counts = {}
+        for date_data in emotion_trend.values():
+            for emotion, count in date_data.items():
+                emotion_counts[emotion] = emotion_counts.get(emotion, 0) + count
+
+        if emotion_counts:
+            dominant_emotion = max(emotion_counts.items(), key=lambda x: x[1])[0]
+            suggestions.append(f"用户情感以「{dominant_emotion}」为主，可优化回答策略以提升用户体验。")
+
+        # 基于交互数量的建议
+        total_interactions = interactions.count()
+        if total_interactions > 100:
+            suggestions.append(f"近期用户交互活跃（共{total_interactions}次），系统运行良好。")
+        elif total_interactions < 10:
+            suggestions.append("近期用户交互较少，建议推广系统使用。")
+
+        # 默认建议
+        if not suggestions:
+            suggestions.append("数据量较少，建议收集更多用户反馈进行分析。")
+
+        return suggestions
+
+
+class AdminAssistantView(views.APIView):
+    """
+    管理后台自然语言助手（规则匹配版）
+    接受 POST { text: "用户输入" }，基于关键词匹配返回对应指令
+    """
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def post(self, request):
+        text = (request.data.get('text', '') or '').strip()
+        if not text:
+            return Response(
+                {'error': '请输入指令内容'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        today = timezone.now().date()
+
+        # a) 今日访问量
+        if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
+            count = Session.objects.filter(start_time__date=today).count()
+            return Response({
+                'action': 'show_message',
+                'message': f'今日访问人次为 {count} 人',
+            })
+
+        # b) 上周报告
+        if any(kw in text for kw in ('上周报告', '上周数据')):
+            today_weekday = today.weekday()  # 周一=0, 周日=6
+            last_monday = today - timedelta(days=today_weekday + 7)
+            last_sunday = last_monday + timedelta(days=6)
+            start_str = last_monday.strftime('%Y-%m-%d')
+            end_str = last_sunday.strftime('%Y-%m-%d')
+            return Response({
+                'action': 'redirect',
+                'redirect_url': f'/myadmin/report?start={start_str}&end={end_str}',
+                'message': f'已为您跳转到上周数据分析报告（{start_str} ~ {end_str}）',
+            })
+
+        # c) 导出情感报告
+        if any(kw in text for kw in ('导出情感报告', '导出 excel', '导出数据', '导出报告', '导出Excel')):
+            return Response({
+                'action': 'trigger_export',
+                'message': '正在为您导出情感报告，请查看下载文件',
+            })
+
+        # d) 热门问题 / 高频问题
+        if any(kw in text for kw in ('热门问题', '高频问题', '热门', '高频')):
+            hot = (
+                Interaction.objects
+                .filter(created_at__date=today)
+                .exclude(input_content__isnull=True)
+                .exclude(input_content='')
+                .values('input_content')
+                .annotate(count=Count('id'))
+                .order_by('-count')[:3]
+            )
+            if hot:
+                lines = ['今日热门问题 Top3：']
+                for idx, item in enumerate(hot, 1):
+                    q = item['input_content'][:40] + ('...' if len(item['input_content']) > 40 else '')
+                    lines.append(f"{idx}. {q}（{item['count']}次）")
+                msg = '\n'.join(lines)
+            else:
+                msg = '今日暂无交互数据'
+            return Response({
+                'action': 'show_message',
+                'message': msg,
+            })
+
+        # e) 默认帮助
+        return Response({
+            'action': 'show_message',
+            'message': (
+                '您好，我是管理后台小助手，目前支持以下指令：\n'
+                '1. "今日访问量" — 查看今日访问人次\n'
+                '2. "上周报告" — 跳转到上周数据分析报告\n'
+                '3. "导出情感报告" — 导出当前数据报告\n'
+                '4. "热门问题" — 查看今日高频问题 Top3'
+            ),
+        })
+
+
+class DashboardView(views.APIView):
+    """
+    管理后台仪表盘视图
+    展示今日/本周访问人次、热门问题、满意度趋势等
+    """
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def get(self, request):
+        """获取仪表盘数据"""
+        try:
+            today = timezone.now().date()
+            yesterday = today - timedelta(days=1)
+            week_ago = today - timedelta(days=7)
+            two_weeks_ago = today - timedelta(days=14)
+
+            # 1. 今日访问人次（独立会话数）
+            today_sessions = Session.objects.filter(start_time__date=today)
+            today_visitors = today_sessions.count()
+
+            # 1a. 昨日访问人次（环比基准）
+            yesterday_sessions = Session.objects.filter(start_time__date=yesterday)
+            yesterday_visitors = yesterday_sessions.count()
+
+            # 2. 本周访问人次
+            week_sessions = Session.objects.filter(start_time__date__gte=week_ago)
+            week_visitors = week_sessions.count()
+
+            # 2a. 上周访问人次（环比基准）
+            last_week_sessions = Session.objects.filter(
+                start_time__date__gte=two_weeks_ago,
+                start_time__date__lt=week_ago
+            )
+            last_week_visitors = last_week_sessions.count()
+
+            # 3. 今日互动
+            today_interactions = Interaction.objects.filter(created_at__date=today)
+            today_interaction_count = today_interactions.count()
+
+            # 3a. 昨日互动
+            yesterday_interactions = Interaction.objects.filter(created_at__date=yesterday)
+            yesterday_interaction_count = yesterday_interactions.count()
+
+            # 4. 热门问题（按输入内容分组统计）
+            hot_questions_data = today_interactions.exclude(input_content__isnull=True).exclude(input_content='').values(
+                'input_content'
+            ).annotate(
+                count=Count('id')
+            ).order_by('-count')[:5]
+
+            hot_questions = [
+                {'question': item['input_content'][:50] + ('...' if len(item['input_content']) > 50 else ''),
+                 'count': item['count']}
+                for item in hot_questions_data
+            ]
+
+            # 5. 满意度趋势（按日期平均延迟）
+            satisfaction_data = Interaction.objects.filter(
+                created_at__date__gte=week_ago,
+                latency_ms__isnull=False
+            ).values('created_at__date').annotate(
+                avg_latency=Avg('latency_ms'),
+                interaction_count=Count('id')
+            ).order_by('created_at__date')
+
+            satisfaction_trend = [
+                {
+                    'date': item['created_at__date'].strftime('%Y-%m-%d'),
+                    'avg_latency': round(item['avg_latency'], 2),
+                    'interaction_count': item['interaction_count']
+                }
+                for item in satisfaction_data
+            ]
+
+            # 5a. 今日平均延迟
+            today_latency = today_interactions.filter(
+                latency_ms__isnull=False
+            ).aggregate(avg=Avg('latency_ms'))['avg']
+
+            # 5b. 昨日平均延迟（环比基准）
+            yesterday_latency = yesterday_interactions.filter(
+                latency_ms__isnull=False
+            ).aggregate(avg=Avg('latency_ms'))['avg']
+
+            return Response({
+                'today_visitors': today_visitors,
+                'yesterday_visitors': yesterday_visitors,
+                'week_visitors': week_visitors,
+                'last_week_visitors': last_week_visitors,
+                'today_interaction_count': today_interaction_count,
+                'yesterday_interaction_count': yesterday_interaction_count,
+                'today_avg_latency': round(today_latency, 2) if today_latency is not None else None,
+                'yesterday_avg_latency': round(yesterday_latency, 2) if yesterday_latency is not None else None,
+                'hot_questions': hot_questions,
+                'satisfaction_trend': satisfaction_trend,
+            })
+
+        except Exception as e:
+            logger.error(f'获取仪表盘数据失败: {str(e)}')
+            return Response(
+                {'error': f'获取仪表盘数据失败: {str(e)}'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
