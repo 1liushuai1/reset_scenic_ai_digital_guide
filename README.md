@@ -1,0 +1,2 @@
+# reset_scenic_ai_digital_guide
+重制版数字人景区导览
