@@ -57,6 +57,9 @@ huggingface/
 # ffmpeg 二进制（应在 README 中说明安装方式）
 ffmpeg/
 
+# Live2D 模型文件（通过 download_models.py 从 OSS 下载）
+digital_human/static/model/
+
 # ========================================
 # IDE / 编辑器
 # ========================================
