@@ -1,103 +1,185 @@
 """
-下载 Live2D 模型文件（从阿里云 OSS 公共读桶）
+项目依赖一键下载脚本
 
 用法:
-    python download_models.py
+    python download_models.py                  # 下载 Live2D 模型（从阿里云 OSS）
+    python download_models.py --ffmpeg         # 额外下载 ffmpeg（跨平台）
+    python download_models.py --redis          # 额外下载 Redis（跨平台）
+    python download_models.py --all            # 下载全部依赖
 
-第一次运行前，先修改下面的 OSS_BASE_URL 为你的桶地址。
-脚本会自动下载 manifest.json（文件清单），然后逐个下载模型文件。
-已存在的文件会自动跳过，支持断点续传。
+说明:
+    - Live2D 模型: 从 OSS 公共读桶下载
+    - ffmpeg: 根据当前平台自动选择下载源
+    - Redis: Windows 自动下载 tporadowski 移植版，Linux/Mac 引导安装
+    - HuggingFace 模型 (BAAI/bge-small-zh): 首次运行后端时由
+      sentence-transformers 库自动从 HuggingFace Hub 下载，无需手动处理
 """
+
 import os
+import sys
 import json
+import time
 import urllib.request
 import urllib.parse
 import urllib.error
-import sys
-import time
 import argparse
+import zipfile
+import platform
 
 # ============================================================
-# 这里改成你自己的 OSS 公共读地址
-# 格式: https://<bucket>.oss-<region>.aliyuncs.com/digital_human/static/model
+# 路径配置（均相对于脚本所在项目根目录）
 # ============================================================
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+LIVE2D_TARGET = os.path.join(SCRIPT_DIR, "digital_human", "static", "model")
+FFMPEG_TARGET = os.path.join(SCRIPT_DIR, "digital_human", "ffmpeg", "bin")
+REDIS_TARGET = os.path.join(SCRIPT_DIR, "redis")
+
+# OSS 公共读地址
 OSS_BASE_URL = "https://live2d-model-ceshi.oss-cn-wuhan-lr.aliyuncs.com/model"
 
-# 模型下载到哪个目录（相对于脚本所在目录）
-TARGET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "digital_human", "static", "model")
 
 # ============================================================
+# 工具函数
+# ============================================================
 
-def download_file(url, dest_path, expected_size=None):
-    """下载单个文件，显示进度条"""
+def download_with_progress(url, dest_path):
+    """下载单个文件，显示进度条；已存在则跳过"""
     os.makedirs(os.path.dirname(dest_path), exist_ok=True)
 
-    # 检查是否已存在
     if os.path.exists(dest_path):
-        actual_size = os.path.getsize(dest_path)
-        if expected_size and actual_size == expected_size:
-            print(f"  [跳过] {os.path.basename(dest_path)} (已存在)")
-            return True
-        elif not expected_size:
-            print(f"  [跳过] {os.path.basename(dest_path)} (已存在)")
-            return True
-        else:
-            print(f"  [覆盖] {os.path.basename(dest_path)} (大小不匹配)")
+        print(f"  [跳过] {os.path.basename(dest_path)} (已存在)")
+        return True
 
-    # URL 编码（处理空格等特殊字符）
     encoded_url = urllib.parse.quote(url, safe=":/?=&")
 
-    max_retries = 3
-    for attempt in range(max_retries):
+    for attempt in range(3):
         try:
             req = urllib.request.Request(encoded_url)
-            req.add_header("User-Agent", "Live2D-Model-Downloader/1.0")
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = resp.read()
+            req.add_header("User-Agent", "ScenicAI-Setup/1.0")
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                total = int(resp.headers.get("Content-Length", 0))
+                data = bytearray()
+                downloaded = 0
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    data.extend(chunk)
+                    downloaded += len(chunk)
+                    if total > 0:
+                        pct = downloaded / total * 100
+                        mb = downloaded / 1024 / 1024
+                        total_mb = total / 1024 / 1024
+                        print(f"\r  {pct:.0f}% ({mb:.1f}/{total_mb:.1f} MB)", end="", flush=True)
                 with open(dest_path, "wb") as f:
                     f.write(data)
-            return True
+                if total > 0:
+                    print()
+                return True
         except Exception as e:
-            if attempt < max_retries - 1:
-                print(f"    重试 {attempt + 2}/{max_retries}...")
-                time.sleep(1)
+            if attempt < 2:
+                print(f"\n    重试 {attempt + 2}/3...")
+                time.sleep(2)
             else:
-                print(f"  [失败] {os.path.basename(dest_path)}: {e}")
+                print(f"\n  [失败] {os.path.basename(dest_path)}: {e}")
                 return False
     return False
 
 
-def main():
-    parser = argparse.ArgumentParser(description="下载 Live2D 模型文件")
-    parser.add_argument("--url", help="OSS 公共读地址（覆盖脚本中的默认值）")
-    parser.add_argument("--force", action="store_true", help="强制重新下载所有文件")
-    args = parser.parse_args()
+def _extract_zip_find(src_path, find_binaries, dest_dir):
+    """解压 zip 并提取匹配的二进制文件到 dest_dir"""
+    os.makedirs(dest_dir, exist_ok=True)
 
-    base_url = (args.url or OSS_BASE_URL).rstrip("/")
+    with zipfile.ZipFile(src_path, "r") as zf:
+        found = {}
+        for member in zf.namelist():
+            basename = os.path.basename(member)
+            if basename in find_binaries and not member.endswith("/"):
+                found[basename] = member
+
+        if not found:
+            print(f"  ⚠️ 压缩包中未找到目标文件")
+            print(f"  压缩包内容（前20条）:")
+            for m in zf.namelist()[:20]:
+                print(f"    {m}")
+            return []
+
+        for basename, member_path in found.items():
+            dest = os.path.join(dest_dir, basename)
+            with zf.open(member_path) as src:
+                with open(dest, "wb") as dst:
+                    dst.write(src.read())
+            if platform.system() != "Windows":
+                os.chmod(dest, 0o755)
+            print(f"  ✓ {basename}")
+
+        return list(found.keys())
+
+
+def _extract_tarxz_find(src_path, find_binaries, dest_dir):
+    """解压 tar.xz 并提取匹配的二进制文件到 dest_dir"""
+    import tarfile
+
+    os.makedirs(dest_dir, exist_ok=True)
+
+    with tarfile.open(src_path, "r:xz") as tf:
+        found = {}
+        for member in tf.getmembers():
+            basename = os.path.basename(member.name)
+            if basename in find_binaries and member.isfile():
+                found[basename] = member
+
+        if not found:
+            # 模糊匹配
+            for member in tf.getmembers():
+                name = os.path.basename(member.name)
+                if name in find_binaries and member.isfile():
+                    found[name] = member
+
+        if not found:
+            print(f"  ⚠️ 压缩包中未找到目标文件")
+            return []
+
+        for basename, member in found.items():
+            dest = os.path.join(dest_dir, basename)
+            with tf.extractfile(member) as src:
+                with open(dest, "wb") as dst:
+                    dst.write(src.read())
+            os.chmod(dest, 0o755)
+            print(f"  ✓ {basename}")
+
+        return list(found.keys())
+
+
+# ============================================================
+# Live2D 模型下载
+# ============================================================
+
+def download_live2d(base_url=None, force=False):
+    """从 OSS 下载 Live2D 模型文件"""
+    base_url = (base_url or OSS_BASE_URL).rstrip("/")
 
     if "<你的bucket>" in base_url:
-        print("❌ 请先修改脚本中的 OSS_BASE_URL 为你的 OSS 桶地址")
-        print("   或通过 --url 参数传入，例如：")
-        print('   python download_models.py --url "https://my-bucket.oss-cn-hangzhou.aliyuncs.com/digital_human/static/model"')
+        print("❌ 请先设置 OSS_BASE_URL 或通过 --url 参数传入")
         sys.exit(1)
 
     print("=" * 60)
-    print("Live2D 模型下载工具")
+    print("Live2D 模型下载")
     print(f"OSS 地址: {base_url}")
-    print(f"目标目录: {TARGET_DIR}")
+    print(f"目标目录: {LIVE2D_TARGET}")
     print("=" * 60)
 
-    # 1. 下载 manifest.json
+    # 1. manifest.json
     manifest_url = f"{base_url}/manifest.json"
     print(f"\n[1/2] 获取文件清单: {manifest_url}")
     try:
         req = urllib.request.Request(urllib.parse.quote(manifest_url, safe=":/?=&"))
-        req.add_header("User-Agent", "Live2D-Model-Downloader/1.0")
+        req.add_header("User-Agent", "ScenicAI-Setup/1.0")
         with urllib.request.urlopen(req, timeout=15) as resp:
             manifest = json.loads(resp.read().decode("utf-8"))
     except Exception as e:
         print(f"❌ 下载 manifest.json 失败: {e}")
-        print("   请确保 manifest.json 已经上传到 OSS 桶中")
         sys.exit(1)
 
     files = manifest["files"]
@@ -106,51 +188,373 @@ def main():
 
     # 2. 逐个下载
     print(f"\n[2/2] 下载模型文件...")
-    success = 0
-    skipped = 0
-    failed = 0
-    downloaded_size = 0
+    success, skipped, failed = 0, 0, 0
     start = time.time()
 
     for i, f in enumerate(files):
         name = f["path"]
         size = f["size"]
         file_url = f"{base_url}/{name}"
-        dest = os.path.join(TARGET_DIR, name.replace("/", os.sep))
+        dest = os.path.join(LIVE2D_TARGET, name.replace("/", os.sep))
 
-        # 检查跳过
-        if not args.force and os.path.exists(dest) and os.path.getsize(dest) == size:
+        if not force and os.path.exists(dest) and os.path.getsize(dest) == size:
             skipped += 1
-            downloaded_size += size
             continue
 
-        # 进度
-        prefix = f"[{i+1}/{len(files)}]"
         desc = name if len(name) <= 40 else "..." + name[-37:]
+        print(f"[{i+1}/{len(files)}] {desc}")
 
-        if download_file(file_url, dest, expected_size=size):
+        if download_with_progress(file_url, dest):
             success += 1
-            downloaded_size += size
         else:
             failed += 1
 
-        # 每10个文件打印汇总
-        if (i + 1) % 10 == 0:
-            pct = (i + 1) / len(files) * 100
-            elapsed = time.time() - start
-            mb = downloaded_size / 1024 / 1024
-            speed = mb / elapsed if elapsed > 0 else 0
-            print(f"  进度: {i+1}/{len(files)} ({pct:.0f}%) | {mb:.1f}MB | {speed:.1f}MB/s")
-
     elapsed = time.time() - start
     print(f"\n{'='*60}")
-    print(f"完成! 耗时 {elapsed:.1f}s")
+    print(f"Live2D 完成! 耗时 {elapsed:.1f}s")
     print(f"  下载: {success} | 跳过: {skipped} | 失败: {failed}")
-    print(f"  总计: {downloaded_size / 1024 / 1024:.1f} MB")
-    print(f"  路径: {TARGET_DIR}")
-
     if failed > 0:
-        print(f"\n⚠️  {failed} 个文件下载失败，重新运行脚本可断点续传。")
+        print(f"  ⚠️  {failed} 个文件失败，重新运行可断点续传。")
+
+
+# ============================================================
+# ffmpeg 下载（跨平台）
+# ============================================================
+
+def _get_ffmpeg_source():
+    """根据当前平台返回 ffmpeg 下载源信息"""
+    system = platform.system()
+    machine = platform.machine().lower()
+
+    if system == "Windows":
+        return {
+            "name": "Windows (BtbN/GitHub)",
+            "url": "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip",
+            "archive_type": "zip",
+            "find_binaries": ["ffmpeg.exe", "ffplay.exe", "ffprobe.exe"],
+        }
+    elif system == "Linux":
+        arch = "amd64" if machine in ("x86_64", "amd64") else machine
+        if arch in ("aarch64", "arm64"):
+            arch = "arm64"
+        return {
+            "name": f"Linux {arch} (johnvansickle.com)",
+            "url": f"https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-{arch}-static.tar.xz",
+            "archive_type": "tar.xz",
+            "find_binaries": ["ffmpeg", "ffplay", "ffprobe"],
+        }
+    elif system == "Darwin":
+        return {
+            "name": "macOS (evermeet.cx)",
+            "url": "https://evermeet.cx/ffmpeg/get/zip",
+            "archive_type": "zip",
+            "find_binaries": ["ffmpeg"],
+            "note": "仅包含 ffmpeg 主程序；ffplay/ffprobe 请通过 brew 安装",
+        }
+    return None
+
+
+def download_ffmpeg(force=False):
+    """下载 ffmpeg（跨平台）"""
+    info = _get_ffmpeg_source()
+
+    print("=" * 60)
+    print("ffmpeg 下载")
+    print(f"当前平台: {platform.system()} {platform.machine()}")
+    print(f"目标目录: {FFMPEG_TARGET}")
+    print("=" * 60)
+
+    if info is None:
+        print(f"\n❌ 不支持的平台: {platform.system()} {platform.machine()}")
+        print("   请手动安装: https://ffmpeg.org/download.html")
+        return
+
+    print(f"\n下载源: {info['name']}")
+    if "note" in info:
+        print(f"注意: {info['note']}")
+
+    # 检查已存在
+    existing = []
+    for exe in info["find_binaries"]:
+        if os.path.exists(os.path.join(FFMPEG_TARGET, exe)):
+            existing.append(exe)
+    if existing and not force:
+        print(f"\n  ffmpeg 已存在 ({', '.join(existing)})，跳过下载。")
+        return
+
+    # 下载
+    url = info["url"]
+    ext = "zip" if info["archive_type"] == "zip" else "tar.xz"
+    archive_path = os.path.join(FFMPEG_TARGET, f"ffmpeg_download.{ext}")
+
+    print(f"\n[1/2] 下载 ffmpeg 压缩包...")
+    print(f"  URL: {url}")
+    if not download_with_progress(url, archive_path):
+        print("❌ 下载失败")
+        return
+
+    # 解压
+    print(f"\n[2/2] 解压并提取二进制文件...")
+    try:
+        if info["archive_type"] == "zip":
+            found = _extract_zip_find(archive_path, info["find_binaries"], FFMPEG_TARGET)
+        else:
+            found = _extract_tarxz_find(archive_path, info["find_binaries"], FFMPEG_TARGET)
+    finally:
+        if os.path.exists(archive_path):
+            os.remove(archive_path)
+
+    if found:
+        print(f"\n✓ ffmpeg 安装完成: {FFMPEG_TARGET}")
+    else:
+        print(f"\n⚠️ 未能提取到 ffmpeg 二进制文件。")
+        print(f"  请手动安装: https://ffmpeg.org/download.html")
+        if platform.system() == "Darwin":
+            print(f"  macOS: brew install ffmpeg")
+        elif platform.system() == "Linux":
+            print(f"  Ubuntu/Debian: sudo apt install ffmpeg")
+
+
+# ============================================================
+# Redis 下载（跨平台）
+# ============================================================
+
+def _get_redis_source():
+    """
+    根据当前平台返回 Redis 下载源信息。
+    Windows: 使用 tporadowski/redis（社区维护的 Windows 移植版）
+    Linux/Mac: 引导用户通过包管理器安装
+    """
+    system = platform.system()
+
+    if system == "Windows":
+        # 通过 GitHub API 获取 tporadowski/redis 最新 release 的 zip 下载地址
+        try:
+            api_url = "https://api.github.com/repos/tporadowski/redis/releases/latest"
+            req = urllib.request.Request(api_url)
+            req.add_header("User-Agent", "ScenicAI-Setup/1.0")
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                release = json.loads(resp.read().decode("utf-8"))
+
+            zip_url = None
+            for asset in release.get("assets", []):
+                name = asset["name"]
+                if name.endswith(".zip") and "x64" in name:
+                    zip_url = asset["browser_download_url"]
+                    break
+            # fallback: 取第一个 zip
+            if not zip_url:
+                for asset in release.get("assets", []):
+                    if asset["name"].endswith(".zip"):
+                        zip_url = asset["browser_download_url"]
+                        break
+
+            if not zip_url:
+                return None
+
+            return {
+                "name": f"Windows (tporadowski/redis {release.get('tag_name', 'latest')})",
+                "url": zip_url,
+                "archive_type": "zip",
+                "find_binaries": ["redis-server.exe", "redis-cli.exe"],
+            }
+        except Exception:
+            return None
+
+    elif system == "Linux":
+        # Linux 上 Redis 应通过系统包管理器安装
+        return None  # 返回 None 触发引导提示
+
+    elif system == "Darwin":
+        return None  # macOS 上通过 brew 安装
+
+    return None
+
+
+def download_redis(force=False):
+    """下载 / 引导安装 Redis（跨平台）"""
+    print("=" * 60)
+    print("Redis 下载/安装")
+    print(f"当前平台: {platform.system()} {platform.machine()}")
+    print(f"目标目录: {REDIS_TARGET}")
+    print("=" * 60)
+
+    system = platform.system()
+
+    # --- Windows: 自动下载 ---
+    if system == "Windows":
+        info = _get_redis_source()
+
+        if info is None:
+            print(f"\n⚠️ 无法获取 Redis Windows 版下载地址。")
+            print(f"  请手动下载: https://github.com/tporadowski/redis/releases")
+            print(f"  解压后将 redis-server.exe 放入: {REDIS_TARGET}")
+            return
+
+        print(f"\n下载源: {info['name']}")
+
+        # 检查已存在
+        existing = []
+        for exe in info["find_binaries"]:
+            if os.path.exists(os.path.join(REDIS_TARGET, exe)):
+                existing.append(exe)
+        if existing and not force:
+            print(f"\n  Redis 已存在 ({', '.join(existing)})，跳过下载。")
+            return
+
+        # 下载
+        archive_path = os.path.join(REDIS_TARGET, "redis_download.zip")
+
+        print(f"\n[1/2] 下载 Redis 压缩包...")
+        print(f"  URL: {info['url']}")
+        if not download_with_progress(info["url"], archive_path):
+            print("❌ 下载失败")
+            return
+
+        # 解压（Redis zip 内的 exe 可能在子目录，也可能在根目录）
+        print(f"\n[2/2] 解压并提取二进制文件...")
+        os.makedirs(REDIS_TARGET, exist_ok=True)
+
+        # 先完整解压到一个临时目录，再搜索 exe
+        temp_extract = os.path.join(REDIS_TARGET, "_temp_extract")
+        try:
+            with zipfile.ZipFile(archive_path, "r") as zf:
+                zf.extractall(temp_extract)
+
+            # 在解压目录中搜索目标 exe
+            found = []
+            for root, dirs, files in os.walk(temp_extract):
+                for f in files:
+                    if f in info["find_binaries"]:
+                        src = os.path.join(root, f)
+                        dst = os.path.join(REDIS_TARGET, f)
+                        import shutil as _sh
+                        _sh.move(src, dst)
+                        found.append(f)
+                        print(f"  ✓ {f}")
+
+            if found:
+                print(f"\n✓ Redis 安装完成: {REDIS_TARGET}")
+                print(f"  启动方式: {os.path.join(REDIS_TARGET, 'redis-server.exe')}")
+            else:
+                print(f"\n⚠️ 未能找到 redis-server.exe，压缩包结构可能已变化。")
+                print(f"  请手动下载: https://github.com/tporadowski/redis/releases")
+        finally:
+            # 清理临时目录和压缩包
+            import shutil as _sh
+            if os.path.exists(temp_extract):
+                _sh.rmtree(temp_extract, ignore_errors=True)
+            if os.path.exists(archive_path):
+                os.remove(archive_path)
+
+        return
+
+    # --- Linux ---
+    if system == "Linux":
+        # 先检查是否已安装
+        import shutil as _sh
+        redis_bin = _sh.which("redis-server")
+        if redis_bin:
+            print(f"\n✓ Redis 已安装: {redis_bin}")
+            return
+
+        print(f"\n⚠️ 未检测到 redis-server。")
+        print(f"  请通过包管理器安装：")
+        print(f"    Ubuntu/Debian: sudo apt install redis-server")
+        print(f"    CentOS/RHEL:   sudo yum install redis")
+        print(f"    Arch:          sudo pacman -S redis")
+        print(f"  安装后启动: sudo systemctl enable --now redis")
+        return
+
+    # --- macOS ---
+    if system == "Darwin":
+        import shutil as _sh
+        redis_bin = _sh.which("redis-server")
+        if redis_bin:
+            print(f"\n✓ Redis 已安装: {redis_bin}")
+            return
+
+        print(f"\n⚠️ 未检测到 redis-server。")
+        print(f"  请通过 Homebrew 安装：")
+        print(f"    brew install redis")
+        print(f"  安装后启动: brew services start redis")
+        return
+
+    # --- 未知平台 ---
+    print(f"\n❌ 不支持的平台，请手动安装 Redis: https://redis.io/download/")
+
+
+# ============================================================
+# 主入口
+# ============================================================
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="项目依赖一键下载（Live2D 模型 + ffmpeg + Redis）",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+示例:
+    python download_models.py                 # 仅下载 Live2D 模型
+    python download_models.py --ffmpeg        # Live2D + ffmpeg
+    python download_models.py --redis         # Live2D + Redis
+    python download_models.py --all           # Live2D + ffmpeg + Redis
+    python download_models.py --ffmpeg-only   # 仅 ffmpeg
+    python download_models.py --redis-only    # 仅 Redis
+
+提示:
+    HuggingFace 模型 (BAAI/bge-small-zh, 185MB) 无需手动下载，
+    首次运行 backend 时会由 sentence-transformers 自动拉取。
+        """,
+    )
+    parser.add_argument("--url", help="OSS 公共读地址（覆盖默认值）")
+    parser.add_argument("--force", action="store_true", help="强制重新下载")
+    parser.add_argument("--ffmpeg", action="store_true", help="同时下载 ffmpeg")
+    parser.add_argument("--ffmpeg-only", action="store_true", help="仅下载 ffmpeg")
+    parser.add_argument("--redis", action="store_true", help="同时下载/安装 Redis")
+    parser.add_argument("--redis-only", action="store_true", help="仅下载/安装 Redis")
+    parser.add_argument("--all", action="store_true", help="下载全部依赖（Live2D + ffmpeg + Redis）")
+    args = parser.parse_args()
+
+    single_only = args.ffmpeg_only or args.redis_only
+    want_live2d = not single_only
+    want_ffmpeg = args.ffmpeg or args.ffmpeg_only or args.all
+    want_redis = args.redis or args.redis_only or args.all
+
+    # 如果只指定了 --ffmpeg-only，不下载 Live2D
+    if args.ffmpeg_only:
+        want_live2d = False
+        want_redis = False
+    if args.redis_only:
+        want_live2d = False
+        want_ffmpeg = False
+
+    print()
+    print("=" * 60)
+    print("  景区导览 AI 数字人 — 依赖下载工具")
+    print("=" * 60)
+    print()
+    print("待下载:")
+    print(f"  Live2D 模型 (OSS): {'✓' if want_live2d else '✗'}")
+    print(f"  ffmpeg:            {'✓' if want_ffmpeg else '✗'}")
+    print(f"  Redis:             {'✓' if want_redis else '✗'}")
+    print(f"  HuggingFace 模型:  自动（sentence-transformers）")
+    print()
+
+    if want_live2d:
+        download_live2d(base_url=args.url, force=args.force)
+    else:
+        print("跳过 Live2D 模型下载。\n")
+
+    if want_ffmpeg:
+        download_ffmpeg(force=args.force)
+
+    if want_redis:
+        download_redis(force=args.force)
+
+    print()
+    print("=" * 60)
+    print("全部就绪！")
+    print("=" * 60)
 
 
 if __name__ == "__main__":

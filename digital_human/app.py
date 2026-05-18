@@ -12,7 +12,8 @@ import soundfile as sf
 from datetime import datetime
 import time
 import re
-import hashlib  # 新增用于生成内容哈希
+import hashlib
+import platform as _platform
 
 app = Flask(__name__)
 CORS(app)
@@ -26,19 +27,23 @@ TEMP_DIR = os.path.join(BASE_DIR, "temp_audio")
 os.makedirs(AUDIO_DIR, exist_ok=True)
 os.makedirs(TEMP_DIR, exist_ok=True)
 
-# ================== ffmpeg 路径配置 ==================
-local_ffmpeg = os.path.join(BASE_DIR, "ffmpeg", "bin", "ffmpeg.exe")
-system_ffmpeg = r"C:\ffmpeg\bin\ffmpeg.exe"
+# ================== ffmpeg 路径配置（跨平台） ==================
+_ffmpeg_exe = "ffmpeg.exe" if _platform.system() == "Windows" else "ffmpeg"
+_local_ffmpeg = os.path.join(BASE_DIR, "ffmpeg", "bin", _ffmpeg_exe)
 
-if os.path.exists(local_ffmpeg):
-    FFMPEG_PATH = local_ffmpeg
+# 也检查系统 PATH 中的 ffmpeg（Linux/Mac 常见）
+import shutil as _shutil
+_system_which = _shutil.which("ffmpeg") or _shutil.which("ffmpeg.exe")
+
+if os.path.exists(_local_ffmpeg):
+    FFMPEG_PATH = _local_ffmpeg
     print(f"✓ 使用项目内 ffmpeg: {FFMPEG_PATH}")
-elif os.path.exists(system_ffmpeg):
-    FFMPEG_PATH = system_ffmpeg
+elif _system_which:
+    FFMPEG_PATH = _system_which
     print(f"✓ 使用系统 ffmpeg: {FFMPEG_PATH}")
 else:
     FFMPEG_PATH = None
-    print(f"⚠️ 未找到 ffmpeg")
+    print(f"⚠️ 未找到 ffmpeg，运行 python download_models.py --ffmpeg-only 可自动下载")
 
 # ================== Whisper 语音识别配置 ==================
 WHISPER_AVAILABLE = False

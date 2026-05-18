@@ -54,8 +54,11 @@ conversations.json
 **/models/
 huggingface/
 
-# ffmpeg 二进制（应在 README 中说明安装方式）
+# ffmpeg 二进制（通过 download_models.py --ffmpeg 下载）
 ffmpeg/
+
+# Redis 二进制（通过 download_models.py --redis 下载）
+redis/
 
 # Live2D 模型文件（通过 download_models.py 从 OSS 下载）
 digital_human/static/model/
