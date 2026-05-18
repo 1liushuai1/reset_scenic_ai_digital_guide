@@ -5,14 +5,15 @@
     python download_models.py                  # 下载 Live2D 模型（从阿里云 OSS）
     python download_models.py --ffmpeg         # 额外下载 ffmpeg（跨平台）
     python download_models.py --redis          # 额外下载 Redis（跨平台）
+    python download_models.py --embedding      # 额外下载向量模型（~185MB）
     python download_models.py --all            # 下载全部依赖
 
 说明:
-    - Live2D 模型: 从 OSS 公共读桶下载
+    - Live2D 模型: 从 OSS 公共读桶下载（不可用时自动跳过，不阻断后续）
     - ffmpeg: 根据当前平台自动选择下载源
     - Redis: Windows 自动下载 tporadowski 移植版，Linux/Mac 引导安装
-    - HuggingFace 模型 (BAAI/bge-small-zh): 首次运行后端时由
-      sentence-transformers 库自动从 HuggingFace Hub 下载，无需手动处理
+    - 向量模型 (BAAI/bge-small-zh): 通过 --embedding 或 --all 预下载，
+      配合 backend 的 HF_HUB_OFFLINE=1 离线模式使用
 """
 
 import os
@@ -161,8 +162,9 @@ def download_live2d(base_url=None, force=False):
     base_url = (base_url or OSS_BASE_URL).rstrip("/")
 
     if "<你的bucket>" in base_url:
-        print("❌ 请先设置 OSS_BASE_URL 或通过 --url 参数传入")
-        sys.exit(1)
+        print("⚠️ 请先设置 OSS_BASE_URL 或通过 --url 参数传入，跳过 Live2D。")
+
+        return
 
     print("=" * 60)
     print("Live2D 模型下载")
@@ -179,8 +181,9 @@ def download_live2d(base_url=None, force=False):
         with urllib.request.urlopen(req, timeout=15) as resp:
             manifest = json.loads(resp.read().decode("utf-8"))
     except Exception as e:
-        print(f"❌ 下载 manifest.json 失败: {e}")
-        sys.exit(1)
+        print(f"⚠️ 下载 manifest.json 失败: {e}，跳过 Live2D。")
+
+        return
 
     files = manifest["files"]
     total_size = sum(f["size"] for f in files)
@@ -485,25 +488,106 @@ def download_redis(force=False):
 
 
 # ============================================================
+# HuggingFace 向量模型下载
+# ============================================================
+
+def _load_env_file():
+    """加载项目根目录的 .env 文件，读取 HF_ENDPOINT 到 os.environ（HF_HOME 由脚本自行决定）"""
+    env_path = os.path.join(SCRIPT_DIR, ".env")
+    if not os.path.exists(env_path):
+        return
+
+    try:
+        with open(env_path, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                key = key.strip()
+                # 只读取 HF_ENDPOINT；HF_HOME 由脚本硬编码，避免相对路径歧义
+                if key == "HF_ENDPOINT" and key not in os.environ:
+                    os.environ[key] = value.strip()
+    except OSError:
+        pass  # .env 读不了就算了，用默认值
+
+
+def download_huggingface_model(force=False):
+    """预下载 HuggingFace 向量模型 BAAI/bge-small-zh（~185MB），仅下载不删除已有文件"""
+    print("=" * 60)
+    print("向量模型下载 (BAAI/bge-small-zh)")
+    print("=" * 60)
+
+    # 加载 .env 中的 HF 配置
+    _load_env_file()
+
+    # 设置默认值（与 Django settings 保持一致：backend/huggingface/）
+    hf_endpoint = os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
+    hf_home = os.environ.setdefault("HF_HOME", os.path.join(SCRIPT_DIR, "backend", "huggingface"))
+    # 转为绝对路径（处理 .env 中可能存在的相对路径）
+    if not os.path.isabs(hf_home):
+        hf_home = os.path.join(SCRIPT_DIR, hf_home)
+    os.environ["HF_HOME"] = os.path.abspath(hf_home)
+
+    print(f"HF_ENDPOINT: {hf_endpoint}")
+    print(f"HF_HOME:     {hf_home}")
+    print(f"模型:        BAAI/bge-small-zh (~185 MB)")
+    print()
+
+    # 检查 huggingface_hub 是否可用
+    try:
+        import huggingface_hub
+    except ImportError:
+        print("⚠️ 未安装 huggingface_hub，跳过向量模型下载。")
+        print("   请先安装: pip install huggingface_hub")
+        return
+
+    # 检查是否已缓存（非 force 模式）
+    try:
+        local_dir = huggingface_hub.try_to_load_from_cache(
+            "BAAI/bge-small-zh", "config.json"
+        )
+    except Exception:
+        local_dir = None
+
+    if local_dir and not force:
+        # try_to_load_from_cache 返回的是缓存文件路径，提取模型目录
+        model_dir = os.path.dirname(local_dir)
+        print(f"  向量模型已缓存: {model_dir}")
+        print(f"  跳过下载（使用 --force 强制重新下载）。")
+        return
+
+    # 下载
+    print(f"正在下载向量模型（首次约 185MB）...")
+    try:
+        huggingface_hub.snapshot_download(
+            "BAAI/bge-small-zh",
+            force_download=force,
+            resume_download=not force,
+        )
+        print("✓ 向量模型下载完成。")
+    except Exception as e:
+        print(f"⚠️ 向量模型下载失败: {e}")
+        print("   不影响其他依赖，后端首次启动时会自动重试（需关闭 HF_HUB_OFFLINE）。")
+
+
+# ============================================================
 # 主入口
 # ============================================================
 
 def main():
     parser = argparse.ArgumentParser(
-        description="项目依赖一键下载（Live2D 模型 + ffmpeg + Redis）",
+        description="项目依赖一键下载（Live2D 模型 + ffmpeg + Redis + 向量模型）",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-    python download_models.py                 # 仅下载 Live2D 模型
-    python download_models.py --ffmpeg        # Live2D + ffmpeg
-    python download_models.py --redis         # Live2D + Redis
-    python download_models.py --all           # Live2D + ffmpeg + Redis
-    python download_models.py --ffmpeg-only   # 仅 ffmpeg
-    python download_models.py --redis-only    # 仅 Redis
-
-提示:
-    HuggingFace 模型 (BAAI/bge-small-zh, 185MB) 无需手动下载，
-    首次运行 backend 时会由 sentence-transformers 自动拉取。
+    python download_models.py                   # 仅下载 Live2D 模型
+    python download_models.py --ffmpeg          # Live2D + ffmpeg
+    python download_models.py --redis           # Live2D + Redis
+    python download_models.py --embedding       # Live2D + 向量模型
+    python download_models.py --all             # 全部依赖
+    python download_models.py --ffmpeg-only     # 仅 ffmpeg
+    python download_models.py --redis-only      # 仅 Redis
         """,
     )
     parser.add_argument("--url", help="OSS 公共读地址（覆盖默认值）")
@@ -512,21 +596,25 @@ def main():
     parser.add_argument("--ffmpeg-only", action="store_true", help="仅下载 ffmpeg")
     parser.add_argument("--redis", action="store_true", help="同时下载/安装 Redis")
     parser.add_argument("--redis-only", action="store_true", help="仅下载/安装 Redis")
-    parser.add_argument("--all", action="store_true", help="下载全部依赖（Live2D + ffmpeg + Redis）")
+    parser.add_argument("--embedding", action="store_true", help="同时下载向量模型 (BAAI/bge-small-zh)")
+    parser.add_argument("--all", action="store_true", help="下载全部依赖（Live2D + ffmpeg + Redis + 向量模型）")
     args = parser.parse_args()
 
     single_only = args.ffmpeg_only or args.redis_only
     want_live2d = not single_only
     want_ffmpeg = args.ffmpeg or args.ffmpeg_only or args.all
     want_redis = args.redis or args.redis_only or args.all
+    want_embedding = args.embedding or args.all
 
-    # 如果只指定了 --ffmpeg-only，不下载 Live2D
+    # 如果只指定了 --xxx-only，只下载该项
     if args.ffmpeg_only:
         want_live2d = False
         want_redis = False
+        want_embedding = False
     if args.redis_only:
         want_live2d = False
         want_ffmpeg = False
+        want_embedding = False
 
     print()
     print("=" * 60)
@@ -534,10 +622,10 @@ def main():
     print("=" * 60)
     print()
     print("待下载:")
-    print(f"  Live2D 模型 (OSS): {'✓' if want_live2d else '✗'}")
-    print(f"  ffmpeg:            {'✓' if want_ffmpeg else '✗'}")
-    print(f"  Redis:             {'✓' if want_redis else '✗'}")
-    print(f"  HuggingFace 模型:  自动（sentence-transformers）")
+    print(f"  Live2D 模型 (OSS):   {'✓' if want_live2d else '✗'}")
+    print(f"  ffmpeg:              {'✓' if want_ffmpeg else '✗'}")
+    print(f"  Redis:               {'✓' if want_redis else '✗'}")
+    print(f"  向量模型 (bge-small): {'✓' if want_embedding else '✗'}")
     print()
 
     if want_live2d:
@@ -550,6 +638,9 @@ def main():
 
     if want_redis:
         download_redis(force=args.force)
+
+    if want_embedding:
+        download_huggingface_model(force=args.force)
 
     print()
     print("=" * 60)

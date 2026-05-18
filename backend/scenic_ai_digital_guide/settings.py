@@ -19,6 +19,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR.parent / ".env")
 
+# 将 HF_HOME 解析为 backend/huggingface/ 的绝对路径（与 download_models.py 保持一致）
+_hf_home = os.environ.get("HF_HOME", str(BASE_DIR / "huggingface"))
+if not os.path.isabs(_hf_home):
+    _hf_home = os.path.join(BASE_DIR, _hf_home)
+os.environ["HF_HOME"] = _hf_home
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/

@@ -100,10 +100,10 @@ python download_models.py --all
 
 | 组件 | 大小 | 来源 |
 |------|------|------|
-| Live2D 模型 (9个) | ~223MB | 阿里云 OSS |
+| Live2D 模型 (9个) | ~223MB | 阿里云 OSS（不可用时自动跳过） |
 | ffmpeg | ~100-580MB | 自动适配平台 |
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
-| bge-small-zh 向量模型 | ~185MB | 首次运行时自动拉取 |
+| bge-small-zh 向量模型 | ~185MB | 脚本预下载（`--embedding`） |
 
 ### 7. 启动 Redis
 
@@ -156,6 +156,7 @@ cd admin_ui  && npm run dev
 python download_models.py                 # 仅 Live2D 模型
 python download_models.py --ffmpeg        # Live2D + ffmpeg
 python download_models.py --redis         # Live2D + Redis
+python download_models.py --embedding     # Live2D + 向量模型
 python download_models.py --all           # 全部
 python download_models.py --ffmpeg-only   # 仅 ffmpeg
 python download_models.py --redis-only    # 仅 Redis
@@ -196,9 +197,11 @@ scenic_ai_digital_guide/
 
 ## 常见问题
 
-### Q: 首次启动时 HuggingFace 模型下载慢？
+### Q: 向量模型需要自己下载吗？
 
-`.env` 中已配置 `HF_ENDPOINT=https://hf-mirror.com`（国内镜像），速度会快很多。模型仅下载一次，后续启动直接使用缓存。
+运行 `python download_models.py --embedding` 即可预下载（~185MB），下载完成后
+`embedding_provider.py` 在 `HF_HUB_OFFLINE=1` 离线模式下可直接加载缓存，无需联网。
+`.env` 中已配置 `HF_ENDPOINT=https://hf-mirror.com`（国内镜像），下载速度快很多。
 
 ### Q: ffmpeg 下载失败？
 
@@ -216,5 +219,5 @@ scenic_ai_digital_guide/
 
 确保：
 1. `.env` 中 `DEEPSEEK_API_KEY` 已配置
-2. HuggingFace 模型已下载完成（查看 `backend/huggingface/` 目录）
+2. 向量模型已预下载（运行 `python download_models.py --embedding`）
 3. 知识文档已通过管理后台上传，或通过 `rag_service.py` 导入
