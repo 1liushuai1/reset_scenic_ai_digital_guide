@@ -25,6 +25,9 @@ if not os.path.isabs(_hf_home):
     _hf_home = os.path.join(BASE_DIR, _hf_home)
 os.environ["HF_HOME"] = _hf_home
 
+# 默认离线模式，避免每次启动联网检查（模型已通过 download_models.py 预下载）
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
+
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
@@ -33,9 +36,9 @@ os.environ["HF_HOME"] = _hf_home
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "insecure-dev-key-change-me")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "True").lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', "http://localhost:5000","http://127.0.0.1:5000",]
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -172,13 +175,11 @@ REST_FRAMEWORK = {
     ],
 }
 
-# CORS settings
+# CORS settings — 从环境变量读取，逗号分隔
 CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    "http://127.0.0.1:5000",
-    "http://localhost:5000",
-
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5000").split(",")
+    if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
 

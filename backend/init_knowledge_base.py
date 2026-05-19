@@ -1,13 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-测试 RAG 服务
+初始化知识库 — 将 docinfo/ 下的文档分块向量化存入 ChromaDB
 """
 
 import os
 import sys
 import time
 from pathlib import Path
+
+# 加载项目根目录的 .env 文件
+env_path = Path(__file__).resolve().parent.parent / ".env"
+if env_path.exists():
+    with open(env_path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, value = line.partition("=")
+            key = key.strip()
+            if key not in os.environ:
+                os.environ[key] = value.strip()
 
 # 设置 HuggingFace 缓存目录（必须在导入 rag_service 之前）
 os.environ['HF_HOME'] = str(Path(__file__).parent / 'huggingface')
@@ -100,15 +113,18 @@ def test_queries(service: RAGService):
         except Exception as e:
             print(f"  查询失败: {str(e)}")
 
-def test_rag_service():
-    """测试 RAG 服务"""
+def init_knowledge_base():
+    """初始化知识库"""
     print("=" * 60)
-    print("RAG 服务测试开始")
+    print("知识库初始化开始")
     print("=" * 60)
 
     # 初始化 RAG 服务
     try:
-        api_key = "sk-5dc69388793449f2a50f29b9b8917d9d"
+        api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+        if not api_key:
+            print("错误：未设置 DEEPSEEK_API_KEY，请在项目根目录 .env 文件中配置")
+            return False
         service = RAGService(api_key=api_key)
         print("RAG 服务初始化成功")
         print(f"Chroma 集合: {service.collection.name}")
@@ -126,7 +142,7 @@ def test_rag_service():
     test_queries(service)
 
     print("=" * 60)
-    print("RAG 服务测试完成")
+    print("知识库初始化完成")
     print("=" * 60)
     return True
 
@@ -159,8 +175,8 @@ def check_dependencies():
 
 def main():
     """主函数"""
-    print("RAG 服务测试脚本")
-    print("注意：运行前请确保已安装所需依赖包")
+    print("知识库初始化脚本")
+    print("运行前请确保已安装所需依赖包")
     print()
 
     # 检查依赖
@@ -168,19 +184,19 @@ def main():
         print("\n依赖检查失败，请先安装缺失的包")
         return
 
-    # 运行测试
+    # 初始化知识库
     try:
-        success = test_rag_service()
+        success = init_knowledge_base()
         if success:
-            print("\n测试成功完成！")
+            print("\n初始化成功！")
         else:
-            print("\n测试失败！")
+            print("\n初始化失败！")
             sys.exit(1)
     except KeyboardInterrupt:
-        print("\n测试被用户中断")
+        print("\n初始化被用户中断")
         sys.exit(1)
     except Exception as e:
-        print(f"\n测试过程中发生未预期错误: {str(e)}")
+        print(f"\n初始化过程中发生未预期错误: {str(e)}")
         import traceback
         traceback.print_exc()
         sys.exit(1)

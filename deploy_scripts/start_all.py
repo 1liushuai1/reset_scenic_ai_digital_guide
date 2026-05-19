@@ -19,7 +19,7 @@ from pathlib import Path
 
 # ── 路径 ──────────────────────────────────────────────
 SCRIPT_DIR   = Path(__file__).resolve().parent
-CONFIG_PATH  = SCRIPT_DIR / "config.json"
+CONFIG_PATH  = SCRIPT_DIR.parent / "config.json"
 LOG_DIR      = SCRIPT_DIR / "logs"
 
 # ── 终端颜色 (Windows 10+ / Linux / macOS 均支持) ──────
@@ -181,8 +181,8 @@ def load_config(path: Path) -> dict:
             "django": {
                 "name": "Django 后端",
                 "enabled": True,
-                "cwd": ".",
-                "venv": ".venv",
+                "cwd": "backend",
+                "venv": "backend_venv",
                 "command": ["manage.py", "runserver", "0.0.0.0:8000"],
                 "port": 8000,
                 "log": "django.log",
@@ -191,7 +191,7 @@ def load_config(path: Path) -> dict:
                 "name": "Flask 数字人",
                 "enabled": True,
                 "cwd": "digital_human",
-                "venv": ".venv",
+                "venv": "digital_human_venv",
                 "command": ["app.py"],
                 "port": 5000,
                 "log": "flask.log",
@@ -199,7 +199,7 @@ def load_config(path: Path) -> dict:
             "frontend": {
                 "name": "Vue 前端",
                 "enabled": True,
-                "cwd": "frontend",
+                "cwd": "admin_ui",
                 "venv": None,
                 "command": ["npm", "run", "dev"],
                 "port": 3000,

@@ -19,8 +19,8 @@ digital_human (Flask :5000) ───────┘
 
 | 依赖 | 说明 |
 |------|------|
-| Python 3.10+ | 后端 (Django) + 数字人 (Flask) |
-| Node.js 18+ | 管理后台 (Vue 3) |
+| Python 3.12+ | 后端 (Django) + 数字人 (Flask) |
+| Node.js 20+ | 管理后台 (Vue 3) |
 | MySQL 8.0+ | 数据持久化 |
 | Redis 6.0+ | 缓存服务 |
 | ffmpeg | 音频格式转换（脚本可一键下载） |
@@ -62,12 +62,15 @@ DEEPSEEK_API_BASE=https://api.deepseek.com/v1
 # HuggingFace 镜像（国内加速）
 HF_ENDPOINT=https://hf-mirror.com
 HF_HOME=./huggingface
+HF_HUB_OFFLINE=1
 
 # 跨域
 CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000
 ```
 
 > `.env` 已被 `.gitignore` 忽略，不会提交到仓库。
+>
+> ⚠️ **`DEEPSEEK_API_KEY` 必须填写**，否则 AI 对话和知识库问答无法正常工作。
 
 ### 3. 创建 Python 虚拟环境
 
@@ -76,15 +79,15 @@ CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000
 ```powershell
 # 后端
 cd backend
-python -m venv .venv
-.venv\Scripts\activate
+py -3.12 -m venv backend_venv
+backend_venv\Scripts\activate
 pip install -r requirements.txt
 cd ..
 
 # 数字人
 cd digital_human
-python -m venv .venv
-.venv\Scripts\activate
+py -3.12 -m venv digital_human_venv
+digital_human_venv\Scripts\activate
 pip install -r requirements.txt
 cd ..
 ```
@@ -93,14 +96,14 @@ cd ..
 
 ```bash
 cd backend
-python -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv backend_venv
+source backend_venv/bin/activate
 pip install -r requirements.txt
 cd ..
 
 cd digital_human
-python -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv digital_human_venv
+source digital_human_venv/bin/activate
 pip install -r requirements.txt
 cd ..
 ```
@@ -115,7 +118,7 @@ cd ..
 
 ### 5. 初始化数据库
 
-确保 MySQL 服务已启动，然后创建数据库：
+确保 MySQL 服务已启动，然后创建数据库，并将数据库名和密码填入 `.env`：
 
 ```sql
 CREATE DATABASE scenic_ai_guide CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -123,8 +126,20 @@ CREATE DATABASE scenic_ai_guide CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 
 执行迁移：
 
+**Windows：**
+
+```powershell
+cd backend
+backend_venv\Scripts\activate
+python manage.py migrate
+cd ..
+```
+
+**Linux：**
+
 ```bash
 cd backend
+source backend_venv/bin/activate
 python manage.py migrate
 cd ..
 ```
@@ -144,7 +159,31 @@ python download_models.py --all
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
 | bge-small-zh 向量模型 | ~185MB | HuggingFace（`--embedding`） |
 
-### 7. 启动 Redis
+### 7. 初始化知识库
+
+向量模型和文档都准备好后，运行以下命令将景区知识写入 ChromaDB：
+
+**Windows：**
+
+```powershell
+cd backend
+backend_venv\Scripts\activate
+python init_knowledge_base.py
+cd ..
+```
+
+**Linux：**
+
+```bash
+cd backend
+source backend_venv/bin/activate
+python init_knowledge_base.py
+cd ..
+```
+
+> 这一步会读取 `docinfo/` 下的知识文档，分块向量化后存入 `chroma_data/`。只须执行一次，后续启动服务即可直接检索。
+
+### 8. 启动 Redis
 
 **Windows**（已由脚本下载到 `redis/` 目录）：
 
@@ -159,11 +198,13 @@ sudo apt install redis-server     # 首次安装
 sudo systemctl start redis        # 启动
 ```
 
-### 8. 启动全部服务
+### 9. 启动全部服务
 
 ```bash
 python deploy_scripts/start_all.py
 ```
+
+> 注：一键启动脚本暂未完善，当前请使用下方的"分别启动"方式。
 
 或分别启动：
 
@@ -171,8 +212,8 @@ python deploy_scripts/start_all.py
 
 ```powershell
 # 开三个终端分别执行
-cd backend && .venv\Scripts\activate && python manage.py runserver 0.0.0.0:8000
-cd digital_human && .venv\Scripts\activate && python app.py
+cd backend && backend_venv\Scripts\activate && python manage.py runserver 0.0.0.0:8000
+cd digital_human && digital_human_venv\Scripts\activate && python app.py
 cd admin_ui && npm run dev
 ```
 
@@ -180,12 +221,12 @@ cd admin_ui && npm run dev
 
 ```bash
 # 开三个终端分别执行
-cd backend && source .venv/bin/activate && python manage.py runserver 0.0.0.0:8000
-cd digital_human && source .venv/bin/activate && python app.py
+cd backend && source backend_venv/bin/activate && python manage.py runserver 0.0.0.0:8000
+cd digital_human && source digital_human_venv/bin/activate && python app.py
 cd admin_ui && npm run dev
 ```
 
-### 9. 访问
+### 10. 访问
 
 | 服务 | 地址 |
 |------|------|
@@ -229,7 +270,7 @@ scenic_ai_digital_guide/
 │   ├── rag_service.py            # RAG 检索增强生成
 │   ├── embedding_provider.py     # 向量化接口
 │   ├── export_chroma_to_word.py  # 知识库导出工具
-│   ├── test_rag.py               # RAG 测试脚本
+│   ├── init_knowledge_base.py    # 知识库初始化脚本
 │   └── manage.py                 # Django 入口
 ├── digital_human/                # Flask 数字人服务
 │   ├── static/
@@ -268,4 +309,4 @@ scenic_ai_digital_guide/
 确保：
 1. `.env` 中 `DEEPSEEK_API_KEY` 已配置
 2. 向量模型已预下载（运行 `python download_models.py --embedding`）
-3. 知识文档已通过管理后台上传，或通过 `rag_service.py` 导入
+3. 已执行 `init_knowledge_base.py` 初始化向量库

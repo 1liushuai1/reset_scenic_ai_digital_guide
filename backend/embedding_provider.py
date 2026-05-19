@@ -11,7 +11,6 @@ from abc import ABC, abstractmethod
 from typing import List, Optional
 import logging
 
-os.environ['HF_HUB_OFFLINE'] = '1'
 logger = logging.getLogger(__name__)
 
 # 全局 embedding provider 实例

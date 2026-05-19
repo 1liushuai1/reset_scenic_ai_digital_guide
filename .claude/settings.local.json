@@ -13,12 +13,24 @@
       "Bash(tasklist //FI \"PID eq 52048\" //FO TABLE)",
       "Bash(tasklist //FI \"PID eq 26360\" //FO TABLE)",
       "Bash(tasklist //FI \"PID eq 54420\" //FO TABLE)",
-      "Bash(backend/.venv/Scripts/pip list:*)",
-      "Bash(digital_human/.venv/Scripts/pip list:*)",
-      "Bash(backend/.venv/Scripts/python.exe:*)",
-      "Bash(digital_human/.venv/Scripts/python.exe:*)",
+      "Bash(backend/backend_venv/Scripts/pip list:*)",
+      "Bash(digital_human/digital_human_venv/Scripts/pip list:*)",
+      "Bash(backend/backend_venv/Scripts/python.exe:*)",
+      "Bash(digital_human/digital_human_venv/Scripts/python.exe:*)",
       "Bash(python:*)",
-      "Bash(uv:*)"
+      "Bash(uv:*)",
+      "Bash(du:*)",
+      "Bash(ls:*)",
+      "Bash(sed 's/\\\\\\\\/\\\\//g')",
+      "Read(//tmp/**)",
+      "Bash(python3:*)",
+      "Bash(nslookup live2d-model-ceshi.oss-cn-wuhan.aliyuncs.com)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(echo \"EXIT:$?\")",
+      "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" status)",
+      "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" log --oneline -5)",
+      "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" branch -a)",
+      "Bash(git:*)"
     ]
   }
 }
