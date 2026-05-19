@@ -36,32 +36,71 @@ cd scenic_ai_digital_guide
 
 ### 2. 配置环境变量
 
-```bash
-cp .env.example .env
-```
-
-编辑 `.env`，填写必填项：
+在项目根目录创建 `.env` 文件，填入以下内容：
 
 ```env
+# Django 配置
 DJANGO_SECRET_KEY=你的密钥
+DJANGO_DEBUG=True
+DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
+
+# 数据库
+DB_ENGINE=django.db.backends.mysql
+DB_NAME=scenic_ai_guide
+DB_USER=root
 DB_PASSWORD=你的数据库密码
+DB_HOST=127.0.0.1
+DB_PORT=3306
+
+# Redis
+REDIS_URL=redis://127.0.0.1:6379/1
+
+# AI 大模型 API
 DEEPSEEK_API_KEY=你的DeepSeek_API_Key
+DEEPSEEK_API_BASE=https://api.deepseek.com/v1
+
+# HuggingFace 镜像（国内加速）
+HF_ENDPOINT=https://hf-mirror.com
+HF_HOME=./huggingface
+
+# 跨域
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000
 ```
+
+> `.env` 已被 `.gitignore` 忽略，不会提交到仓库。
 
 ### 3. 创建 Python 虚拟环境
 
-```bash
+**Windows：**
+
+```powershell
 # 后端
 cd backend
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
 pip install -r requirements.txt
 cd ..
 
 # 数字人
 cd digital_human
 python -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+.venv\Scripts\activate
+pip install -r requirements.txt
+cd ..
+```
+
+**Linux：**
+
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cd ..
+
+cd digital_human
+python -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 cd ..
 ```
@@ -103,14 +142,14 @@ python download_models.py --all
 | Live2D 模型 (9个) | ~223MB | 阿里云 OSS（不可用时自动跳过） |
 | ffmpeg | ~100-580MB | 自动适配平台 |
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
-| bge-small-zh 向量模型 | ~185MB | 脚本预下载（`--embedding`） |
+| bge-small-zh 向量模型 | ~185MB | HuggingFace（`--embedding`） |
 
 ### 7. 启动 Redis
 
 **Windows**（已由脚本下载到 `redis/` 目录）：
 
-```bash
-redis\redis-server.exe
+```powershell
+.\redis\redis-server.exe
 ```
 
 **Linux**：
@@ -118,13 +157,6 @@ redis\redis-server.exe
 ```bash
 sudo apt install redis-server     # 首次安装
 sudo systemctl start redis        # 启动
-```
-
-**macOS**：
-
-```bash
-brew install redis                # 首次安装
-brew services start redis         # 启动
 ```
 
 ### 8. 启动全部服务
@@ -135,10 +167,22 @@ python deploy_scripts/start_all.py
 
 或分别启动：
 
+**Windows：**
+
+```powershell
+# 开三个终端分别执行
+cd backend && .venv\Scripts\activate && python manage.py runserver 0.0.0.0:8000
+cd digital_human && .venv\Scripts\activate && python app.py
+cd admin_ui && npm run dev
+```
+
+**Linux：**
+
 ```bash
-cd backend    && python manage.py runserver 0.0.0.0:8000
-cd digital_human && python app.py
-cd admin_ui  && npm run dev
+# 开三个终端分别执行
+cd backend && source .venv/bin/activate && python manage.py runserver 0.0.0.0:8000
+cd digital_human && source .venv/bin/activate && python app.py
+cd admin_ui && npm run dev
 ```
 
 ### 9. 访问
@@ -167,53 +211,57 @@ python download_models.py --force         # 强制重新下载
 
 ```
 scenic_ai_digital_guide/
-├── admin_ui/                  # Vue 3 管理后台
+├── admin_ui/                     # Vue 3 管理后台
 │   └── src/
-│       ├── api/               # 后端接口封装
-│       ├── views/             # 页面组件
-│       ├── stores/            # Pinia 状态管理
-│       └── router/            # 路由配置
-├── backend/                   # Django 后端
+│       ├── api/                  # 后端接口封装
+│       ├── views/                # 页面组件
+│       ├── stores/               # Pinia 状态管理
+│       └── router/               # 路由配置
+├── backend/                      # Django 后端
 │   ├── apps/
-│   │   ├── chat/              # 对话 & RAG 服务
-│   │   ├── users/             # 用户认证
-│   │   └── myadmin/           # 后台管理 API
-│   ├── docinfo/               # 景区知识文档
-│   ├── chroma_data/           # 向量数据库
-│   ├── rag_service.py         # RAG 检索增强生成
-│   └── embedding_provider.py  # 向量化接口
-├── digital_human/             # Flask 数字人服务
+│   │   ├── chat/                 # 对话 & RAG 服务
+│   │   ├── users/                # 用户认证
+│   │   └── myadmin/              # 后台管理 API
+│   ├── docinfo/                  # 景区知识文档（.docx / .txt）
+│   ├── chroma_data/              # 向量数据库持久化
+│   ├── huggingface/              # HuggingFace 模型缓存
+│   ├── media/                    # 上传文件
+│   ├── rag_service.py            # RAG 检索增强生成
+│   ├── embedding_provider.py     # 向量化接口
+│   ├── export_chroma_to_word.py  # 知识库导出工具
+│   ├── test_rag.py               # RAG 测试脚本
+│   └── manage.py                 # Django 入口
+├── digital_human/                # Flask 数字人服务
 │   ├── static/
-│   │   ├── model/             # Live2D 模型（脚本下载）
-│   │   └── js/                # Live2D SDK
-│   ├── templates/             # HTML 模板
-│   └── app.py                 # 主程序
+│   │   ├── model/                # Live2D 模型（脚本下载）
+│   │   └── js/                   # Live2D SDK
+│   ├── templates/                # HTML 页面
+│   ├── ffmpeg/bin/               # ffmpeg 二进制（脚本下载）
+│   └── app.py                    # 主程序
 ├── deploy_scripts/
-│   └── start_all.py           # 三服务一键启动
-├── download_models.py         # 依赖一键下载
-├── config.json                # 服务编排配置
-└── .env.example               # 环境变量模板
+│   └── start_all.py              # 三服务一键启动
+├── download_models.py            # 依赖一键下载脚本
+├── config.json                   # 服务编排配置
+├── .env                          # 环境变量（本地，不提交）
+└── .gitignore
 ```
 
 ## 常见问题
 
 ### Q: 向量模型需要自己下载吗？
 
-运行 `python download_models.py --embedding` 即可预下载（~185MB），下载完成后
-`embedding_provider.py` 在 `HF_HUB_OFFLINE=1` 离线模式下可直接加载缓存，无需联网。
-`.env` 中已配置 `HF_ENDPOINT=https://hf-mirror.com`（国内镜像），下载速度快很多。
+运行 `python download_models.py --embedding` 即可预下载（~185MB）。下载完成后 `embedding_provider.py` 在 `HF_HUB_OFFLINE=1` 离线模式下可直接加载缓存，无需联网。`.env` 中已配置 `HF_ENDPOINT=https://hf-mirror.com`（国内镜像），下载速度快很多。
 
 ### Q: ffmpeg 下载失败？
 
 脚本已设置 3 次重试。如持续失败，可手动安装：
 
 - **Windows**: https://github.com/BtbN/FFmpeg-Builds/releases → 解压 `bin/ffmpeg.exe` 到 `digital_human/ffmpeg/bin/`
-- **macOS**: `brew install ffmpeg`
 - **Linux**: `sudo apt install ffmpeg`
 
 ### Q: Redis 下载后无法连接？
 
-确认 `redis-server` 正在运行。Windows 上需打开新终端运行 `redis\redis-server.exe`，不要关闭窗口。
+确认 `redis-server` 正在运行。Windows 上需打开新终端运行 `.\redis\redis-server.exe`，不要关闭窗口。
 
 ### Q: 知识库问答不工作？
 
