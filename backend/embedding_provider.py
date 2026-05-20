@@ -45,13 +45,37 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         """
         self.model_name = model_name
 
+    @staticmethod
+    def _resolve_local_path(model_name: str) -> str:
+        """
+        将模型名解析为本地缓存路径（强制离线，不走网络）。
+        download_models.py --embedding 已将模型下载到 HF_HOME，
+        这里直接定位缓存目录，避免 SentenceTransformer 联网验证。
+        """
+        try:
+            from huggingface_hub import snapshot_download
+            local_path = snapshot_download(
+                model_name,
+                local_files_only=True,   # 强制离线，缓存不存在直接报错
+            )
+            return local_path
+        except ImportError:
+            pass  # huggingface_hub 不可用时回退到直接用模型名
+        except Exception:
+            pass  # 缓存未命中时回退
+        return model_name
+
     def _load_model(self):
         """懒加载模型（类级别缓存）"""
         if LocalEmbeddingProvider._shared_model is None:
             try:
                 from sentence_transformers import SentenceTransformer
-                logger.info(f"正在加载 embedding 模型: {self.model_name}")
-                LocalEmbeddingProvider._shared_model = SentenceTransformer(self.model_name)
+
+                # 优先用本地缓存路径加载，避免联网
+                model_path = self._resolve_local_path(self.model_name)
+                logger.info(f"正在加载 embedding 模型: {self.model_name}"
+                            f"{' (本地缓存)' if model_path != self.model_name else ''}")
+                LocalEmbeddingProvider._shared_model = SentenceTransformer(model_path)
                 # 获取模型维度
                 test_embedding = LocalEmbeddingProvider._shared_model.encode("测试")
                 LocalEmbeddingProvider._shared_dimension = len(test_embedding)
