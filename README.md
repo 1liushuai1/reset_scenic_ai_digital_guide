@@ -65,7 +65,7 @@ HF_HOME=./huggingface
 HF_HUB_OFFLINE=1
 
 # 跨域
-CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000
+CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000,http://127.0.0.1:3000,http://127.0.0.1:5000
 ```
 
 > `.env` 已被 `.gitignore` 忽略，不会提交到仓库。

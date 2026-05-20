@@ -1,7 +1,7 @@
 import json
 import time
 import sys
-import os
+from pathlib import Path
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -35,8 +35,10 @@ def label_emotion(text):
     else:
         return 'neutral'
 
-# 添加项目根目录到 sys.path 以便导入 rag_service
-sys.path.append(os.getcwd())
+# 导入 rag_service（backend/ 目录）
+_BACKEND_DIR = Path(__file__).resolve().parent.parent.parent  # apps/chat/views.py → backend/
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
 try:
     import rag_service
 except ImportError as e:
@@ -122,29 +124,30 @@ def text_chat(request):
             # 缓存命中
             cache_hit = True
             answer = cached_answer
-            rag_start = rag_end = time.time()  # 无 RAG 调用耗时
-            latency_ms = 0  # 缓存命中，延迟为0
+            rag_start = rag_end = time.time()
+            latency_ms = 0
             print(f"[性能] 缓存命中，跳过 RAG 调用")
         else:
             # 缓存未命中，调用 RAG 服务获取答案
+            from_rag = False
             rag_start = time.time()
 
             if rag_service is None:
-                # 如果 RAG 服务不可用，返回模拟答案
                 answer = "RAG 服务暂不可用，请稍后再试。"
             else:
                 try:
                     rag = rag_service.get_rag_service()
                     answer = rag.answer_question(question)
+                    from_rag = True  # 只有 RAG 真正返回了结果才标记
                 except Exception as e:
                     answer = f"处理问题时出错: {str(e)}"
 
             rag_end = time.time()
-            latency_ms = int((rag_end - rag_start) * 1000)  # 毫秒
+            latency_ms = int((rag_end - rag_start) * 1000)
             print(f"[性能] RAG 服务调用总耗时: {rag_end - rag_start:.2f}s")
 
-            # 将答案存入缓存，忽略可能的 Redis 错误
-            if answer and not answer.startswith("处理问题时出错"):
+            # 仅缓存 RAG 成功返回的答案，避免错误/兜底消息污染缓存
+            if from_rag and answer:
                 try:
                     cache.set(cache_key, answer, timeout=3600)
                     print(f"[性能] 答案已缓存，键: {cache_key}")
@@ -180,5 +183,3 @@ def text_chat(request):
         }, status=500)
 
 
-def get_cached_answer_by_vector(question):
-    pass

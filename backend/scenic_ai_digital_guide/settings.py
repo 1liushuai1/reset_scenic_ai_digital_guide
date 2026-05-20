@@ -111,9 +111,11 @@ CACHES = {
         'LOCATION': os.environ.get("REDIS_URL", "redis://127.0.0.1:6379/1"),
         'OPTIONS': {
             'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+            'SOCKET_CONNECT_TIMEOUT': 5,   # 连接超时 5 秒
+            'SOCKET_TIMEOUT': 5,            # 读写超时 5 秒
         },
         'KEY_PREFIX': 'scenic_guide',
-        'TIMEOUT': 3600,  # 1 hour
+        'TIMEOUT': 3600,  # 缓存有效期 1 小时
     }
 }
 
@@ -178,7 +180,7 @@ REST_FRAMEWORK = {
 # CORS settings — 从环境变量读取，逗号分隔
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5000").split(",")
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "http://localhost:3000,http://localhost:5000,http://127.0.0.1:3000,http://127.0.0.1:5000").split(",")
     if origin.strip()
 ]
 CORS_ALLOW_CREDENTIALS = True
