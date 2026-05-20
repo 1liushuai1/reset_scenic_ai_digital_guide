@@ -27,6 +27,10 @@ import argparse
 import zipfile
 import platform
 
+# Windows 终端强制 UTF-8 输出
+if sys.platform == 'win32':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # ============================================================
 # 路径配置（均相对于脚本所在项目根目录）
 # ============================================================
@@ -512,8 +516,23 @@ def _load_env_file():
         pass  # .env 读不了就算了，用默认值
 
 
+def _cleanup_incomplete_blobs(hf_home, model_name):
+    """清理因下载中断留下的 .incomplete 残留文件，返回清理数量"""
+    model_dir_name = "models--" + model_name.replace("/", "--")
+    blobs_dir = os.path.join(hf_home, "hub", model_dir_name, "blobs")
+    if not os.path.exists(blobs_dir):
+        return 0
+
+    cleaned = 0
+    for f in os.listdir(blobs_dir):
+        if f.endswith(".incomplete"):
+            os.remove(os.path.join(blobs_dir, f))
+            cleaned += 1
+    return cleaned
+
+
 def download_huggingface_model(force=False):
-    """预下载 HuggingFace 向量模型 BAAI/bge-small-zh（~185MB），仅下载不删除已有文件"""
+    """预下载 HuggingFace 向量模型 BAAI/bge-small-zh（~185MB），自动清理下载中断的残留"""
     print("=" * 60)
     print("向量模型下载 (BAAI/bge-small-zh)")
     print("=" * 60)
@@ -542,26 +561,43 @@ def download_huggingface_model(force=False):
         print("   请先安装: pip install huggingface_hub")
         return
 
-    # 检查是否已缓存（非 force 模式）
-    try:
-        local_dir = huggingface_hub.try_to_load_from_cache(
-            "BAAI/bge-small-zh", "config.json"
-        )
-    except Exception:
-        local_dir = None
+    MODEL_NAME = "BAAI/bge-small-zh"
 
-    if local_dir and not force:
-        # try_to_load_from_cache 返回的是缓存文件路径，提取模型目录
-        model_dir = os.path.dirname(local_dir)
-        print(f"  向量模型已缓存: {model_dir}")
-        print(f"  跳过下载（使用 --force 强制重新下载）。")
-        return
+    # 清理下载中断的残留文件
+    cleaned = _cleanup_incomplete_blobs(hf_home, MODEL_NAME)
+    if cleaned:
+        print(f"  清理了 {cleaned} 个下载中断的残留文件，将重新下载。")
+
+    # 检查是否已完整缓存（非 force 模式）
+    if not force and not cleaned:
+        try:
+            local_dir = huggingface_hub.try_to_load_from_cache(
+                MODEL_NAME, "config.json"
+            )
+        except Exception:
+            local_dir = None
+
+        if local_dir:
+            # 进一步确认权重文件存在，防止缓存不完整
+            snapshot_dir = os.path.dirname(local_dir)
+            has_weights = (
+                os.path.exists(os.path.join(snapshot_dir, "pytorch_model.bin"))
+                or any(
+                    f.endswith(".safetensors")
+                    for f in os.listdir(snapshot_dir)
+                    if os.path.isfile(os.path.join(snapshot_dir, f))
+                )
+            )
+            if has_weights:
+                print(f"  向量模型已缓存: {snapshot_dir}")
+                print(f"  跳过下载（使用 --force 强制重新下载）。")
+                return
 
     # 下载
     print(f"正在下载向量模型（首次约 185MB）...")
     try:
         huggingface_hub.snapshot_download(
-            "BAAI/bge-small-zh",
+            MODEL_NAME,
             force_download=force,
             resume_download=not force,
         )
@@ -622,10 +658,10 @@ def main():
     print("=" * 60)
     print()
     print("待下载:")
-    print(f"  Live2D 模型 (OSS):   {'✓' if want_live2d else '✗'}")
-    print(f"  ffmpeg:              {'✓' if want_ffmpeg else '✗'}")
-    print(f"  Redis:               {'✓' if want_redis else '✗'}")
-    print(f"  向量模型 (bge-small): {'✓' if want_embedding else '✗'}")
+    print(f"  Live2D 模型 (OSS):   {'[Y]' if want_live2d else '[N]'}")
+    print(f"  ffmpeg:              {'[Y]' if want_ffmpeg else '[N]'}")
+    print(f"  Redis:               {'[Y]' if want_redis else '[N]'}")
+    print(f"  向量模型 (bge-small): {'[Y]' if want_embedding else '[N]'}")
     print()
 
     if want_live2d:

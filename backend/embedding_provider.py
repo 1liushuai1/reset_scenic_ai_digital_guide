@@ -52,20 +52,38 @@ class LocalEmbeddingProvider(EmbeddingProvider):
         download_models.py --embedding 已将模型下载到 HF_HOME，
         这里直接定位缓存目录，避免 SentenceTransformer 联网验证。
         """
+        hf_home = os.environ.get("HF_HOME", "")
+        model_dir_name = "models--" + model_name.replace("/", "--")
+
+        # 先检查是否有下载中断的残留文件
+        if hf_home:
+            blobs_dir = os.path.join(hf_home, "hub", model_dir_name, "blobs")
+            if os.path.exists(blobs_dir):
+                incomplete = [f for f in os.listdir(blobs_dir) if f.endswith(".incomplete")]
+                if incomplete:
+                    raise RuntimeError(
+                        f"检测到不完整的模型缓存（{len(incomplete)} 个下载中断的残留文件）。\n"
+                        f"请运行: python download_models.py --embedding\n"
+                        f"缓存目录: {blobs_dir}"
+                    )
+
         try:
             from huggingface_hub import snapshot_download
             local_path = snapshot_download(
                 model_name,
-                local_files_only=True,   # 强制离线，缓存不存在直接报错
+                local_files_only=True,
             )
             return local_path
         except ImportError:
-            pass
+            raise RuntimeError(
+                f"未安装 huggingface_hub，无法使用本地 embedding 模型。\n"
+                f"请运行: pip install huggingface_hub"
+            )
         except Exception as e:
             raise RuntimeError(
                 f"未找到本地缓存的 embedding 模型 '{model_name}'。\n"
                 f"请先运行: python download_models.py --embedding\n"
-                f"当前 HF_HOME={os.environ.get('HF_HOME', '未设置')}\n"
+                f"当前 HF_HOME={hf_home or '未设置'}\n"
                 f"原始错误: {e}"
             )
 
