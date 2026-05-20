@@ -49,6 +49,15 @@ else:
 WHISPER_AVAILABLE = False
 whisper_model = None
 
+# 景区专有名词（作为 Whisper initial_prompt 提高识别精度）
+SCENIC_VOCABULARY = (
+    "灵山大佛, 灵山胜境, 梵宫, 九龙灌浴, 五印坛城, 降魔壁, "
+    "阿育王柱, 天下第一掌, 百子戏弥勒, 灵山, 大佛, 梵音, 拈花湾, "
+    "赵朴初, 玄奘, 佛陀, 弥勒, 观音, 文殊, 普贤, 地藏, "
+    "华严经, 法华经, 金刚经, 心经, 大藏经, "
+    "灵山精舍, 万佛殿, 卧佛, 天王殿, 大雄宝殿, 藏经楼"
+)
+
 print("=" * 50)
 print("正在加载 Whisper 模型...")
 
@@ -310,7 +319,12 @@ def speech_to_text():
         audio_tensor = torch.from_numpy(audio_data)
 
         print("开始 Whisper 识别...")
-        result = whisper_model.transcribe(audio_tensor, language='zh', fp16=False)
+        result = whisper_model.transcribe(
+            audio_tensor,
+            language='zh',
+            fp16=False,
+            initial_prompt=SCENIC_VOCABULARY,  # 领域词汇引导，降低专有名词误识别
+        )
         recognized_text = result['text'].strip()
         print(f"识别结果: {recognized_text}")
 
