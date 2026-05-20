@@ -60,10 +60,14 @@ class LocalEmbeddingProvider(EmbeddingProvider):
             )
             return local_path
         except ImportError:
-            pass  # huggingface_hub 不可用时回退到直接用模型名
-        except Exception:
-            pass  # 缓存未命中时回退
-        return model_name
+            pass
+        except Exception as e:
+            raise RuntimeError(
+                f"未找到本地缓存的 embedding 模型 '{model_name}'。\n"
+                f"请先运行: python download_models.py --embedding\n"
+                f"当前 HF_HOME={os.environ.get('HF_HOME', '未设置')}\n"
+                f"原始错误: {e}"
+            )
 
     def _load_model(self):
         """懒加载模型（类级别缓存）"""

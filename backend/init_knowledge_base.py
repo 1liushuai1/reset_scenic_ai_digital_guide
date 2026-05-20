@@ -23,7 +23,7 @@ if env_path.exists():
                 os.environ[key] = value.strip()
 
 # 设置 HuggingFace 缓存目录（必须在导入 rag_service 之前）
-os.environ['HF_HOME'] = str(Path(__file__).parent / 'huggingface')
+os.environ['HF_HOME'] = str(Path(__file__).resolve().parent / 'huggingface')
 os.environ['HF_HUB_OFFLINE'] = '1'
 
 # 添加当前目录到 Python 路径
