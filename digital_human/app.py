@@ -6,9 +6,7 @@ import os
 import asyncio
 import json
 import subprocess
-import numpy as np
 import torch
-import soundfile as sf
 from datetime import datetime
 import time
 import re
@@ -45,37 +43,43 @@ else:
     FFMPEG_PATH = None
     print(f"⚠️ 未找到 ffmpeg，运行 python download_models.py --ffmpeg-only 可自动下载")
 
-# ================== Whisper 语音识别配置 ==================
-WHISPER_AVAILABLE = False
-whisper_model = None
+# ================== FunASR 语音识别配置 ==================
+FUNASR_AVAILABLE = False
+funasr_model = None
 
-# 景区专有名词（作为 Whisper initial_prompt 提高识别精度）
-SCENIC_VOCABULARY = (
-    "灵山大佛, 灵山胜境, 梵宫, 九龙灌浴, 五印坛城, 降魔壁, "
-    "阿育王柱, 天下第一掌, 百子戏弥勒, 灵山, 大佛, 梵音, 拈花湾, "
-    "赵朴初, 玄奘, 佛陀, 弥勒, 观音, 文殊, 普贤, 地藏, "
-    "华严经, 法华经, 金刚经, 心经, 大藏经, "
-    "灵山精舍, 万佛殿, 卧佛, 天王殿, 大雄宝殿, 藏经楼"
+# 景区专有名词（作为 FunASR 热词提高识别精度）
+SCENIC_HOTWORDS = (
+    "灵山大佛 灵山胜境 梵宫 九龙灌浴 五印坛城 降魔壁 "
+    "阿育王柱 天下第一掌 百子戏弥勒 灵山 大佛 梵音 拈花湾 "
+    "赵朴初 玄奘 佛陀 弥勒 观音 文殊 普贤 地藏 "
+    "华严经 法华经 金刚经 心经 大藏经 "
+    "灵山精舍 万佛殿 卧佛 天王殿 大雄宝殿 藏经楼"
 )
 
 print("=" * 50)
-print("正在加载 Whisper 模型...")
+print("正在加载 FunASR 模型...")
 
 try:
-    import whisper
+    from funasr import AutoModel
     if torch.cuda.is_available():
-        device = "cuda"
+        device = "cuda:0"
         print(f"✓ 使用 GPU: {torch.cuda.get_device_name(0)}")
     else:
         device = "cpu"
         print("✓ 使用 CPU 模式")
-    whisper_model = whisper.load_model("base", device=device)
-    WHISPER_AVAILABLE = True
-    print("✓ Whisper 模型加载成功！")
+
+    funasr_model = AutoModel(
+        model="iic/speech_seaco_paraformer_large_asr_nat-zh-cn-16k-common-vocab8404-pytorch",
+        vad_model="iic/speech_fsmn_vad_zh-cn-16k-common-pytorch",
+        punc_model="iic/punc_ct-transformer_zh-cn-common-vocab272727-pytorch",
+        device=device,
+    )
+    FUNASR_AVAILABLE = True
+    print("✓ FunASR 模型加载成功！")
 except ImportError:
-    print("✗ Whisper 未安装，请运行: pip install openai-whisper")
+    print("✗ FunASR 未安装，请运行: pip install funasr")
 except Exception as e:
-    print(f"✗ Whisper 加载失败: {e}")
+    print(f"✗ FunASR 加载失败: {e}")
 
 print("=" * 50)
 
@@ -269,15 +273,16 @@ def tts():
 
 @app.route('/api/speech-to-text', methods=['POST'])
 def speech_to_text():
-    """Whisper 语音识别接口"""
+    """FunASR 语音识别接口"""
+    total_start = time.time()
     try:
         if 'audio' not in request.files:
             return jsonify({'success': False, 'error': 'No audio file'}), 400
 
         audio_file = request.files['audio']
 
-        if not WHISPER_AVAILABLE:
-            return jsonify({'success': False, 'error': 'Whisper 模型未加载'}), 500
+        if not FUNASR_AVAILABLE:
+            return jsonify({'success': False, 'error': 'FunASR 模型未加载'}), 500
 
         if not FFMPEG_PATH or not os.path.exists(FFMPEG_PATH):
             return jsonify({'success': False, 'error': f'ffmpeg 不存在: {FFMPEG_PATH}'}), 500
@@ -292,8 +297,10 @@ def speech_to_text():
 
         temp_wav = temp_webm.replace('.webm', '.wav')
         cmd = [FFMPEG_PATH, '-i', temp_webm, '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', '-y', temp_wav]
-        print(f"执行转换命令...")
+        ffmpeg_start = time.time()
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+        ffmpeg_elapsed = time.time() - ffmpeg_start
+        print(f"[耗时] ffmpeg 转换: {ffmpeg_elapsed:.2f}s")
 
         if result.returncode != 0:
             print(f"ffmpeg 转换失败: {result.stderr}")
@@ -303,29 +310,16 @@ def speech_to_text():
 
         print(f"转换成功: {temp_wav}")
 
-        audio_data, sample_rate = sf.read(temp_wav)
-        print(f"音频数据: shape={audio_data.shape}, sample_rate={sample_rate}")
-
-        if len(audio_data.shape) > 1:
-            audio_data = audio_data.mean(axis=1)
-
-        audio_data = audio_data.astype(np.float32)
-
-        if sample_rate != 16000:
-            import librosa
-            audio_data = librosa.resample(audio_data, orig_sr=sample_rate, target_sr=16000)
-            print(f"重采样完成: {len(audio_data)} 样本")
-
-        audio_tensor = torch.from_numpy(audio_data)
-
-        print("开始 Whisper 识别...")
-        result = whisper_model.transcribe(
-            audio_tensor,
-            language='zh',
-            fp16=False,
-            initial_prompt=SCENIC_VOCABULARY,  # 领域词汇引导，降低专有名词误识别
+        print("开始 FunASR 识别...")
+        asr_start = time.time()
+        asr_result = funasr_model.generate(
+            input=temp_wav,
+            hotword=SCENIC_HOTWORDS,
         )
-        recognized_text = result['text'].strip()
+        asr_elapsed = time.time() - asr_start
+        print(f"[耗时] FunASR 识别: {asr_elapsed:.2f}s")
+
+        recognized_text = asr_result[0]["text"].strip() if asr_result else ""
         print(f"识别结果: {recognized_text}")
 
         if os.path.exists(temp_webm):
@@ -335,6 +329,9 @@ def speech_to_text():
 
         if not recognized_text:
             recognized_text = "抱歉，没有识别到语音内容"
+
+        total_elapsed = time.time() - total_start
+        print(f"[耗时] /api/speech-to-text 总耗时: {total_elapsed:.2f}s (ffmpeg={ffmpeg_elapsed:.2f}s, asr={asr_elapsed:.2f}s)")
 
         return jsonify({'success': True, 'text': recognized_text})
 
@@ -352,7 +349,7 @@ if __name__ == '__main__':
     print("=" * 60)
     print("AI数字人导游系统启动")
     print(f"项目目录: {BASE_DIR}")
-    print(f"Whisper 状态: {'✓ 可用' if WHISPER_AVAILABLE else '✗ 不可用'}")
+    print(f"FunASR 状态: {'✓ 可用' if FUNASR_AVAILABLE else '✗ 不可用'}")
     print(f"ffmpeg 状态: {'✓ 可用' if FFMPEG_PATH and os.path.exists(FFMPEG_PATH) else '✗ 不可用'}")
     print(f"访问地址: http://127.0.0.1:5000")
     print("=" * 60)

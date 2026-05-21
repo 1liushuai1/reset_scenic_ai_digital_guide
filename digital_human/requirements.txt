@@ -4,6 +4,5 @@ edge-tts==7.2.8
 numpy==2.4.4
 torch==2.11.0
 soundfile==0.13.1
-openai-whisper==20250625
+funasr>=1.0.0
 requests==2.32.5
-librosa

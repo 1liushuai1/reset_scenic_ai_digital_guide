@@ -84,6 +84,7 @@
             padding: 0;
             border-left: none;
             z-index: 3;
+            position: relative;
         }
 
         /* 聊天头部：纯白背景，居中，无空隙 */
@@ -128,7 +129,7 @@
             font-size: 13px;
             font-weight: bold;
             color: #334155;
-            border: 1px solid rgba148, 184, 184, 0.3;
+            border: 1px solid rgba(148, 184, 184, 0.3);
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
             margin-left: auto;
             white-space: nowrap;
@@ -159,6 +160,8 @@
             flex: 1;
             overflow-y: auto;
             padding: 15px 20px;
+            /* 关键修复：增加底部内边距，确保最后一条消息完全不被输入框遮挡 */
+            padding-bottom: 100px;
             display: flex;
             flex-direction: column;
             gap: 12px;
@@ -178,12 +181,12 @@
             border-radius: 4px;
         }
 
-        .message {
-            display: flex;
-            align-items: flex-start;
-            max-width: 75%;
-            animation: fadeInUp 0.3s ease;
-        }
+.message {
+    display: flex;
+    align-items: flex-start;
+    max-width: 100%;
+    animation: fadeInUp 0.3s ease;
+}
 
         @keyframes fadeInUp {
             from {
@@ -206,14 +209,19 @@
             align-self: flex-start;
         }
 
-        .message-bubble {
-            padding: 10px 14px;
-            border-radius: 18px;
-            line-height: 1.6;
-            font-size: 15px;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-            word-wrap: break-word;
-        }
+.message-bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    line-height: 1.6;
+    font-size: 15px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    /* 核心修复：同时支持中英文和纯字母超长文本 */
+    max-width: 70%;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    word-break: break-all; /* 强制打断连续无空格字符 */
+}
 
         .user-message .message-bubble {
             background: linear-gradient(135deg, #3b82f6, #1e4a8a);
@@ -295,8 +303,13 @@
             backdrop-filter: blur(6px);
             box-shadow: 0 2px 10px rgba(0, 240, 255, 0.2);
             overflow: hidden;
-            /* 收窄模块宽度 */
-            max-width:170px;
+            max-width: 170px;
+            /* 关键：固定在聊天区域左下角，不随滚动 */
+            position: absolute;
+            bottom: 75px;
+            left: 0px;
+            z-index: 20;
+            transition: bottom 0.2s ease;
         }
 
         .interest-header {
@@ -334,13 +347,12 @@
         }
 
         .interest-content.expanded {
-            max-height: 300px;
+            max-height: 200px;
             padding-bottom: 12px;
         }
 
         .interest-tags {
             display: flex;
-            /* 改为垂直排列 */
             flex-direction: column;
             gap: 8px;
             padding-top: 4px;
@@ -355,7 +367,6 @@
             color: #3b82f6;
             cursor: pointer;
             transition: all 0.2s ease;
-            /* 让标签宽度自适应 */
             text-align: center;
         }
 
@@ -365,74 +376,69 @@
             transform: translateY(-1px);
         }
 
-        .quick-questions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin: 0 20px 20px;
-        }
-
-        .quick-btn {
-            background: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(148, 163, 184, 0.3);
-            border-radius: 40px;
-            padding: 8px 18px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            color: #334155;
-            backdrop-filter: blur(4px);
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-        }
-
-        .quick-btn:hover {
-            background: #10b981;
-            border-color: #10b981;
-            color: white;
-            transform: translateY(-1px);
-        }
-
         .input-area {
             display: flex;
             gap: 12px;
-            align-items: center;
+            align-items: flex-end;
             background: rgba(255, 255, 255, 0.9);
-            border-radius: 48px;
-            padding: 6px 10px;
+            border-radius: 24px;
+            padding: 10px 12px;
             margin: 0 20px 20px;
             border: 1px solid rgba(148, 163, 184, 0.3);
             backdrop-filter: blur(8px);
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 5;
         }
 
-        .input-area input {
+        /* ========== 豆包风格多行输入框 已修复长文本自动换行 ========== */
+        .input-box {
             flex: 1;
-            padding: 12px 16px;
-            border: none;
-            border-radius: 40px;
+            max-height: 120px;
+            min-height: 24px;
+            min-width: 0;
+            overflow-y: auto;
+            padding: 8px 12px;
+            border-radius: 18px;
             font-size: 15px;
             outline: none;
             background: rgba(241, 245, 249, 0.8);
             color: #1e293b;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-wrap: break-word;
         }
 
-        .input-area input::placeholder {
+        .input-box:empty:before {
+            content: attr(placeholder);
             color: #64748b;
         }
 
+        .input-box::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .input-box::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
         .input-btn {
-            width: 44px;
-            height: 44px;
+            width: 40px;
+            height: 40px;
             border-radius: 50%;
             border: none;
             cursor: pointer;
-            font-size: 20px;
+            font-size: 18px;
             transition: all 0.2s;
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
+        /* 语音按钮 - 空闲状态 */
         .btn-voice {
             background: #e2e8f0;
             color: #334155;
@@ -444,72 +450,21 @@
             transform: scale(1.05);
         }
 
+        /* 语音按钮 - 录音状态 */
         .btn-voice.recording {
-            background: #ef4444;
+            background: #007bff;
             color: white;
-            animation: pulse-red 1s infinite;
-        }
-
-        @keyframes pulse-red {
-            0% {
-                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
-            }
-
-            70% {
-                box-shadow: 0 0 0 12px rgba(239, 68, 68, 0);
-            }
-
-            100% {
-                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
-            }
         }
 
         .btn-send {
             background: #007bff;
             color: white;
             border: none;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn-send svg {
-            width: 20px;
-            height: 20px;
         }
 
         .btn-send:hover:not(:disabled) {
             background: #0056b3;
             transform: scale(1.05);
-        }
-
-        .recording-tip {
-            display: none;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            padding: 10px 18px;
-            border-radius: 48px;
-            margin: 0 20px 12px;
-        }
-
-        .recording-tip.active {
-            display: flex;
-            animation: slideDown 0.3s ease;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         /* ========== 合并后的悬浮设置面板样式 ========== */
@@ -608,7 +563,7 @@
             padding: 8px 16px;
             border-radius: 12px;
             cursor: pointer;
-            font-weight: 500;
+            font-weight: 50;
             font-size: 13px;
             transition: all 0.2s;
             margin-bottom: 8px;
@@ -649,11 +604,18 @@
             }
 
             .chat-container,
-            .interest-recommend,
-            .input-area,
-            .recording-tip {
+            .input-area {
                 margin-left: 15px;
                 margin-right: 15px;
+            }
+
+            .chat-container {
+                padding-bottom: 120px;
+            }
+
+            .interest-recommend {
+                left: 15px;
+                bottom: 90px;
             }
         }
     </style>
@@ -721,8 +683,8 @@
                 </div>
             </div>
 
-            <!-- 可折叠：个性化兴趣推荐模块（竖排单列） -->
-            <div class="interest-recommend">
+            <!-- 可折叠个性化兴趣推荐模块 -->
+            <div class="interest-recommend" id="interestRecommend">
                 <div class="interest-header" id="interestHeader">
                     <div class="title">🧭 个性化兴趣推荐</div>
                     <div class="toggle-icon">▼</div>
@@ -737,45 +699,41 @@
                 </div>
             </div>
 
-            <div class="recording-tip" id="recordingTip">
-                <div class="wave-mini">
-                    <div class="wave-dot"></div>
-                    <div class="wave-dot"></div>
-                    <div class="wave-dot"></div>
-                    <div class="wave-dot"></div>
-                </div>
-                <span class="tip-text">🎙️ 正在录音中...</span>
-                <span class="tip-timer" id="tipTimer">0 秒</span>
-                <button class="tip-stop-btn" id="tipStopBtn">⏹️ 停止录音</button>
-            </div>
-            <div class="input-area">
-                <input type="text" id="textInput" placeholder="输入您的问题... (点击🎤开始语音输入，识别后请点击发送)"
-                    onkeypress="if(event.keyCode===13) sendMessage()">
-                <button class="input-btn btn-voice" id="voiceBtn" title="点击开始录音，再次点击结束">🎤</button>
-                <button class="input-btn btn-send" id="sendBtn" title="发送">
-                    <svg viewBox="0 0 24 24" fill="white">
-                        <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
-                    </svg>
-                </button>
+            <div class="input-area" id="inputArea">
+                <div class="input-box" id="textInput" contenteditable="true" placeholder="输入您的问题... (点击麦克风开始语音输入，识别后请点击发送)"></div>
+                <button class="input-btn btn-voice" id="voiceBtn">🎤</button>
+                <button class="input-btn btn-send" id="sendBtn">➤</button>
             </div>
         </div>
     </div>
 
     <script>
-        // ========== 可折叠兴趣推荐模块逻辑 ==========
+        // ========== 可折叠兴趣推荐模块交互 ==========
         document.addEventListener('DOMContentLoaded', () => {
             const header = document.getElementById('interestHeader');
             const content = document.getElementById('interestContent');
-            header.addEventListener('click', () => {
-                header.classList.toggle('collapsed');
-                content.classList.toggle('expanded');
-            });
-            // 默认收起
-            header.classList.add('collapsed');
-            content.classList.remove('expanded');
+            if (header && content) {
+                header.addEventListener('click', () => {
+                    header.classList.toggle('collapsed');
+                    content.classList.toggle('expanded');
+                });
+                // 默认收起
+                header.classList.add('collapsed');
+                content.classList.remove('expanded');
+            }
         });
 
-        // ========== 新增：设置面板展开/收起逻辑 ==========
+        // ========== 个性化标签点击：填充输入框并发送 ==========
+        $(document).on('click', '.interest-tag', function () {
+            const txt = $(this).data('text');
+            const input = $('#textInput');
+            if (txt) {
+                input.text(txt);
+                sendMessage();
+            }
+        });
+
+        // ========== 设置面板展开/收起逻辑 ==========
         document.addEventListener('DOMContentLoaded', () => {
             const fab = document.getElementById('settingsFab');
             const panel = document.getElementById('settingsPanel');
@@ -803,12 +761,31 @@
             });
         });
 
-        // 绑定个性化兴趣推荐点击事件
-        $(document).on('click', '.interest-tag', function () {
-            const txt = $(this).data('text');
-            $('#textInput').val(txt);
-            sendMessage();
-        });
+        // ========== 监听输入框高度变化，自动调整兴趣推荐模块位置 ==========
+        const inputBox = document.getElementById('textInput');
+        const interestRecommend = document.getElementById('interestRecommend');
+        const inputArea = document.getElementById('inputArea');
+        let lastInputHeight = 0;
+
+        function adjustInterestPosition() {
+            const inputHeight = inputBox.offsetHeight;
+            const inputAreaHeight = inputArea.offsetHeight;
+            const baseBottom = 20; // input-area 的 margin-bottom
+            const offset = 12;     // 兴趣推荐和输入框之间的间距
+
+            // 计算新的 bottom 位置：输入框高度 + 间距
+            const newBottom = inputAreaHeight + offset;
+
+            if (newBottom !== lastInputHeight) {
+                interestRecommend.style.bottom = `${newBottom}px`;
+                lastInputHeight = newBottom;
+            }
+        }
+
+        // 监听输入事件，每次输入都调整位置
+        inputBox.addEventListener('input', adjustInterestPosition);
+        // 初始加载时也调整一次
+        adjustInterestPosition();
 
         // 检测背景图片
         (function checkBackground() {
@@ -842,7 +819,7 @@
             preloadImg.src = backgroundImages[nextIndex];
         }
 
-        // ========== 以下为原有功能 ==========
+        // ========== 核心功能 ==========
         let currentModel = null;
         let currentApp = null;
         let isRecording = false;
@@ -852,8 +829,6 @@
         let thinkingMessageDiv = null;
         let recordingTimeout = null;
         let currentStream = null;
-        let currentAudio = null;       // 当前正在播放的 Audio 对象（库内部 _audio 引用）
-        let currentRequestId = 0;      // 请求版本号，用于忽略过期回调
 
         const modelMap = {
             "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
@@ -879,38 +854,28 @@
 
         let sessionId = null;
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
-        const FLASK_BASE_URL = ""; // 同源（Flask 服务）
-        let conversationHistory = [];
+        const FLASK_BASE_URL = "";
         let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
 
         async function loadAdminConfig(retriesLeft) {
             if (retriesLeft === undefined) retriesLeft = CONFIG_RETRY_MAX;
-            console.log(`[Config] 正在获取管理员配置... (剩余重试次数: ${retriesLeft})`);
+            console.log(`[Config] 获取管理员配置... (重试剩余: ${retriesLeft})`);
             try {
                 const response = await axios.get(DJANGO_BASE_URL + "/api/myadmin/digital_human/", {
                     headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" },
                     timeout: 5000
                 });
-                if (typeof response.data !== 'object' || response.data === null) {
-                    throw new Error("响应不是 JSON 对象，可能返回了 HTML");
-                }
-                if (!response.data.model_identifier) {
-                    throw new Error("响应中缺少 model_identifier 字段");
-                }
-                console.log("[Config] 管理员配置加载成功:", JSON.stringify(response.data));
+                if (typeof response.data !== 'object' || !response.data.model_identifier) throw new Error("配置无效");
                 localStorage.setItem("selectedModel", response.data.model_identifier);
                 if (response.data.voice_id) localStorage.setItem("selectedVoice", response.data.voice_id);
                 return { model_identifier: response.data.model_identifier, voice_id: response.data.voice_id };
             } catch (error) {
-                console.warn(`[Config] 获取管理员配置失败:`, error.message);
                 if (retriesLeft > 0) {
-                    console.log(`[Config] ${CONFIG_RETRY_DELAY}ms 后重试...`);
                     await new Promise(r => setTimeout(r, CONFIG_RETRY_DELAY));
                     return loadAdminConfig(retriesLeft - 1);
                 }
-                console.warn("[Config] 所有重试均失败，将使用 localStorage 中的旧配置");
                 return null;
             }
         }
@@ -918,22 +883,13 @@
         async function initSession() {
             try {
                 updateStatus("正在初始化会话...");
-                const response = await axios.post(
-                    DJANGO_BASE_URL + "/api/chat/start/",
-                    {},
-                    {
-                        headers: {
-                            "Authorization": "JWT dummy",
-                            "Content-Type": "application/json"
-                        }
-                    }
-                );
+                const response = await axios.post(DJANGO_BASE_URL + "/api/chat/start/", {}, {
+                    headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" }
+                });
                 if (response.data && response.data.session_id) {
                     sessionId = response.data.session_id;
-                    console.log("会话 ID 已获取:", sessionId);
+                    console.log("会话 ID:", sessionId);
                     updateStatus("导游在线");
-                } else {
-                    throw new Error("未获取到 session_id");
                 }
             } catch (error) {
                 console.error("初始化会话失败:", error);
@@ -962,9 +918,6 @@
         }
 
         async function switchModel(modelUrl) {
-            // ★ 切换模型前先停止当前音频和口型
-            stopSpeaking();
-
             let modelKey = Object.keys(modelMap).find(key => modelMap[key] === modelUrl) || "March7th";
             const container = document.querySelector('.character-area');
             const containerWidth = container.offsetWidth;
@@ -997,6 +950,10 @@
 
             try {
                 console.log("加载模型:", modelUrl);
+                // 修复点：等待 PIXI.live2d 初始化
+                if (!PIXI.live2d || !PIXI.live2d.Live2DModel) {
+                    throw new Error("PIXI.live2d 未初始化");
+                }
                 const model = await PIXI.live2d.Live2DModel.from(modelUrl);
                 currentModel = model;
                 currentApp.stage.addChild(currentModel);
@@ -1049,30 +1006,13 @@
             model.cursor = "grab";
         }
 
-        /**
-         * 中断当前正在播放的语音和口型动画。
-         * 调用 currentModel.stopSpeaking() 是主要的停止方式（同时停止声音+口型）。
-         * 补充兜底扫描页面所有 <audio> 元素以确保万无一失。
-         */
         function stopSpeaking() {
-            // 1. 直接暂停我们跟踪的 Audio 引用（最快的静音路径）
-            if (currentAudio) {
-                try {
-                    currentAudio.pause();
-                    currentAudio.currentTime = 0;
-                } catch (e) {}
-                currentAudio = null;
-            }
-
-            // 2. 调用官方 API——同时停止声音和口型
             if (currentModel && typeof currentModel.stopSpeaking === 'function') {
                 try {
                     currentModel.stopSpeaking();
                 } catch (e) {}
             }
-
-            // 3. 兜底：停止页面上所有 <audio> 元素
-            document.querySelectorAll('audio').forEach(function (el) {
+            document.querySelectorAll('audio').forEach(el => {
                 try {
                     if (!el.paused) {
                         el.pause();
@@ -1082,68 +1022,9 @@
             });
         }
 
-        /**
-         * 播放音频并驱动 Live2D 口型。
-         * ★ 单一音频源：仅调用 currentModel.speak(url)，不额外创建 Audio。
-         * 库内部负责：创建 Audio → Web Audio 口型分析 → 播放声音。
-         * 通过轮询获取库内部 Audio 引用存入 currentAudio，用于中断时快速暂停。
-         */
         function speak(audioUrl) {
-            if (!currentModel) {
-                console.warn('[Speak] currentModel 不存在，无法播放');
-                return;
-            }
-
-            // 清理前一个跟踪引用
-            if (currentAudio) {
-                try {
-                    if (!currentAudio.paused) {
-                        currentAudio.pause();
-                        currentAudio.currentTime = 0;
-                    }
-                } catch (e) {}
-                currentAudio = null;
-            }
-
-            // ★ 核心：只用 currentModel.speak(url)，不额外 new Audio()
-            // 库内部创建唯一一个 Audio 元素，同时负责声音播放和口型驱动
-            try {
-                currentModel.speak(audioUrl);
-            } catch (e) {
-                console.error('[Speak] currentModel.speak() 异常:', e);
-                return;
-            }
-
-            // 异步获取库内部创建的 Audio 引用，用于中断时快速暂停
-            var attempts = 0;
-            var pollTimer = setInterval(function () {
-                attempts++;
-                var internalAudio = currentModel && currentModel._audio;
-
-                if (internalAudio && internalAudio.src && !isNaN(internalAudio.duration)) {
-                    clearInterval(pollTimer);
-                    currentAudio = internalAudio;
-
-                    // 安全兜底：如果库未自动调用 play()，手动补调
-                    if (internalAudio.paused) {
-                        internalAudio.play().catch(function () {});
-                    }
-
-                    internalAudio.addEventListener('ended', function () {
-                        if (currentAudio === internalAudio) {
-                            currentAudio = null;
-                        }
-                    });
-
-                    internalAudio.addEventListener('error', function () {
-                        if (currentAudio === internalAudio) {
-                            currentAudio = null;
-                        }
-                    });
-                } else if (attempts >= 60) {
-                    clearInterval(pollTimer);
-                }
-            }, 50);
+            if (!currentModel) return;
+            currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
         }
 
         function addMessage(text, isUser) {
@@ -1151,15 +1032,24 @@
             const msgDiv = document.createElement("div");
             msgDiv.className = isUser ? "user-message message" : "ai-message message";
             if (isUser) {
-                msgDiv.innerHTML = `
-                    <div class="message-bubble">${text}</div>`;
+                msgDiv.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div>`;
             } else {
                 msgDiv.innerHTML = `
                     <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
-                    <div class="message-bubble">导游：${text}</div>`;
+                    <div class="message-bubble">导游：${escapeHtml(text)}</div>`;
             }
             container.appendChild(msgDiv);
             container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function (m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
         }
 
         function updateStatus(msg) {
@@ -1171,11 +1061,11 @@
             const sendBtn = document.getElementById("sendBtn");
             const voiceBtn = document.getElementById("voiceBtn");
             if (enabled) {
-                inputEl.disabled = false;
+                inputEl.contentEditable = true;
                 sendBtn.disabled = false;
                 voiceBtn.disabled = false;
             } else {
-                inputEl.disabled = true;
+                inputEl.contentEditable = false;
                 sendBtn.disabled = true;
                 voiceBtn.disabled = true;
             }
@@ -1183,16 +1073,17 @@
 
         async function sendMessage() {
             const inputEl = document.getElementById("textInput");
-            const text = inputEl.value.trim();
+            const text = inputEl.innerText.trim();
             if (!text) return;
 
-            // ★★★ 打断机制：立即停止当前正在播放的音频和口型动画 ★★★
+            // 打断：新消息进来立刻停止之前所有回复、语音、口型
             stopSpeaking();
+            removeThinking();
 
-            // 递增请求版本号，用于忽略过期请求的回调
-            const thisRequestId = ++currentRequestId;
+            inputEl.innerText = "";
+            // 发送后重置兴趣推荐位置
+            adjustInterestPosition();
 
-            inputEl.value = "";
             addMessage(text, true);
             updateStatus("思考中...");
             setInputEnabled(false);
@@ -1204,16 +1095,10 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                // 版本检查：如果在此期间有新请求，丢弃当前结果
-                if (thisRequestId !== currentRequestId) return;
-
                 const answerResponse = await axios.post(DJANGO_BASE_URL + "/api/chat/", {
                     session_id: sessionId,
                     question: text
                 }, { headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" } });
-
-                // 版本检查
-                if (thisRequestId !== currentRequestId) return;
 
                 removeThinking();
                 let answerText = answerResponse.data?.answer || "抱歉，我暂时无法回答";
@@ -1224,110 +1109,125 @@
                     voice_id: currentVoiceId
                 });
 
-                // 版本检查：防止 TTS 返回时已有新请求
-                if (thisRequestId !== currentRequestId) return;
-
                 if (ttsResponse.data?.audio_url) {
                     const audioUrl = FLASK_BASE_URL + ttsResponse.data.audio_url;
                     speak(audioUrl);
                 }
                 updateStatus("导游在线");
             } catch (e) {
-                // 过期请求不展示错误提示
-                if (thisRequestId !== currentRequestId) return;
                 console.error("请求失败:", e);
                 removeThinking();
                 addMessage("网络连接失败，请检查后端服务。", false);
                 updateStatus("连接失败");
             } finally {
-                // 只有当前请求仍然是最新请求时才恢复输入
-                if (thisRequestId === currentRequestId) {
-                    setInputEnabled(true);
-                }
+                setInputEnabled(true);
             }
         }
 
-        function showRecordingTip() { document.getElementById("recordingTip").classList.add("active"); }
-        function hideRecordingTip() { document.getElementById("recordingTip").classList.remove("active"); }
-        function updateTimer(seconds) { const ts = document.getElementById("tipTimer"); if (ts) ts.innerHTML = `${seconds} 秒`; }
+        function updateTimer(seconds) { /* 已移除，不再需要 */ }
         function stopTimer() { if (timerInterval) clearInterval(timerInterval); }
 
+        // 清理录音资源
         function cleanupRecording() {
             if (recordingTimeout) clearTimeout(recordingTimeout);
             if (timerInterval) clearInterval(timerInterval);
             if (currentStream) currentStream.getTracks().forEach(t => t.stop());
             if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+
             isRecording = false;
             audioChunks = [];
-            hideRecordingTip();
+
             const voiceBtn = document.getElementById("voiceBtn");
             voiceBtn.classList.remove("recording");
-            voiceBtn.innerHTML = "🎤";
+            updateStatus("导游在线");
         }
 
-        async function startVoiceInput() {
-            if (isRecording) { stopVoiceInput(); return; }
+        // 单击一次 开始/停止 录音
+        async function toggleVoiceInput() {
+            // 点击语音立刻停止说话
+            stopSpeaking();
+
+            if (isRecording) {
+                stopVoiceInput();
+                return;
+            }
+
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 currentStream = stream;
+
                 let mimeType = 'audio/webm';
                 if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'audio/mp4';
                 mediaRecorder = new MediaRecorder(stream, { mimeType });
                 audioChunks = [];
                 const startTime = Date.now();
-                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+
+                mediaRecorder.ondataavailable = e => {
+                    if (e.data.size > 0) audioChunks.push(e.data);
+                };
+
+                // ========== 修复：超时 + 快速失败 ==========
                 mediaRecorder.onstop = async () => {
                     const duration = (Date.now() - startTime) / 1000;
-                    if (duration < 1.0) {
+                    if (duration < 0.3) {
                         addMessage("录音时间太短", false);
                         cleanupRecording();
                         return;
                     }
+
+                    if (audioChunks.length === 0) {
+                        addMessage("未检测到声音", false);
+                        cleanupRecording();
+                        return;
+                    }
+
                     updateStatus("识别中...");
                     const formData = new FormData();
                     formData.append('audio', new Blob(audioChunks, { type: mimeType }), `rec.${mimeType.split('/')[1]}`);
+
                     try {
-                        const res = await axios.post("/api/speech-to-text", formData, { timeout: 30000 });
+                        // 3秒超时 + 修复接口地址
+                        const res = await axios.post("/api/speech-to-text", formData, { timeout: 3000 });
+
                         if (res.data.success && res.data.text) {
-                            document.getElementById("textInput").value = res.data.text;
+                            document.getElementById("textInput").innerText = res.data.text;
                             updateStatus("识别成功，请点击发送");
+                            adjustInterestPosition();
                         } else {
                             addMessage("未识别到语音", false);
                         }
                     } catch (e) {
-                        addMessage("识别失败", false);
+                        addMessage("识别超时，请重试", false);
                     } finally {
                         cleanupRecording();
                     }
                 };
-                mediaRecorder.start(1000);
+
+                mediaRecorder.start(100);
                 isRecording = true;
+
                 const btn = document.getElementById("voiceBtn");
                 btn.classList.add("recording");
-                btn.innerHTML = "⏹️";
                 updateStatus("录音中...");
-                showRecordingTip();
-                let sec = 0;
-                updateTimer(sec);
-                timerInterval = setInterval(() => updateTimer(++sec), 1000);
-                recordingTimeout = setTimeout(() => { if (isRecording) stopVoiceInput(); }, 30000);
+
             } catch (e) {
                 alert("无法访问麦克风");
                 updateStatus("麦克风不可用");
             }
         }
 
+        // 手动停止录音
         function stopVoiceInput() {
-            if (mediaRecorder && isRecording) mediaRecorder.stop();
-            else cleanupRecording();
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+            } else {
+                cleanupRecording();
+            }
         }
-
-        function toggleVoiceInput() { isRecording ? stopVoiceInput() : startVoiceInput(); }
 
         function initVoiceButton() {
             const voiceBtn = document.getElementById("voiceBtn");
             voiceBtn.onclick = toggleVoiceInput;
-            document.getElementById("tipStopBtn").onclick = stopVoiceInput;
         }
 
         function initVoiceSelector() {
@@ -1352,6 +1252,8 @@
             const preset = modelPresets[modelKey] || { yOffset: 0.58 };
             currentModel.x = w / 2;
             currentModel.y = h * preset.yOffset;
+            // 窗口变化时也重新调整位置
+            adjustInterestPosition();
         });
 
         $(document).ready(function () {
@@ -1363,7 +1265,6 @@
                 setTimeout(() => updateStatus("导游在线"), 1500);
             });
 
-            // 绑定悬浮面板切换背景按钮
             $("#switchBgBtn").click(function () {
                 switchBackground();
                 this.style.transform = 'scale(0.95)';
@@ -1375,59 +1276,31 @@
             });
 
             $("#sendBtn").click(sendMessage);
-            $("#textInput").keypress(e => e.which === 13 && sendMessage());
+
+            // 回车发送，Shift+回车换行
+            $("#textInput").keydown(function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
 
             initVoiceButton();
             initVoiceSelector();
 
             async function initializeApp() {
-                console.log("[Init] ===== 开始初始化应用 =====");
-
-                // 1. 加载管理员配置（从 Django）
-                const adminConfig = await loadAdminConfig();
-                let finalModel, finalVoice;
-
-                if (adminConfig) {
-                    // 从服务器获取成功
-                    finalModel = adminConfig.model_identifier;
-                    finalVoice = adminConfig.voice_id;
-                    console.log(`[Init] 使用服务器配置: model=${finalModel}, voice=${finalVoice}`);
-                } else {
-                    // 回退到 localStorage
-                    finalModel = localStorage.getItem("selectedModel") || "March7th";
-                    finalVoice = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
-                    console.warn(`[Init] 使用 localStorage fallback: model=${finalModel}, voice=${finalVoice}`);
-                }
-
-                // 2. 设置下拉框的值
+                const cfg = await loadAdminConfig();
+                let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "March7th";
+                let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
                 $("#modelSelect").val(finalModel);
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
-
-                // 3. 检查模型 URL 是否存在
-                const modelUrl = modelMap[finalModel];
-                if (!modelUrl) {
-                    console.error(`[Init] 未知的模型标识符: ${finalModel}，使用默认模型`);
-                    const fallbackModel = "March7th";
-                    localStorage.setItem("selectedModel", fallbackModel);
-                    $("#modelSelect").val(fallbackModel);
-                    console.log(`[Init] 回退到: ${fallbackModel}`);
-                    await initLive2D(modelMap[fallbackModel]);
-                } else {
-                    console.log(`[Init] 开始加载模型: ${finalModel} -> ${modelUrl}`);
-                    await initLive2D(modelUrl);
-                }
-
-                // 4. 初始化 Django 会话（异步，不影响模型显示）
-                initSession().then(() => {
-                    console.log("[Init] 会话初始化完成");
-                });
-
-                console.log(`[Init] ===== 应用初始化完成: 模型=${finalModel}, 音色=${finalVoice} =====`);
+                await initLive2D(modelMap[finalModel] || modelMap["March7th"]);
+                initSession();
             }
             initializeApp();
         });
     </script>
-</body>z
+</body>
 
 </html>
