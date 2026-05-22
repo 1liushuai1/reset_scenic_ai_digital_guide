@@ -43,6 +43,13 @@ else:
     FFMPEG_PATH = None
     print(f"⚠️ 未找到 ffmpeg，运行 python download_models.py --ffmpeg-only 可自动下载")
 
+# 确保 FunASR 内部调用 ffmpeg 时能找到（将 ffmpeg 所在目录加入 PATH）
+if FFMPEG_PATH and os.path.exists(FFMPEG_PATH):
+    _ffmpeg_bin_dir = os.path.dirname(FFMPEG_PATH)
+    if _ffmpeg_bin_dir not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = _ffmpeg_bin_dir + os.pathsep + os.environ.get("PATH", "")
+        print(f"✓ 已添加 ffmpeg 到 PATH: {_ffmpeg_bin_dir}")
+
 # ================== FunASR 语音识别配置 ==================
 FUNASR_AVAILABLE = False
 funasr_model = None
