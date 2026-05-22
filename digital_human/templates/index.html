@@ -181,12 +181,12 @@
             border-radius: 4px;
         }
 
-.message {
-    display: flex;
-    align-items: flex-start;
-    max-width: 100%;
-    animation: fadeInUp 0.3s ease;
-}
+        .message {
+            display: flex;
+            align-items: flex-start;
+            max-width: 75%;
+            animation: fadeInUp 0.3s ease;
+        }
 
         @keyframes fadeInUp {
             from {
@@ -209,19 +209,14 @@
             align-self: flex-start;
         }
 
-.message-bubble {
-    padding: 10px 14px;
-    border-radius: 18px;
-    line-height: 1.6;
-    font-size: 15px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-    /* 核心修复：同时支持中英文和纯字母超长文本 */
-    max-width: 70%;
-    word-wrap: break-word;
-    overflow-wrap: break-word;
-    white-space: normal;
-    word-break: break-all; /* 强制打断连续无空格字符 */
-}
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 18px;
+            line-height: 1.6;
+            font-size: 15px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            word-wrap: break-word;
+        }
 
         .user-message .message-bubble {
             background: linear-gradient(135deg, #3b82f6, #1e4a8a);
@@ -391,12 +386,11 @@
             z-index: 5;
         }
 
-        /* ========== 豆包风格多行输入框 已修复长文本自动换行 ========== */
+        /* ========== 豆包风格多行输入框 ========== */
         .input-box {
             flex: 1;
-            max-height: 120px;
+            max-height: 72px;
             min-height: 24px;
-            min-width: 0;
             overflow-y: auto;
             padding: 8px 12px;
             border-radius: 18px;
@@ -406,8 +400,7 @@
             color: #1e293b;
             line-height: 1.5;
             white-space: pre-wrap;
-            word-break: break-all;
-            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
 
         .input-box:empty:before {
@@ -436,6 +429,7 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            position: relative;
         }
 
         /* 语音按钮 - 空闲状态 */
@@ -450,10 +444,37 @@
             transform: scale(1.05);
         }
 
-        /* 语音按钮 - 录音状态 */
+        /* 语音按钮 - 录音状态：蓝色背景 + 跳动波纹点 */
         .btn-voice.recording {
             background: #007bff;
-            color: white;
+            color: transparent;
+        }
+
+        .btn-voice.recording .recording-dots {
+            display: flex;
+            gap: 4px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn-voice.recording .recording-dots span {
+            width: 4px;
+            height: 12px;
+            background: #ffffff;
+            border-radius: 2px;
+            animation: recording-bounce 1s infinite ease-in-out;
+        }
+
+        .btn-voice.recording .recording-dots span:nth-child(1) { animation-delay: 0s; }
+        .btn-voice.recording .recording-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .btn-voice.recording .recording-dots span:nth-child(3) { animation-delay: 0.3s; }
+        .btn-voice.recording .recording-dots span:nth-child(4) { animation-delay: 0.45s; }
+
+        @keyframes recording-bounce {
+            0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
         }
 
         .btn-send {
@@ -701,7 +722,22 @@
 
             <div class="input-area" id="inputArea">
                 <div class="input-box" id="textInput" contenteditable="true" placeholder="输入您的问题... (点击麦克风开始语音输入，识别后请点击发送)"></div>
-                <button class="input-btn btn-voice" id="voiceBtn">🎤</button>
+                <button class="input-btn btn-voice" id="voiceBtn">
+                    <!-- 空闲状态麦克风图标 -->
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                        <line x1="12" y1="19" x2="12" y2="23"></line>
+                        <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <!-- 录音状态跳动点 -->
+                    <div class="recording-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                </button>
                 <button class="input-btn btn-send" id="sendBtn">➤</button>
             </div>
         </div>
@@ -829,6 +865,9 @@
         let thinkingMessageDiv = null;
         let recordingTimeout = null;
         let currentStream = null;
+        let silenceCheckInterval = null;
+        let silenceAudioContext = null;
+        const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
 
         const modelMap = {
             "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
@@ -1131,11 +1170,14 @@
         function cleanupRecording() {
             if (recordingTimeout) clearTimeout(recordingTimeout);
             if (timerInterval) clearInterval(timerInterval);
+            if (silenceCheckInterval) clearInterval(silenceCheckInterval);
+            if (silenceAudioContext) { silenceAudioContext.close(); silenceAudioContext = null; }
             if (currentStream) currentStream.getTracks().forEach(t => t.stop());
             if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
 
             isRecording = false;
             audioChunks = [];
+            silenceCheckInterval = null;
 
             const voiceBtn = document.getElementById("voiceBtn");
             voiceBtn.classList.remove("recording");
@@ -1186,7 +1228,7 @@
                     formData.append('audio', new Blob(audioChunks, { type: mimeType }), `rec.${mimeType.split('/')[1]}`);
 
                     try {
-                        // 3秒超时 + 修复接口地址
+                        // 3秒超时
                         const res = await axios.post("/api/speech-to-text", formData, { timeout: 3000 });
 
                         if (res.data.success && res.data.text) {
@@ -1205,6 +1247,38 @@
 
                 mediaRecorder.start(100);
                 isRecording = true;
+
+                // ========== 3秒静音自动停止检测 ==========
+                silenceAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const source = silenceAudioContext.createMediaStreamSource(stream);
+                const analyser = silenceAudioContext.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+                const dataArray = new Uint8Array(analyser.fftSize);
+                let silentFrames = 0;
+                const CHECK_INTERVAL = 200;  // 每200ms检测一次
+                const SILENT_FRAMES_MAX = Math.ceil(SILENCE_TIMEOUT / CHECK_INTERVAL);  // 15帧 = 3秒
+
+                silenceCheckInterval = setInterval(() => {
+                    analyser.getByteTimeDomainData(dataArray);
+                    // 计算RMS音量，值域0-255，中心线128
+                    let sum = 0;
+                    for (let i = 0; i < dataArray.length; i++) {
+                        const v = (dataArray[i] - 128) / 128;
+                        sum += v * v;
+                    }
+                    const rms = Math.sqrt(sum / dataArray.length);
+
+                    if (rms < 0.02) {
+                        silentFrames++;
+                        if (silentFrames >= SILENT_FRAMES_MAX) {
+                            console.log("检测到3秒静音，自动停止录音");
+                            stopVoiceInput();
+                        }
+                    } else {
+                        silentFrames = 0;  // 有声音则重置计数
+                    }
+                }, CHECK_INTERVAL);
 
                 const btn = document.getElementById("voiceBtn");
                 btn.classList.add("recording");
@@ -1296,7 +1370,6 @@
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
                 await initLive2D(modelMap[finalModel] || modelMap["March7th"]);
-                initSession();
             }
             initializeApp();
         });
