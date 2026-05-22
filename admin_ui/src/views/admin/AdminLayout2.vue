@@ -108,10 +108,10 @@ const handleLogout = async () => {
       cancelButtonText: '取消',
       type: 'warning',
     })
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
+    document.cookie = 'jwt=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/'
+    document.cookie = 'user_info=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/'
     ElMessage.success('已退出登录')
-    router.push('/login')
+    window.location.href = 'http://localhost:5000/login'
   } catch {}
 }
 </script>

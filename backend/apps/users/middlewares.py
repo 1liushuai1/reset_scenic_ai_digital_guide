@@ -8,7 +8,6 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.http.response import JsonResponse
 from rest_framework.status import HTTP_403_FORBIDDEN
-from jwt.exceptions import ExpiredSignatureError
 from django.contrib.auth.models import AnonymousUser
 
 TUser = get_user_model()
@@ -18,13 +17,34 @@ class LoginCheckMiddleware(MiddlewareMixin):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # 白名单：完全不用登录
+        # 完全免登录路径（注册/登录本身）
         self.white_list = [
             '/api/users/login/',
             '/api/users/register/',
-            '/api/chat/start/',  # 开始会话（GET）
-            '/api/chat/',        # 发送消息（POST）
         ]
+        # 游客可访问但登录用户优先识别身份的路径
+        self.guest_allowed = [
+            '/api/chat/start/',
+            '/api/chat/',
+        ]
+
+    def _try_authenticate(self, request):
+        """尝试从请求头解析 JWT，成功返回 user，失败返回 None"""
+        try:
+            auth = get_authorization_header(request).split()
+            if not auth or auth[0].lower() != self.keyword.lower().encode():
+                return None
+            if len(auth) != 2:
+                return None
+            jwt_token = auth[1]
+            # 跳过 dummy token
+            if jwt_token == b'dummy':
+                return None
+            jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms='HS256')
+            userid = jwt_info.get('userid')
+            return TUser.objects.get(pk=userid)
+        except Exception:
+            return None
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         # ————————————————————————————————————
@@ -36,10 +56,19 @@ class LoginCheckMiddleware(MiddlewareMixin):
             return None
 
         # ————————————————————————————————————
-        # 新增：数字人配置读取接口（GET）放行，允许游客获取配置
+        # 数字人配置读取接口（GET）放行，允许游客获取配置
         # ————————————————————————————————————
         if request.path.startswith('/api/myadmin/digital_human/') and request.method == 'GET':
-            request.user = AnonymousUser()
+            request.user = self._try_authenticate(request) or AnonymousUser()
+            request.auth = None
+            return None
+
+        # ————————————————————————————————————
+        # 游客可访问路径：优先识别登录用户，游客兜底
+        # ————————————————————————————————————
+        if request.path in self.guest_allowed:
+            user = self._try_authenticate(request)
+            request.user = user if user else AnonymousUser()
             request.auth = None
             return None
 
@@ -47,32 +76,13 @@ class LoginCheckMiddleware(MiddlewareMixin):
         # 其余请求均需验证 JWT
         # ————————————————————————————————————
         try:
-            auth = get_authorization_header(request).split()
-
-            if not auth or auth[0].lower() != self.keyword.lower().encode():
-                raise exceptions.ValidationError("请传入JWT！")
-
-            if len(auth) == 1:
-                msg = "不可用的JWT请求头！"
-                raise exceptions.AuthenticationFailed(msg)
-            elif len(auth) > 2:
-                msg = '不可用的JWT请求头！JWT Token中间不应该有空格！'
-                raise exceptions.AuthenticationFailed(msg)
-
-            try:
-                jwt_token = auth[1]
-                jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms='HS256')
-                userid = jwt_info.get('userid')
-                try:
-                    user = TUser.objects.get(pk=userid)
-                    request.user = user
-                    request.auth = jwt_token
-                except:
-                    msg = '用户不存在！'
-                    raise exceptions.AuthenticationFailed(msg)
-            except ExpiredSignatureError:
-                msg = "JWT Token已过期！"
-                raise exceptions.AuthenticationFailed(msg)
+            user = self._try_authenticate(request)
+            if not user:
+                raise exceptions.AuthenticationFailed("请传入有效JWT！")
+            request.user = user
+            request.auth = None
+        except exceptions.AuthenticationFailed:
+            return JsonResponse(data={"detail": "请先登录！"}, status=HTTP_403_FORBIDDEN)
         except Exception as e:
             print(e)
             return JsonResponse(data={"detail": "请先登录！"}, status=HTTP_403_FORBIDDEN)

@@ -110,9 +110,9 @@ function toggleVersion() {
 }
 
 function handleLogout() {
-  localStorage.removeItem('token')
-  localStorage.removeItem('user')
-  router.push('/login')
+  document.cookie = 'jwt=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/'
+  document.cookie = 'user_info=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/'
+  window.location.href = 'http://localhost:5000/login'
 }
 </script>
 

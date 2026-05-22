@@ -162,7 +162,7 @@ const voiceOptions = [
 ]
 
 // ================== 数字人预览（iframe） ==================
-const FLASK_BASE = 'http://127.0.0.1:5000'
+const FLASK_BASE = 'http://localhost:5000'
 const previewIframeSrc = ref(
   `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`,
 )
@@ -189,7 +189,7 @@ const previewVoice = () => {
   }
 
   const voiceId = formData.voice_id
-  const audioUrl = `http://127.0.0.1:5000/static/preview/${voiceId}.mp3`
+  const audioUrl = `http://localhost:5000/static/preview/${voiceId}.mp3`
   voiceLoading.value = true
   const audio = new Audio(audioUrl)
 

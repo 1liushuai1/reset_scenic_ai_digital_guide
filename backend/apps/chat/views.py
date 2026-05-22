@@ -5,8 +5,8 @@ from pathlib import Path
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
-from django.core.cache import cache
 from .models import Session, Interaction
+from cache_service import cache_service
 
 # ========== 情感打标 ==========
 
@@ -50,13 +50,21 @@ except ImportError as e:
 def start_session(request):
     """
     开始一个新的聊天会话
-    GET 请求，无需参数
+    POST 请求，无需参数
     返回: {"session_id": "session_id"}
-    或许应该为POST？请求了一个会话，个人感觉POST
     """
     try:
+        from django.utils import timezone
+
         # 创建会话，user 为当前用户（如果已登录）或 None
         user = request.user if request.user.is_authenticated else None
+
+        # 结束该用户之前的活跃会话（一个用户同时只有一个活跃会话）
+        if user:
+            Session.objects.filter(user=user, status='active').update(
+                status='ended',
+                end_time=timezone.now()
+            )
 
         session = Session.objects.create(
             user=user,
@@ -106,16 +114,11 @@ def text_chat(request):
         except Session.DoesNotExist:
             return JsonResponse({'error': '会话不存在或已结束'}, status=404)
 
-        # 从 Redis 获取缓存（如果有）
+        # 从缓存获取 Q&A（防穿透 + 随机 TTL 防雪崩）
         cache_start = time.time()
         cache_hit = False
-        cache_key = f"qa:{question.strip()}" if question else f"qa:empty"
-        cached_answer = None
-        try:
-            cached_answer = cache.get(cache_key)
-        except Exception as e:
-            # Redis 连接失败，静默处理，继续无缓存模式
-            print(f"[警告] Redis 缓存获取失败: {e}")
+        cache_key = cache_service.make_key_md5("qa", question.strip()) if question else "qa:empty"
+        cached_answer = cache_service.get(cache_key)
 
         cache_end = time.time()
         print(f"[性能] Redis 缓存检查: {cache_end - cache_start:.2f}s, 命中: {cached_answer is not None}")
@@ -148,11 +151,8 @@ def text_chat(request):
 
             # 仅缓存 RAG 成功返回的答案，避免错误/兜底消息污染缓存
             if from_rag and answer:
-                try:
-                    cache.set(cache_key, answer, timeout=3600)
-                    print(f"[性能] 答案已缓存，键: {cache_key}")
-                except Exception as e:
-                    print(f"[警告] Redis 缓存设置失败: {e}")
+                cache_service.set(cache_key, answer, timeout=3600)
+                print(f"[性能] 答案已缓存，键: {cache_key}")
 
         # 创建交互记录
         save_start = time.time()
@@ -166,6 +166,11 @@ def text_chat(request):
         )
         save_end = time.time()
         print(f"[性能] 保存 Interaction 记录: {save_end - save_start:.2f}s")
+
+        # 更新会话最后活跃时间
+        from django.utils import timezone
+        session.last_active = timezone.now()
+        session.save(update_fields=['last_active'])
 
         total_end = time.time()
         print(f"[性能] text_chat 总耗时: {total_end - total_start:.2f}s")

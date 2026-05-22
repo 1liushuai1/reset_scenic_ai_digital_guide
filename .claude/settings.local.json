@@ -30,7 +30,12 @@
       "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" status)",
       "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" log --oneline -5)",
       "Bash(git -C \"/c/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide\" branch -a)",
-      "Bash(git:*)"
+      "Bash(git:*)",
+      "Bash(pip --version)",
+      "Bash(./digital_human/digital_human_venv/Scripts/python.exe:*)",
+      "Bash(digital_human_venv\\\\Scripts\\\\python.exe -c \"from funasr import AutoModel; print\\('✓ funasr 导入成功'\\)\")",
+      "Bash(C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/digital_human_venv/Scripts/python.exe:*)",
+      "Bash(C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/digital_human_venv/Scripts/pip.exe install:*)"
     ]
   }
 }

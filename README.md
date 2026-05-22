@@ -19,7 +19,7 @@ digital_human (Flask :5000) ───────┘
 
 | 依赖 | 说明 |
 |------|------|
-| Python 3.12+ | 后端 (Django) + 数字人 (Flask) |
+| Python 3.12 | 后端 (Django) + 数字人 (Flask) |
 | Node.js 20+ | 管理后台 (Vue 3) |
 | MySQL 8.0+ | 数据持久化 |
 | Redis 6.0+ | 缓存服务 |

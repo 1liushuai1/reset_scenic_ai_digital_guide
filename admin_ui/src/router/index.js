@@ -93,12 +93,19 @@ const router = createRouter({
   routes,
 })
 
+// Cookie 工具
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : null
+}
+
 // 路由守卫：检查管理员权限（两个版本共用）
 router.beforeEach((to, from, next) => {
   if (to.matched.some((record) => record.meta.requiresAdmin)) {
-    const userStr = localStorage.getItem('user')
+    const userStr = getCookie('user_info')
     if (!userStr) {
-      next('/login')
+      // 未登录 → 跳转 Flask 统一登录页
+      window.location.href = 'http://localhost:5000/login'
       return
     }
     try {
@@ -110,7 +117,7 @@ router.beforeEach((to, from, next) => {
       }
     } catch (error) {
       console.error('解析用户信息失败:', error)
-      next('/login')
+      window.location.href = 'http://localhost:5000/login'
       return
     }
   }

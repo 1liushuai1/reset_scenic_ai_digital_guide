@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>个人中心 - 灵山AI数字人智慧导览</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: url("/static/灵山.jpg") center center / cover no-repeat fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            z-index: 0;
+        }
+
+        .home-container {
+            position: relative;
+            z-index: 1;
+            width: 400px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px 32px;
+            backdrop-filter: blur(8px);
+            text-align: center;
+        }
+
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: #fff;
+            font-size: 32px;
+            line-height: 72px;
+            margin: 0 auto 16px;
+        }
+
+        .greeting {
+            font-size: 20px;
+            color: #1e293b;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .info-row {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .info-row .label {
+            color: #94a3b8;
+            margin-right: 6px;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 24px 0;
+        }
+
+        .btn-enter {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: inherit;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            margin-bottom: 12px;
+        }
+
+        .btn-enter:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-logout {
+            display: inline-block;
+            padding: 10px 32px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #64748b;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .btn-logout:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="home-container">
+        <div class="avatar" id="avatar-icon">🏯</div>
+        <div class="greeting" id="greeting-text">您好</div>
+        <div class="info-row" id="info-name"><span class="label">姓名</span><span id="display-name">---</span></div>
+        <div class="info-row" id="info-phone" style="display:none"><span class="label">手机号</span><span id="display-phone">---</span></div>
+
+        <hr class="divider">
+
+        <button class="btn-enter" onclick="enterDigitalHuman()">进入 AI 数字人导览</button>
+        <button class="btn-logout" onclick="doLogout()">退出登录</button>
+    </div>
+
+    <script>
+        function getCookie(name) {
+            const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+            return match ? decodeURIComponent(match[2]) : null;
+        }
+
+        function deleteCookie(name) {
+            document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`;
+        }
+
+        // ========== 初始化：加载用户信息 ==========
+        (function init() {
+            const jwt = getCookie('jwt');
+            const userInfoStr = getCookie('user_info');
+
+            // 未登录 → 跳转登录页
+            if (!jwt && (!userInfoStr || !JSON.parse(userInfoStr).is_guest)) {
+                window.location.href = '/login';
+                return;
+            }
+
+            try {
+                const userInfo = JSON.parse(userInfoStr);
+
+                if (userInfo.is_superuser) {
+                    // 管理员 → 跳转后台
+                    window.location.href = 'http://localhost:3000/myadmin/dashboard';
+                    return;
+                }
+
+                if (userInfo.is_guest) {
+                    // 游客 → 直接进数字人
+                    document.getElementById('greeting-text').textContent =
+                        `您好，${userInfo.nickname || '游客'}`;
+                    document.getElementById('display-name').textContent = '游客模式';
+                    document.getElementById('avatar-icon').textContent = '🧳';
+                    document.getElementById('info-phone').style.display = 'none';
+                } else {
+                    // 普通用户
+                    document.getElementById('greeting-text').textContent =
+                        `您好，${userInfo.realname || '用户'}`;
+                    document.getElementById('display-name').textContent = userInfo.realname || '---';
+                    document.getElementById('display-phone').textContent =
+                        userInfo.telephone ? userInfo.telephone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : '---';
+                    document.getElementById('info-phone').style.display = '';
+                    document.getElementById('avatar-icon').textContent = '👤';
+                }
+            } catch (e) {
+                window.location.href = '/login';
+            }
+        })();
+
+        // ========== 进入数字人 ==========
+        function enterDigitalHuman() {
+            window.location.href = '/';
+        }
+
+        // ========== 退出登录 ==========
+        function doLogout() {
+            deleteCookie('jwt');
+            deleteCookie('user_info');
+            window.location.href = '/login';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,6 +1,7 @@
 from django.db import models
 import shortuuid
 from django.conf import settings
+from django.utils import timezone
 
 
 class Session(models.Model):
@@ -56,6 +57,13 @@ class Session(models.Model):
         verbose_name='结束时间'
     )
 
+    last_active = models.DateTimeField(
+        default=timezone.now,
+        verbose_name='最后活跃时间',
+        db_index=True,
+        help_text='最后一条交互消息的时间，用于超时判断'
+    )
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -82,7 +90,6 @@ class Session(models.Model):
 
     def end_session(self):
         """结束会话"""
-        from django.utils import timezone
         self.status = 'ended'
         self.end_time = timezone.now()
         self.save()

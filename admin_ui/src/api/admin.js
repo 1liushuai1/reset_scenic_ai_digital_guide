@@ -1,6 +1,16 @@
-//在 src/api/admin.js 中封装管理后台 API（基于现有文件优化，函数名按您的要求调整）：
+// 在 src/api/admin.js 中封装管理后台 API（基于现有文件优化，函数名按您的要求调整）：
 
 import axios from 'axios'
+
+// Cookie 工具
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : null
+}
+
+function deleteCookie(name) {
+  document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`
+}
 
 // 创建 axios 实例
 const api = axios.create({
@@ -8,10 +18,10 @@ const api = axios.create({
   timeout: 30000, // 30秒超时
 })
 
-// 请求拦截器：添加认证 token
+// 请求拦截器：从 Cookie 读取 JWT 添加认证头
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
+    const token = getCookie('jwt')
     if (token) {
       config.headers.Authorization = `JWT ${token}`
     }
@@ -28,10 +38,10 @@ api.interceptors.response.use(
   (error) => {
     if (error.response) {
       if (error.response.status === 401) {
-        // 未认证，清除本地存储并跳转到登录页
-        localStorage.removeItem('token')
-        localStorage.removeItem('user')
-        window.location.href = '/login'
+        // 未认证，清除 Cookie 并跳转统一登录页
+        deleteCookie('jwt')
+        deleteCookie('user_info')
+        window.location.href = 'http://localhost:5000/login'
       } else if (error.response.status === 403) {
         // 权限不足
         console.error('权限不足，需要管理员权限')
