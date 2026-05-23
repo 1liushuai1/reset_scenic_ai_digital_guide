@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
 from flask_cors import CORS
 import edge_tts
 import uuid
@@ -144,8 +144,19 @@ def get_scene_reply(question):
 
 
 @app.route('/')
+@app.route('/login')
 def index():
+    return render_template('login.html')
+
+
+@app.route('/guide')
+def guide():
     return render_template('index.html')
+
+
+@app.route('/register')
+def register_page():
+    return render_template('register.html')
 
 
 @app.route('/preview')

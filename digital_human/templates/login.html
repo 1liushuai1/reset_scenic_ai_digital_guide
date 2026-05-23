@@ -286,7 +286,7 @@
             </div>
             <button class="btn-submit btn-admin" onclick="adminLogin()">进入管理后台</button>
             <div class="link-row">
-                <a href="/login" onclick="switchTab('user')">返回用户登录</a>
+                <a href="/" onclick="switchTab('user')">返回用户登录</a>
             </div>
         </div>
     </div>
@@ -348,7 +348,7 @@
             if (!nickname) nickname = '游客';
             // 游客使用 dummy token + 昵称存 cookie
             setCookie('user_info', JSON.stringify({ nickname: nickname, is_guest: true }), 7);
-            window.location.href = '/';
+            window.location.href = '/guide';
         }
 
         // ==================== 2. 用户登录 ====================
@@ -391,7 +391,7 @@
                 setCookie('user_info', JSON.stringify(user), 7);
                 showToast('登录成功！');
                 setTimeout(() => {
-                    window.location.href = '/home';
+                    window.location.href = '/guide';
                 }, 600);
             } catch (err) {
                 const msg = err.response?.data?.message || '登录失败，请检查手机号或密码';
@@ -487,11 +487,9 @@
                         // 管理员已登录 → 直接跳后台
                         window.location.href = 'http://localhost:3000/myadmin/dashboard';
                     } else if (user.is_guest) {
-                        // 游客 → 直接进数字人
-                        window.location.href = '/';
+                        window.location.href = '/guide';
                     } else {
-                        // 普通用户已登录 → 进入个人导航页
-                        window.location.href = '/home';
+                        window.location.href = '/guide';
                     }
                 } catch (e) { /* cookie 数据异常，停留在登录页 */ }
             }

@@ -202,7 +202,7 @@
         <button class="btn-register" onclick="doRegister()">注 册</button>
 
         <div class="link-row">
-            已有账号？<a href="/login">返回登录</a>
+            已有账号？<a href="/">返回登录</a>
         </div>
     </div>
 
@@ -283,7 +283,7 @@
                 setCookie('user_info', JSON.stringify(user), 7);
                 showToast('注册成功！即将跳转...');
                 setTimeout(() => {
-                    window.location.href = '/home';
+                    window.location.href = '/guide';
                 }, 800);
             } catch (err) {
                 const msg = err.response?.data?.detail || err.response?.data?.message || '注册失败，请稍后重试';

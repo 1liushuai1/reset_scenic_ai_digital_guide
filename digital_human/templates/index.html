@@ -898,12 +898,35 @@
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
 
+        // ========== Cookie & 鉴权工具 ==========
+        function getCookie(name) {
+            const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+            return match ? decodeURIComponent(match[2]) : null;
+        }
+
+        function getAuthHeader() {
+            const jwt = getCookie('jwt');
+            if (jwt) return { "Authorization": "JWT " + jwt, "Content-Type": "application/json" };
+            return { "Authorization": "JWT dummy", "Content-Type": "application/json" };
+        }
+
+        // 鉴权守卫：无 JWT 且非游客则跳回登录
+        (function authGuard() {
+            const jwt = getCookie('jwt');
+            const raw = getCookie('user_info');
+            if (!jwt && !raw) { window.location.href = '/'; return; }
+            if (!jwt && raw) {
+                try { if (!JSON.parse(raw).is_guest) { window.location.href = '/'; return; } }
+                catch (e) { window.location.href = '/'; return; }
+            }
+        })();
+
         async function loadAdminConfig(retriesLeft) {
             if (retriesLeft === undefined) retriesLeft = CONFIG_RETRY_MAX;
             console.log(`[Config] 获取管理员配置... (重试剩余: ${retriesLeft})`);
             try {
                 const response = await axios.get(DJANGO_BASE_URL + "/api/myadmin/digital_human/", {
-                    headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" },
+                    headers: getAuthHeader(),
                     timeout: 5000
                 });
                 if (typeof response.data !== 'object' || !response.data.model_identifier) throw new Error("配置无效");
@@ -923,7 +946,7 @@
             try {
                 updateStatus("正在初始化会话...");
                 const response = await axios.post(DJANGO_BASE_URL + "/api/chat/start/", {}, {
-                    headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" }
+                    headers: getAuthHeader()
                 });
                 if (response.data && response.data.session_id) {
                     sessionId = response.data.session_id;
@@ -1137,7 +1160,7 @@
                 const answerResponse = await axios.post(DJANGO_BASE_URL + "/api/chat/", {
                     session_id: sessionId,
                     question: text
-                }, { headers: { "Authorization": "JWT dummy", "Content-Type": "application/json" } });
+                }, { headers: getAuthHeader() });
 
                 removeThinking();
                 let answerText = answerResponse.data?.answer || "抱歉，我暂时无法回答";
