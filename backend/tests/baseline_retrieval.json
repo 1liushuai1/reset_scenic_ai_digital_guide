@@ -1,0 +1,4236 @@
+{
+  "test_set": "ling_shan_test_full.json",
+  "top_k": 8,
+  "total_questions": 100,
+  "retrieval": {
+    "hit_at_1": 65,
+    "hit_at_3": 86,
+    "hit_at_5": 94,
+    "hit_at_8": 98,
+    "hit_at_1_rate": 0.65,
+    "hit_at_3_rate": 0.86,
+    "hit_at_5_rate": 0.94,
+    "hit_at_8_rate": 0.98,
+    "mrr": 0.7770952380952382,
+    "ndcg_at_5": 0.8109854263441452,
+    "avg_retrieval_ms": 12.709522247314453,
+    "details": [
+      {
+        "id": "01",
+        "question": "灵山胜境是国家几A级景区？",
+        "expected_sections": [
+          "景区概况"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 15,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.1949,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.3293,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.3775,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.3871,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.417,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          }
+        ]
+      },
+      {
+        "id": "02",
+        "question": "灵山胜境的核心两大板块是什么？",
+        "expected_sections": [
+          "景区概况"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.2844,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4544,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4732,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5123,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5257,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          }
+        ]
+      },
+      {
+        "id": "03",
+        "question": "灵山胜境位于哪个城市？",
+        "expected_sections": [
+          "景区概况"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.2198,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4307,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4744,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.496,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5319,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "04",
+        "question": "灵山胜境是什么类型的景区？",
+        "expected_sections": [
+          "景区概况"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.1708,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.3665,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4313,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4318,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4591,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          }
+        ]
+      },
+      {
+        "id": "05",
+        "question": "灵山大照壁位于什么位置？",
+        "expected_sections": [
+          "灵山大照壁"
+        ],
+        "first_hit_rank": 7,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3371,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.457,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4898,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4952,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4958,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          }
+        ]
+      },
+      {
+        "id": "06",
+        "question": "灵山大照壁的尺寸是多少？",
+        "expected_sections": [
+          "灵山大照壁"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3573,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4586,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.462,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4786,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4906,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "07",
+        "question": "灵山大照壁被誉为华夏第一壁吗？",
+        "expected_sections": [
+          "灵山大照壁"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3705,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4104,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.463,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4719,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4805,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          }
+        ]
+      },
+      {
+        "id": "08",
+        "question": "灵山大照壁上的鎏金大字是谁题写的？",
+        "expected_sections": [
+          "灵山大照壁"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4818,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5162,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5201,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.524,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5561,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "09",
+        "question": "五明桥有几座石拱桥并列排布？",
+        "expected_sections": [
+          "五明桥"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4359,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5421,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5637,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5659,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5676,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "10",
+        "question": "五明桥采用什么材质建造？",
+        "expected_sections": [
+          "五明桥"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5203,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6022,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6093,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6285,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6314,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "11",
+        "question": "五明桥代表什么含义？",
+        "expected_sections": [
+          "五明桥"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5238,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6368,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6565,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6667,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6719,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "12",
+        "question": "佛足坛位于什么位置？",
+        "expected_sections": [
+          "佛足坛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5639,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5873,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6067,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.607,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.626,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "13",
+        "question": "佛足坛的佛足印尺寸是多少？",
+        "expected_sections": [
+          "佛足坛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.409,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5112,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5359,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5399,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5406,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          }
+        ]
+      },
+      {
+        "id": "14",
+        "question": "佛足坛采用什么材质铸造？",
+        "expected_sections": [
+          "佛足坛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.535,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5797,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6262,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6284,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6323,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          }
+        ]
+      },
+      {
+        "id": "15",
+        "question": "佛足印足心刻有多少种吉祥图案？",
+        "expected_sections": [
+          "佛足坛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3697,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4785,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5118,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5138,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.514,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "16",
+        "question": "五智门的高度和宽度是多少？",
+        "expected_sections": [
+          "五智门"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4724,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5661,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5834,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5943,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6075,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          }
+        ]
+      },
+      {
+        "id": "17",
+        "question": "五智门是什么造型？",
+        "expected_sections": [
+          "五智门"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5111,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6129,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.622,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6348,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6444,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          }
+        ]
+      },
+      {
+        "id": "18",
+        "question": "五智门的六柱代表什么？",
+        "expected_sections": [
+          "五智门"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4909,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5967,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6083,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6233,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6246,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "19",
+        "question": "五智门的五门象征什么？",
+        "expected_sections": [
+          "五智门"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4873,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5964,
+            "preview": "【五明桥】\n- 景点ID: LS-002\n- 具体位置: 大照壁北侧，横跨香水海，连接景区入口区域与核心朝圣区域，是进入核心景区的必经之路。\n- 建筑/景观参数"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6391,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6392,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6465,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          }
+        ]
+      },
+      {
+        "id": "20",
+        "question": "菩提大道的长度和宽度是多少？",
+        "expected_sections": [
+          "菩提大道"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5025,
+            "preview": "【菩提大道】\n- 景点ID: LS-005\n- 具体位置: 五智门北侧，直通九龙灌浴广场，贯穿景区中轴线核心路段，两侧绿植繁茂，是连接五智门与核心景观的重要步道"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5322,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5454,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5492,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5536,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          }
+        ]
+      },
+      {
+        "id": "21",
+        "question": "菩提大道两侧种植的是什么树？",
+        "expected_sections": [
+          "菩提大道"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 10,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5077,
+            "preview": "【菩提大道】\n- 景点ID: LS-005\n- 具体位置: 五智门北侧，直通九龙灌浴广场，贯穿景区中轴线核心路段，两侧绿植繁茂，是连接五智门与核心景观的重要步道"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6049,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6082,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6083,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6467,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          }
+        ]
+      },
+      {
+        "id": "22",
+        "question": "九龙灌浴的总高度是多少？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5259,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5698,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6044,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6224,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6246,
+            "preview": "【菩提大道】\n- 景点ID: LS-005\n- 具体位置: 五智门北侧，直通九龙灌浴广场，贯穿景区中轴线核心路段，两侧绿植繁茂，是连接五智门与核心景观的重要步道"
+          }
+        ]
+      },
+      {
+        "id": "23",
+        "question": "九龙灌浴的太子佛有多高多重？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4287,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5001,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5591,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.564,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5707,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          }
+        ]
+      },
+      {
+        "id": "24",
+        "question": "九龙灌浴的耗铜量是多少？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.5465,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.5476,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6224,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6592,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6608,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "25",
+        "question": "九龙灌浴的背景音乐叫什么？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5904,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6729,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6808,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6845,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6946,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          }
+        ]
+      },
+      {
+        "id": "26",
+        "question": "九龙灌浴平日演出时间是几点？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5529,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5805,
+            "preview": "【实用游览贴士】\n- 门票与优惠政策: \n-成人票价格: 210 元\n-成人票适用: 18 周岁以上成年人\n-半价票价格: 105 元\n-半价票适用: 6-18"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5922,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6038,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.624,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "27",
+        "question": "九龙灌浴周末及节假日会增加场次吗？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5304,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5812,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5825,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5858,
+            "preview": "【实用游览贴士】\n- 门票与优惠政策: \n-成人票价格: 210 元\n-成人票适用: 18 周岁以上成年人\n-半价票价格: 105 元\n-半价票适用: 6-18"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5961,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "28",
+        "question": "九龙灌浴每场演出时长多久？",
+        "expected_sections": [
+          "九龙灌浴"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5599,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6151,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6237,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6358,
+            "preview": "【实用游览贴士】\n- 门票与优惠政策: \n-成人票价格: 210 元\n-成人票适用: 18 周岁以上成年人\n-半价票价格: 105 元\n-半价票适用: 6-18"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6366,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          }
+        ]
+      },
+      {
+        "id": "29",
+        "question": "降魔浮雕的尺寸是多少？",
+        "expected_sections": [
+          "降魔浮雕"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4511,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6055,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6249,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6299,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6311,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "30",
+        "question": "降魔浮雕采用什么材质？",
+        "expected_sections": [
+          "降魔浮雕"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4654,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6204,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6301,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6406,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6631,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "31",
+        "question": "降魔浮雕表现的是什么故事？",
+        "expected_sections": [
+          "降魔浮雕"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 10,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4922,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6195,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6271,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6688,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6727,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "32",
+        "question": "阿育王柱的通高和直径是多少？",
+        "expected_sections": [
+          "阿育王柱"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4404,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5895,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6161,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6372,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6404,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          }
+        ]
+      },
+      {
+        "id": "33",
+        "question": "阿育王柱的总重量是多少？",
+        "expected_sections": [
+          "阿育王柱"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4621,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.627,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6664,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6832,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6886,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "34",
+        "question": "阿育王柱采用什么材质？",
+        "expected_sections": [
+          "阿育王柱"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4391,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5855,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6476,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6558,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6628,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          }
+        ]
+      },
+      {
+        "id": "35",
+        "question": "百子戏弥勒雕塑的尺寸是多少？",
+        "expected_sections": [
+          "百子戏弥勒"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4419,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.567,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5786,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.584,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5845,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "36",
+        "question": "百子戏弥勒雕塑的寓意是什么？",
+        "expected_sections": [
+          "百子戏弥勒"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4765,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.603,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6041,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6182,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.62,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          }
+        ]
+      },
+      {
+        "id": "37",
+        "question": "百子戏弥勒雕塑中弥勒佛是什么姿态？",
+        "expected_sections": [
+          "百子戏弥勒"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3999,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5216,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5228,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5448,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5644,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "38",
+        "question": "祥符禅寺始建于哪个朝代？",
+        "expected_sections": [
+          "祥符禅寺",
+          "历史沿革"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4618,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.5073,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5681,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5947,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6062,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "39",
+        "question": "祥符禅寺由谁开坛讲经？",
+        "expected_sections": [
+          "祥符禅寺",
+          "历史沿革"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4924,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.5158,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5242,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5534,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5674,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "40",
+        "question": "祥符禅寺占地多少？",
+        "expected_sections": [
+          "祥符禅寺"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4067,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4214,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4704,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4819,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4865,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "41",
+        "question": "祥符禅寺采用什么建筑风格？",
+        "expected_sections": [
+          "祥符禅寺"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4151,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4374,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4783,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4848,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4867,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "42",
+        "question": "祥符禅寺钟楼悬挂的钟多重？",
+        "expected_sections": [
+          "祥符禅寺"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3859,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4986,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5081,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.524,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5282,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "43",
+        "question": "祥符禅寺内的六角井有何典故？",
+        "expected_sections": [
+          "祥符禅寺"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3997,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.479,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4993,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5258,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5265,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "44",
+        "question": "祥符禅寺的千年古银杏树龄多少？",
+        "expected_sections": [
+          "祥符禅寺"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4788,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4811,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.548,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5485,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5538,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "45",
+        "question": "祥符禅寺北宋年间更名的背景是什么？",
+        "expected_sections": [
+          "祥符禅寺",
+          "历史沿革"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4327,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4633,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4958,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5613,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5671,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "46",
+        "question": "灵山大佛的佛像高度是多少？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3321,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.3714,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.3943,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4207,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4214,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "47",
+        "question": "灵山大佛含台基的总高度是多少？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3896,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4106,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4172,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4463,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4727,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          }
+        ]
+      },
+      {
+        "id": "48",
+        "question": "灵山大佛的耗铜量是多少？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4293,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4319,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.462,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.474,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4847,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          }
+        ]
+      },
+      {
+        "id": "49",
+        "question": "灵山大佛由多少块铸铜面板拼接而成？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4129,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4352,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4722,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4734,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4843,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "50",
+        "question": "灵山大佛矗立在哪个位置？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 3,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3479,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4006,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": true,
+            "distance": 0.4292,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4495,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4569,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "51",
+        "question": "灵山大佛可以俯瞰什么景观？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.2946,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.3814,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4221,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4331,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4412,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          }
+        ]
+      },
+      {
+        "id": "52",
+        "question": "灵山大佛的佛脚平台可以做什么？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 5,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.414,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4551,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.472,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4939,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": true,
+            "distance": 0.5003,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          }
+        ]
+      },
+      {
+        "id": "53",
+        "question": "灵山大佛与祥符禅寺的位置关系？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 6,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3381,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.3664,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4074,
+            "preview": "【祥符禅寺】\n- 景点ID: LS-010\n- 具体位置: 灵山胜境中轴核心，灵山大佛基座之下，四周绿树环绕，环境清幽，是景区内历史最悠久的人文景观。\n- 建筑"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4105,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4166,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "54",
+        "question": "灵山大佛的右手和左手分别施什么手印？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 6,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4852,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5029,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5109,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5303,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5319,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          }
+        ]
+      },
+      {
+        "id": "55",
+        "question": "灵山大佛的登云道共有多少级台阶？有什么寓意？",
+        "expected_sections": [
+          "灵山大佛"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3894,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4267,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4355,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4549,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4742,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "56",
+        "question": "佛教文化博览馆位于哪里？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4737,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4801,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5083,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5334,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5338,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          }
+        ]
+      },
+      {
+        "id": "57",
+        "question": "佛教文化博览馆的总建筑面积是多少？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4282,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4666,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.469,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4821,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4858,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          }
+        ]
+      },
+      {
+        "id": "58",
+        "question": "佛教文化博览馆有几层结构？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3624,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.3911,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.423,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4284,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4376,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "59",
+        "question": "佛教文化博览馆一层展示什么？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4217,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4307,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4982,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5025,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.507,
+            "preview": "【百子戏弥勒】\n- 景点ID: LS-009\n- 具体位置: 阿育王柱与祥符禅寺之间，处于景区中轴线旁侧，周边设有休息座椅，是游客驻足祈福、拍照的热门点位。\n-"
+          }
+        ]
+      },
+      {
+        "id": "60",
+        "question": "佛教文化博览馆二层介绍什么？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3919,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.3987,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.46,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4708,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4728,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "61",
+        "question": "佛教文化博览馆三层叫什么？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4301,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4602,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5068,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5091,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5304,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "62",
+        "question": "万佛殿内供奉着多少尊小佛像？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.46,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4649,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.501,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.5048,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5156,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "63",
+        "question": "万佛殿与室外什么形成万佛朝宗格局？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 5,
+        "passed": true,
+        "retrieval_time_ms": 15,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4973,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5198,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5377,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5393,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": true,
+            "distance": 0.5419,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          }
+        ]
+      },
+      {
+        "id": "64",
+        "question": "佛教文化博览馆的开放时间？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4681,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4826,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4965,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.5136,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.543,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "65",
+        "question": "佛教文化博览馆的免费讲解服务时段是？",
+        "expected_sections": [
+          "佛教文化博览馆"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 15,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4346,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4662,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4856,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.5076,
+            "preview": "【佛教文化博览馆】\n- 景点ID: LS-012\n- 具体位置: 灵山大佛座基内，共三层结构，每层功能不同，布局合理，是灵山博物馆的核心展区，地理位置便利，方便"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.517,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "66",
+        "question": "灵山梵宫的建筑面积是多少？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3526,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4067,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4415,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.463,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4834,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "67",
+        "question": "灵山梵宫的最高处是多少米？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3561,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4305,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4629,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4756,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4832,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "68",
+        "question": "灵山梵宫位于什么位置？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 3,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3557,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4422,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": true,
+            "distance": 0.4459,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4705,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4896,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "69",
+        "question": "灵山梵宫获得什么建筑奖项？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4138,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4299,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4806,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.483,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5225,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "70",
+        "question": "灵山梵宫被誉为东方卢浮宫吗？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.394,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4154,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4202,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4448,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4892,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          }
+        ]
+      },
+      {
+        "id": "71",
+        "question": "灵山梵宫是世界佛教论坛的会址吗？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3873,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4033,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4264,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.4532,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4862,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "72",
+        "question": "《灵山吉祥颂》的演出时间是？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": null,
+        "passed": false,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4313,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4653,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.503,
+            "preview": "【实用游览贴士】\n- 门票与优惠政策: \n-成人票价格: 210 元\n-成人票适用: 18 周岁以上成年人\n-半价票价格: 105 元\n-半价票适用: 6-18"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5547,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5568,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          }
+        ]
+      },
+      {
+        "id": "73",
+        "question": "《灵山吉祥颂》每场时长多久？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": null,
+        "passed": false,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.4712,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5064,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.543,
+            "preview": "【实用游览贴士】\n- 门票与优惠政策: \n-成人票价格: 210 元\n-成人票适用: 18 周岁以上成年人\n-半价票价格: 105 元\n-半价票适用: 6-18"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5513,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5796,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          }
+        ]
+      },
+      {
+        "id": "74",
+        "question": "灵山梵宫的星空穹顶有多高？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.439,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4466,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4713,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5051,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5094,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "75",
+        "question": "灵山梵宫最大的琉璃艺术作品叫什么？",
+        "expected_sections": [
+          "灵山梵宫"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4532,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4763,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4984,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5058,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.543,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "76",
+        "question": "五印坛城位于什么位置？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4873,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5679,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5776,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5899,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5902,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          }
+        ]
+      },
+      {
+        "id": "77",
+        "question": "五印坛城的建筑风格是什么？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4396,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5243,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5409,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.544,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5503,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "78",
+        "question": "五印坛城被称为什么？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4946,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5689,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5761,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5879,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5888,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          }
+        ]
+      },
+      {
+        "id": "79",
+        "question": "五印坛城有多少层？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 10,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4263,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.502,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5101,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5311,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5374,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          }
+        ]
+      },
+      {
+        "id": "80",
+        "question": "五印坛城四门的四尊瑞兽是什么？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4831,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.532,
+            "preview": "【阿育王柱】\n- 景点ID: LS-008\n- 具体位置: 降魔浮雕北侧，祥符禅寺正前方，矗立在景区中轴线之上，与灵山大佛、五智门形成一条直线，庄严肃穆。\n- "
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6028,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6046,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6054,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "81",
+        "question": "五印坛城的转经筒有多少个？",
+        "expected_sections": [
+          "五印坛城"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 10,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4972,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5285,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5457,
+            "preview": "【游览路线推荐】\n历史文化爱好者路线（6小时深度游）\n- 路线规划: 南门入园→灵山大照壁→胜境广场→佛手广场→祥符禅寺→杏坛广场→佛前广场→灵山大佛→灵山梵宫"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5531,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5569,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          }
+        ]
+      },
+      {
+        "id": "82",
+        "question": "曼飞龙塔的主塔高度是多少？",
+        "expected_sections": [
+          "曼飞龙塔"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 10,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4249,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5896,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.596,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6044,
+            "preview": "【灵山大佛】\n- 景点ID: LS-011\n- 具体位置: 祥符禅寺北侧，秦履峰南侧，矗立在景区最高处，是整个灵山胜境的核心地标，可俯瞰整个景区及太湖风光。\n-"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6249,
+            "preview": "【灵山胜境景点】"
+          }
+        ]
+      },
+      {
+        "id": "83",
+        "question": "曼飞龙塔代表哪个佛教语系？",
+        "expected_sections": [
+          "曼飞龙塔"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4205,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5048,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5504,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5837,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5885,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          }
+        ]
+      },
+      {
+        "id": "84",
+        "question": "曼飞龙塔的九塔组合象征着什么？",
+        "expected_sections": [
+          "曼飞龙塔"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4429,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.6104,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.6286,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6313,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6358,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          }
+        ]
+      },
+      {
+        "id": "85",
+        "question": "曼飞龙塔复刻自哪里？",
+        "expected_sections": [
+          "曼飞龙塔"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5077,
+            "preview": "【曼飞龙塔】\n- 景点ID: LS-015\n- 具体位置: 五印坛城北侧，香水海北岸的景观绿地上，与五印坛城隔岸相望，背靠灵山梵宫，处于佛教三大语系建筑群落的核"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5725,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5882,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6239,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6317,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "86",
+        "question": "无尽意斋是为纪念谁而建的？",
+        "expected_sections": [
+          "无尽意斋"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5614,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5687,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5795,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5894,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6134,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "87",
+        "question": "无尽意斋的无尽意取自哪里？",
+        "expected_sections": [
+          "无尽意斋"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.5148,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.5534,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5598,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6019,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6149,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          }
+        ]
+      },
+      {
+        "id": "88",
+        "question": "无尽意斋采用什么建筑风格？",
+        "expected_sections": [
+          "无尽意斋"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4736,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4817,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5675,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5704,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5856,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          }
+        ]
+      },
+      {
+        "id": "89",
+        "question": "无尽意斋占地多少？",
+        "expected_sections": [
+          "无尽意斋"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.497,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.5495,
+            "preview": "【无尽意斋】\n- 景点ID: LS-016\n- 具体位置: 祥符禅寺西北侧，灵山大佛左下方的山林间，毗邻景区的禅意休息区，环境清幽，远离景区主客流，是一处闹中取"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5628,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6013,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6055,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          }
+        ]
+      },
+      {
+        "id": "90",
+        "question": "灵山胜境的中轴线主要景观有哪些？",
+        "expected_sections": [
+          "灵山大照壁",
+          "五明桥",
+          "佛足坛",
+          "五智门",
+          "菩提大道",
+          "九龙灌浴",
+          "降魔浮雕",
+          "阿育王柱",
+          "祥符禅寺",
+          "灵山大佛"
+        ],
+        "first_hit_rank": 4,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.2242,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4032,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4174,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": true,
+            "distance": 0.4176,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.4428,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "91",
+        "question": "佛教三大语系建筑在灵山胜境分别是什么？",
+        "expected_sections": [
+          "灵山梵宫",
+          "五印坛城",
+          "曼飞龙塔"
+        ],
+        "first_hit_rank": 6,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.3175,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.3847,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.403,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.427,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.427,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "92",
+        "question": "灵山胜境被誉为什么？",
+        "expected_sections": [
+          "景区概况"
+        ],
+        "first_hit_rank": 2,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": false,
+            "distance": 0.2162,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 2,
+            "relevant": true,
+            "distance": 0.4143,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4515,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4965,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.506,
+            "preview": "【灵山大照壁】\n- 景点ID: LS-001\n- 具体位置: 景区入口处，面朝太湖，背靠景区核心区域，是进入灵山胜境的第一道视觉屏障与景观节点。\n- 建筑/景观"
+          }
+        ]
+      },
+      {
+        "id": "93",
+        "question": "佛足所至即为佛地这句话的来源？",
+        "expected_sections": [
+          "佛足坛"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 14,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4635,
+            "preview": "【佛足坛】\n- 景点ID: LS-003\n- 具体位置: 五明桥北侧，菩提大道起点，处于景区中轴线之上，与后方的五智门、灵山大佛遥相呼应，是核心朝圣节点。\n- "
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4688,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5051,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.514,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5515,
+            "preview": "【五智门】\n- 景点ID: LS-004\n- 具体位置: 佛足坛北侧，核心景区入口处，矗立在景区中轴线上，是区分景区外围区域与核心朝圣区域的重要标志。\n- 建筑"
+          }
+        ]
+      },
+      {
+        "id": "94",
+        "question": "玄奘法师为什么将灵山命名为小灵山？",
+        "expected_sections": [
+          "历史沿革",
+          "景区概况"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 12,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3606,
+            "preview": "【历史沿革】\n- 唐代贞观年间: 玄奘法师西行取经归来，途经马山，见此地山形酷似印度灵鹫山，命名“小灵山”，并嘱弟子窥基法师兴建小灵山庵\n- 北宋大中祥符年间（"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4106,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 3,
+            "relevant": true,
+            "distance": 0.4645,
+            "preview": "【景区概况】\n- 景区名称: 灵山胜境\n- 地理位置: 江苏省无锡市太湖西北部的马山镇，地处秦履峰、青龙山、白虎山三山环抱之间\n- 占地面积: 约30万平方米\n"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.4717,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5119,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "95",
+        "question": "降魔浮雕中魔王波旬用什么诱惑佛陀？",
+        "expected_sections": [
+          "降魔浮雕"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4315,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5911,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5995,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.6078,
+            "preview": "【九龙灌浴】\n- 景点ID: LS-006\n- 具体位置: 菩提大道北端，景区中轴线核心位置，是灵山胜境最具标志性的动态景观，周边设有开阔的观赏广场。\n- 建筑"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6101,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "96",
+        "question": "拈花广场的拈花微笑雕塑高度是多少？",
+        "expected_sections": [
+          "拈花广场"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.3784,
+            "preview": "【拈花广场】\n- 景点ID: NH-001\n- 具体位置: 拈花湾禅意小镇入口核心区域，是小镇的门户与集散中心，北接景区入口，南连香月花街，东靠拈花塔，西临梵天"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4495,
+            "preview": "【拈花堂】\n- 景点ID: NH-004\n- 具体位置: 香月花街中段东侧，毗邻香月花街核心景观区，隐藏在绿植之中，环境清幽，远离街道的喧嚣，是小镇内最具禅意的"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4827,
+            "preview": "【鹿鸣谷】\n- 景点ID: NH-006\n- 具体位置: 拈花湾小镇西侧，梵天花海北侧，地处山林之间，是小镇内最静谧的自然景观区，远离主客流，山林植被茂密，空气"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5034,
+            "preview": "【梵天花海】\n- 景点ID: NH-002\n- 具体位置: 拈花湾小镇西侧，拈花广场西南方向，毗邻鹿鸣谷，占地面积广阔，是小镇内规模最大的自然景观区，与周边的禅"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5057,
+            "preview": "【佛手广场】- 景点类型: 祈福景观- 具体位置: 景区中轴线旁侧，靠近祥符禅寺- 建筑/景观参数: “天下第一掌”为灵山大佛右手复制，高11.7米，宽5.5米"
+          }
+        ]
+      },
+      {
+        "id": "97",
+        "question": "拈花微笑源自什么典故？",
+        "expected_sections": [
+          "拈花广场"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.5217,
+            "preview": "【拈花广场】\n- 景点ID: NH-001\n- 具体位置: 拈花湾禅意小镇入口核心区域，是小镇的门户与集散中心，北接景区入口，南连香月花街，东靠拈花塔，西临梵天"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5308,
+            "preview": "【拈花堂】\n- 景点ID: NH-004\n- 具体位置: 香月花街中段东侧，毗邻香月花街核心景观区，隐藏在绿植之中，环境清幽，远离街道的喧嚣，是小镇内最具禅意的"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5815,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.597,
+            "preview": "【梵天花海】\n- 景点ID: NH-002\n- 具体位置: 拈花湾小镇西侧，拈花广场西南方向，毗邻鹿鸣谷，占地面积广阔，是小镇内规模最大的自然景观区，与周边的禅"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6091,
+            "preview": "【灵山精舍】\n- 景点类型: 禅意酒店\n- 具体位置: 景区内禅意休息区\n- 主要功能: 含素斋与早课体验，适合深度感受佛教文化，体验“天人合一”的传统园林文化"
+          }
+        ]
+      },
+      {
+        "id": "98",
+        "question": "拈花广场的占地面积是多少？",
+        "expected_sections": [
+          "拈花广场"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4346,
+            "preview": "【拈花广场】\n- 景点ID: NH-001\n- 具体位置: 拈花湾禅意小镇入口核心区域，是小镇的门户与集散中心，北接景区入口，南连香月花街，东靠拈花塔，西临梵天"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.4659,
+            "preview": "【拈花堂】\n- 景点ID: NH-004\n- 具体位置: 香月花街中段东侧，毗邻香月花街核心景观区，隐藏在绿植之中，环境清幽，远离街道的喧嚣，是小镇内最具禅意的"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.4993,
+            "preview": "【鹿鸣谷】\n- 景点ID: NH-006\n- 具体位置: 拈花湾小镇西侧，梵天花海北侧，地处山林之间，是小镇内最静谧的自然景观区，远离主客流，山林植被茂密，空气"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5048,
+            "preview": "【梵天花海】\n- 景点ID: NH-002\n- 具体位置: 拈花湾小镇西侧，拈花广场西南方向，毗邻鹿鸣谷，占地面积广阔，是小镇内规模最大的自然景观区，与周边的禅"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5061,
+            "preview": "【香月花街】\n- 景点ID: NH-003\n- 具体位置: 拈花湾小镇核心区域，北接拈花广场，南连五灯湖，贯穿小镇南北中轴线，是小镇内最繁华的禅意商业街，两侧分"
+          }
+        ]
+      },
+      {
+        "id": "99",
+        "question": "梵天花海的总占地面积是多少？",
+        "expected_sections": [
+          "梵天花海"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 11,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4999,
+            "preview": "【梵天花海】\n- 景点ID: NH-002\n- 具体位置: 拈花湾小镇西侧，拈花广场西南方向，毗邻鹿鸣谷，占地面积广阔，是小镇内规模最大的自然景观区，与周边的禅"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.5152,
+            "preview": "【鹿鸣谷】\n- 景点ID: NH-006\n- 具体位置: 拈花湾小镇西侧，梵天花海北侧，地处山林之间，是小镇内最静谧的自然景观区，远离主客流，山林植被茂密，空气"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5462,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.5634,
+            "preview": "【灵山胜境景点】"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.5731,
+            "preview": "【五印坛城】\n- 景点ID: LS-014\n- 具体位置: 香水海中央的独立圆岛上，灵山梵宫南侧，通过景观栈道与梵宫相连，四面环水，环境清幽，藏式建筑风格与周边"
+          }
+        ]
+      },
+      {
+        "id": "100",
+        "question": "梵天花海种植了哪些花卉？",
+        "expected_sections": [
+          "梵天花海"
+        ],
+        "first_hit_rank": 1,
+        "passed": true,
+        "retrieval_time_ms": 13,
+        "retrieved_sections": [
+          {
+            "rank": 1,
+            "relevant": true,
+            "distance": 0.4862,
+            "preview": "【梵天花海】\n- 景点ID: NH-002\n- 具体位置: 拈花湾小镇西侧，拈花广场西南方向，毗邻鹿鸣谷，占地面积广阔，是小镇内规模最大的自然景观区，与周边的禅"
+          },
+          {
+            "rank": 2,
+            "relevant": false,
+            "distance": 0.535,
+            "preview": "【鹿鸣谷】\n- 景点ID: NH-006\n- 具体位置: 拈花湾小镇西侧，梵天花海北侧，地处山林之间，是小镇内最静谧的自然景观区，远离主客流，山林植被茂密，空气"
+          },
+          {
+            "rank": 3,
+            "relevant": false,
+            "distance": 0.5745,
+            "preview": "【核心文化内涵】\n- 佛教文化传承: 以“小灵山”佛教渊源为根基，融合汉传佛教与藏传佛教文化精髓，形成独特佛教文化体系\n- 传统艺术与现代科技融合: 灵山梵宫融"
+          },
+          {
+            "rank": 4,
+            "relevant": false,
+            "distance": 0.591,
+            "preview": "【灵山梵宫】\n- 景点ID: LS-013\n- 具体位置: 灵山胜境西侧，香水海之畔，与五印坛城隔湖相望，背靠秦履峰余脉，地势开阔，是景区内建筑规模最大、艺术价"
+          },
+          {
+            "rank": 5,
+            "relevant": false,
+            "distance": 0.6211,
+            "preview": "【降魔浮雕】\n- 景点ID: LS-007\n- 具体位置: 九龙灌浴北侧，阿育王柱前方，紧贴景区中轴线，两侧设有观赏步道，是连接九龙灌浴与阿育王柱的重要景观节点"
+          }
+        ]
+      }
+    ]
+  },
+  "answer_quality": null
+}

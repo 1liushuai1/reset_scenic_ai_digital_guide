@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "question": "灵山大佛有多高？",
+    "expected_sections": ["灵山大佛"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 2,
+    "question": "九龙灌浴的表演时间是几点？",
+    "expected_sections": ["九龙灌浴"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 3,
+    "question": "灵山梵宫为什么被称为东方卢浮宫？",
+    "expected_sections": ["灵山梵宫"],
+    "type": "cultural",
+    "difficulty": "easy"
+  },
+  {
+    "id": 4,
+    "question": "五印坛城是哪个佛教支系的建筑？",
+    "expected_sections": ["五印坛城"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 5,
+    "question": "门票多少钱？",
+    "expected_sections": ["实用游览贴士"],
+    "type": "practical",
+    "difficulty": "easy"
+  },
+  {
+    "id": 6,
+    "question": "灵山景区什么时候建的？",
+    "expected_sections": ["历史沿革", "景区概况"],
+    "type": "factoid",
+    "difficulty": "medium"
+  },
+  {
+    "id": 7,
+    "question": "带小孩去灵山玩，有什么推荐路线吗？",
+    "expected_sections": ["游览路线推荐"],
+    "type": "route",
+    "difficulty": "medium"
+  },
+  {
+    "id": 8,
+    "question": "百子戏弥勒有什么寓意？",
+    "expected_sections": ["百子戏弥勒"],
+    "type": "cultural",
+    "difficulty": "easy"
+  },
+  {
+    "id": 9,
+    "question": "灵山大照壁上谁题的字？",
+    "expected_sections": ["灵山大照壁"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 10,
+    "question": "祥符禅寺有多少年历史了？",
+    "expected_sections": ["祥符禅寺", "历史沿革"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 11,
+    "question": "阿育王柱象征什么？",
+    "expected_sections": ["阿育王柱"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 12,
+    "question": "灵山有什么好吃的推荐？",
+    "expected_sections": ["实用游览贴士"],
+    "type": "practical",
+    "difficulty": "easy"
+  },
+  {
+    "id": 13,
+    "question": "菩提大道为什么种菩提树？",
+    "expected_sections": ["菩提大道"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 14,
+    "question": "佛足坛的脚印是真的吗？",
+    "expected_sections": ["佛足坛"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 15,
+    "question": "灵山景区是什么级别的景区？",
+    "expected_sections": ["景区概况"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 16,
+    "question": "梵天花海什么季节去最美？",
+    "expected_sections": ["梵天花海"],
+    "type": "practical",
+    "difficulty": "medium"
+  },
+  {
+    "id": 17,
+    "question": "降魔浮雕讲述的是什么故事？",
+    "expected_sections": ["降魔浮雕"],
+    "type": "cultural",
+    "difficulty": "easy"
+  },
+  {
+    "id": 18,
+    "question": "灵山胜境在哪个城市？",
+    "expected_sections": ["景区概况"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 19,
+    "question": "五智门上的五门六柱分别代表什么？",
+    "expected_sections": ["五智门"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 20,
+    "question": "无尽意斋是纪念谁的？",
+    "expected_sections": ["无尽意斋"],
+    "type": "factoid",
+    "difficulty": "easy"
+  },
+  {
+    "id": 21,
+    "question": "五明桥的五明是什么意思？",
+    "expected_sections": ["五明桥"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 22,
+    "question": "灵山景区里面能住宿吗？",
+    "expected_sections": ["灵山精舍", "实用游览贴士"],
+    "type": "practical",
+    "difficulty": "medium"
+  },
+  {
+    "id": 23,
+    "question": "佛教文化博览馆在什么地方？",
+    "expected_sections": ["佛教文化博览馆"],
+    "type": "factoid",
+    "difficulty": "medium"
+  },
+  {
+    "id": 24,
+    "question": "香月花街有什么好玩的？",
+    "expected_sections": ["香月花街"],
+    "type": "practical",
+    "difficulty": "easy"
+  },
+  {
+    "id": 25,
+    "question": "五灯湖晚上有什么好看的？",
+    "expected_sections": ["五灯湖"],
+    "type": "practical",
+    "difficulty": "medium"
+  },
+  {
+    "id": 26,
+    "question": "曼飞龙塔是什么风格的建筑？",
+    "expected_sections": ["曼飞龙塔"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 27,
+    "question": "天下第一掌摸一下有什么说法？",
+    "expected_sections": ["佛手广场"],
+    "type": "cultural",
+    "difficulty": "medium"
+  },
+  {
+    "id": 28,
+    "question": "老年人去灵山有优惠吗？",
+    "expected_sections": ["实用游览贴士"],
+    "type": "practical",
+    "difficulty": "easy"
+  },
+  {
+    "id": 29,
+    "question": "灵山为什么又叫小灵山？",
+    "expected_sections": ["历史沿革", "景区概况"],
+    "type": "cultural",
+    "difficulty": "hard"
+  },
+  {
+    "id": 30,
+    "question": "拈花湾和灵山是什么关系？",
+    "expected_sections": ["景区概况", "核心文化内涵"],
+    "type": "cultural",
+    "difficulty": "hard"
+  }
+]

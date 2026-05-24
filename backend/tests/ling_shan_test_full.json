@@ -1,0 +1,918 @@
+{
+  "__meta__": {
+    "name": "灵山胜境 RAG 全链路测试集",
+    "version": "1.0",
+    "total": 100,
+    "description": "包含检索精度测试(检索质量)和答案质量测试(关键词+相似度)的完整评估数据集",
+    "fields": {
+      "question": "测试问题",
+      "expected_answer": "期望答案",
+      "keywords": "关键词列表，用于答案质量评分",
+      "category": "分类",
+      "expected_sections": "知识库中应命中的【章节】名称，用于检索精度评分",
+      "difficulty": "难度 (easy/medium/hard)"
+    }
+  },
+  "test_cases": [
+    {
+      "id": "01",
+      "question": "灵山胜境是国家几A级景区？",
+      "expected_answer": "国家AAAAA级旅游景区",
+      "keywords": ["AAAAA", "5A", "五A", "国家5A级"],
+      "category": "基础信息",
+      "expected_sections": ["景区概况"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "02",
+      "question": "灵山胜境的核心两大板块是什么？",
+      "expected_answer": "灵山胜境（佛教文化朝圣）和拈花湾禅意小镇（禅意休闲体验）",
+      "keywords": ["灵山胜境", "拈花湾", "佛教文化朝圣", "禅意休闲"],
+      "category": "基础信息",
+      "expected_sections": ["景区概况"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "03",
+      "question": "灵山胜境位于哪个城市？",
+      "expected_answer": "江苏省无锡市",
+      "keywords": ["无锡", "江苏", "无锡市"],
+      "category": "基础信息",
+      "expected_sections": ["景区概况"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "04",
+      "question": "灵山胜境是什么类型的景区？",
+      "expected_answer": "集佛教文化、自然景观、人文体验于一体的综合性景区",
+      "keywords": ["佛教文化", "自然景观", "人文体验", "综合性"],
+      "category": "基础信息",
+      "expected_sections": ["景区概况"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "05",
+      "question": "灵山大照壁位于什么位置？",
+      "expected_answer": "景区入口处，面朝太湖，背靠景区核心区域",
+      "keywords": ["入口", "太湖", "景区入口"],
+      "category": "基础信息",
+      "expected_sections": ["灵山大照壁"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "06",
+      "question": "灵山大照壁的尺寸是多少？",
+      "expected_answer": "长39.8米，高7米",
+      "keywords": ["39.8", "7", "米"],
+      "category": "基础信息",
+      "expected_sections": ["灵山大照壁"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "07",
+      "question": "灵山大照壁被誉为华夏第一壁吗？",
+      "expected_answer": "是，因其采用优质青石雕刻而成，造型恢弘大气",
+      "keywords": ["华夏第一壁", "是", "青石"],
+      "category": "基础信息",
+      "expected_sections": ["灵山大照壁"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "08",
+      "question": "灵山大照壁上的鎏金大字是谁题写的？",
+      "expected_answer": "赵朴初先生",
+      "keywords": ["赵朴初", "题写", "鎏金"],
+      "category": "基础信息",
+      "expected_sections": ["灵山大照壁"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "09",
+      "question": "五明桥有几座石拱桥并列排布？",
+      "expected_answer": "5座",
+      "keywords": ["5", "五", "座", "石拱桥"],
+      "category": "基础信息",
+      "expected_sections": ["五明桥"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "10",
+      "question": "五明桥采用什么材质建造？",
+      "expected_answer": "汉白玉",
+      "keywords": ["汉白玉", "白玉"],
+      "category": "基础信息",
+      "expected_sections": ["五明桥"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "11",
+      "question": "五明桥代表什么含义？",
+      "expected_answer": "代表佛教中的五种核心智慧：声明（语言学）、因明（逻辑学）、内明（哲学）、医方明（医学）、工巧明（工艺学）",
+      "keywords": ["声明", "因明", "内明", "医方明", "工巧明", "五种", "智慧"],
+      "category": "基础信息",
+      "expected_sections": ["五明桥"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "12",
+      "question": "佛足坛位于什么位置？",
+      "expected_answer": "五明桥北侧，菩提大道起点",
+      "keywords": ["五明桥", "北侧", "菩提大道", "起点"],
+      "category": "基础信息",
+      "expected_sections": ["佛足坛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "13",
+      "question": "佛足坛的佛足印尺寸是多少？",
+      "expected_answer": "每只足印长1.2米，宽0.6米",
+      "keywords": ["1.2", "0.6", "米", "长", "宽"],
+      "category": "基础信息",
+      "expected_sections": ["佛足坛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "14",
+      "question": "佛足坛采用什么材质铸造？",
+      "expected_answer": "整块青铜",
+      "keywords": ["青铜", "铸造", "整块"],
+      "category": "基础信息",
+      "expected_sections": ["佛足坛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "15",
+      "question": "佛足印足心刻有多少种吉祥图案？",
+      "expected_answer": "32种",
+      "keywords": ["32", "种", "吉祥", "图案", "千辐轮相", "宝瓶鱼纹"],
+      "category": "基础信息",
+      "expected_sections": ["佛足坛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "16",
+      "question": "五智门的高度和宽度是多少？",
+      "expected_answer": "高16.8米，宽35米",
+      "keywords": ["16.8", "35", "米", "高", "宽"],
+      "category": "核心景观",
+      "expected_sections": ["五智门"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "17",
+      "question": "五智门是什么造型？",
+      "expected_answer": "五门六柱石牌坊造型",
+      "keywords": ["五门", "六柱", "石牌坊", "牌坊"],
+      "category": "核心景观",
+      "expected_sections": ["五智门"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "18",
+      "question": "五智门的六柱代表什么？",
+      "expected_answer": "代表佛教六度波罗蜜：布施、持戒、忍辱、精进、禅定、般若",
+      "keywords": ["六度", "波罗蜜", "布施", "持戒", "忍辱", "精进", "禅定", "般若"],
+      "category": "核心景观",
+      "expected_sections": ["五智门"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "19",
+      "question": "五智门的五门象征什么？",
+      "expected_answer": "象征五方五佛，代表佛教的全域覆盖与普度众生",
+      "keywords": ["五方五佛", "全域", "普度众生"],
+      "category": "核心景观",
+      "expected_sections": ["五智门"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "20",
+      "question": "菩提大道的长度和宽度是多少？",
+      "expected_answer": "长约250米，宽约10米",
+      "keywords": ["250", "10", "米", "长", "宽"],
+      "category": "核心景观",
+      "expected_sections": ["菩提大道"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "21",
+      "question": "菩提大道两侧种植的是什么树？",
+      "expected_answer": "从印度引进的正宗菩提树",
+      "keywords": ["印度", "菩提树", "正宗", "引进"],
+      "category": "核心景观",
+      "expected_sections": ["菩提大道"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "22",
+      "question": "九龙灌浴的总高度是多少？",
+      "expected_answer": "总高27.2米",
+      "keywords": ["27.2", "米", "高"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "23",
+      "question": "九龙灌浴的太子佛有多高多重？",
+      "expected_answer": "高7.2米，重12吨",
+      "keywords": ["7.2", "12", "吨", "米", "太子佛"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "24",
+      "question": "九龙灌浴的耗铜量是多少？",
+      "expected_answer": "180吨",
+      "keywords": ["180", "吨", "耗铜", "铜"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "25",
+      "question": "九龙灌浴的背景音乐叫什么？",
+      "expected_answer": "《佛之诞》",
+      "keywords": ["佛之诞", "音乐", "背景"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "26",
+      "question": "九龙灌浴平日演出时间是几点？",
+      "expected_answer": "10:00、11:30、13:30、15:00",
+      "keywords": ["10:00", "11:30", "13:30", "15:00", "演出", "时间"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "27",
+      "question": "九龙灌浴周末及节假日会增加场次吗？",
+      "expected_answer": "有，会增加演出场次，具体以景区广播通知为准",
+      "keywords": ["增加", "场次", "周末", "节假日"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "28",
+      "question": "九龙灌浴每场演出时长多久？",
+      "expected_answer": "约15分钟，建议提前10分钟到场占位",
+      "keywords": ["15", "分钟", "时长"],
+      "category": "核心景观",
+      "expected_sections": ["九龙灌浴"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "29",
+      "question": "降魔浮雕的尺寸是多少？",
+      "expected_answer": "长26米，高4.6米",
+      "keywords": ["26", "4.6", "米"],
+      "category": "核心景观",
+      "expected_sections": ["降魔浮雕"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "30",
+      "question": "降魔浮雕采用什么材质？",
+      "expected_answer": "整块优质花岗岩",
+      "keywords": ["花岗岩", "整块", "优质"],
+      "category": "核心景观",
+      "expected_sections": ["降魔浮雕"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "31",
+      "question": "降魔浮雕表现的是什么故事？",
+      "expected_answer": "佛陀在菩提树下静坐修行，战胜魔王波旬各种诱惑与威胁，最终觉悟成佛的故事",
+      "keywords": ["佛陀", "菩提树", "魔王波旬", "降魔", "成佛", "觉悟"],
+      "category": "核心景观",
+      "expected_sections": ["降魔浮雕"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "32",
+      "question": "阿育王柱的通高和直径是多少？",
+      "expected_answer": "通高16.9米，直径1.8米",
+      "keywords": ["16.9", "1.8", "米", "直径"],
+      "category": "核心景观",
+      "expected_sections": ["阿育王柱"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "33",
+      "question": "阿育王柱的总重量是多少？",
+      "expected_answer": "180吨",
+      "keywords": ["180", "吨", "重量"],
+      "category": "核心景观",
+      "expected_sections": ["阿育王柱"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "34",
+      "question": "阿育王柱采用什么材质？",
+      "expected_answer": "整块优质花岗岩一次性雕刻而成",
+      "keywords": ["花岗岩", "整块", "雕刻"],
+      "category": "核心景观",
+      "expected_sections": ["阿育王柱"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "35",
+      "question": "百子戏弥勒雕塑的尺寸是多少？",
+      "expected_answer": "高3米，宽7.8米，总重量9吨",
+      "keywords": ["3", "7.8", "9", "米", "吨"],
+      "category": "核心景观",
+      "expected_sections": ["百子戏弥勒"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "36",
+      "question": "百子戏弥勒雕塑的寓意是什么？",
+      "expected_answer": "多子多福、家庭和睦、子孙满堂",
+      "keywords": ["多子多福", "家庭和睦", "子孙满堂", "寓意"],
+      "category": "祥符禅寺",
+      "expected_sections": ["百子戏弥勒"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "37",
+      "question": "百子戏弥勒雕塑中弥勒佛是什么姿态？",
+      "expected_answer": "卧姿，袒胸露腹、笑容满面",
+      "keywords": ["卧姿", "袒胸露腹", "笑容"],
+      "category": "祥符禅寺",
+      "expected_sections": ["百子戏弥勒"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "38",
+      "question": "祥符禅寺始建于哪个朝代？",
+      "expected_answer": "唐代贞观年间",
+      "keywords": ["唐代", "贞观", "唐朝", "始建于"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺", "历史沿革"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "39",
+      "question": "祥符禅寺由谁开坛讲经？",
+      "expected_answer": "玄奘法师的弟子窥基大师",
+      "keywords": ["玄奘", "窥基", "弟子", "讲经"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺", "历史沿革"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "40",
+      "question": "祥符禅寺占地多少？",
+      "expected_answer": "约30亩",
+      "keywords": ["30", "亩", "占地"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "41",
+      "question": "祥符禅寺采用什么建筑风格？",
+      "expected_answer": "仿唐重檐歇山式建筑风格",
+      "keywords": ["仿唐", "重檐", "歇山", "建筑风格"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "42",
+      "question": "祥符禅寺钟楼悬挂的钟多重？",
+      "expected_answer": "12.8吨，名为祥符禅钟",
+      "keywords": ["12.8", "吨", "祥符禅钟"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "43",
+      "question": "祥符禅寺内的六角井有何典故？",
+      "expected_answer": "唐代名泉，曾被茶圣陆羽品鉴，列为江南名泉之一",
+      "keywords": ["六角井", "陆羽", "茶圣", "名泉", "唐代"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "44",
+      "question": "祥符禅寺的千年古银杏树龄多少？",
+      "expected_answer": "超过千年",
+      "keywords": ["千年", "银杏", "树龄"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "45",
+      "question": "祥符禅寺北宋年间更名的背景是什么？",
+      "expected_answer": "北宋大中祥符年间，宋真宗赵恒赐额'祥符禅寺'，寺院规模扩大，成为江南名刹",
+      "keywords": ["北宋", "大中祥符", "宋真宗", "赵恒", "赐额", "祥符禅寺", "江南名刹"],
+      "category": "祥符禅寺",
+      "expected_sections": ["祥符禅寺", "历史沿革"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "46",
+      "question": "灵山大佛的佛像高度是多少？",
+      "expected_answer": "88米（主体高度79米+莲花瓣高度9米）",
+      "keywords": ["88", "79", "9", "米"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "47",
+      "question": "灵山大佛含台基的总高度是多少？",
+      "expected_answer": "101.5米",
+      "keywords": ["101.5", "米", "台基", "总高"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "48",
+      "question": "灵山大佛的耗铜量是多少？",
+      "expected_answer": "725吨",
+      "keywords": ["725", "吨", "耗铜"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "49",
+      "question": "灵山大佛由多少块铸铜面板拼接而成？",
+      "expected_answer": "2000块",
+      "keywords": ["2000", "块", "铸铜", "面板"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "50",
+      "question": "灵山大佛矗立在哪个位置？",
+      "expected_answer": "祥符禅寺北侧，秦履峰南侧，景区最高处",
+      "keywords": ["祥符禅寺", "北侧", "秦履峰", "最高处"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "51",
+      "question": "灵山大佛可以俯瞰什么景观？",
+      "expected_answer": "整个景区及太湖风光",
+      "keywords": ["俯瞰", "景区", "太湖", "风光"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "52",
+      "question": "灵山大佛的佛脚平台可以做什么？",
+      "expected_answer": "抱佛脚祈福",
+      "keywords": ["抱佛脚", "祈福"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "53",
+      "question": "灵山大佛与祥符禅寺的位置关系？",
+      "expected_answer": "灵山大佛在祥符禅寺北侧",
+      "keywords": ["祥符禅寺", "北侧"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "54",
+      "question": "灵山大佛的右手和左手分别施什么手印？",
+      "expected_answer": "右手施无畏印（除却众生痛苦），左手施与愿印（赐予众生欢乐）",
+      "keywords": ["无畏印", "与愿印", "手印", "右手", "左手"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "55",
+      "question": "灵山大佛的登云道共有多少级台阶？有什么寓意？",
+      "expected_answer": "216级，暗合佛教108烦恼与108愿望",
+      "keywords": ["216", "登云道", "台阶", "108", "烦恼", "愿望"],
+      "category": "灵山大佛",
+      "expected_sections": ["灵山大佛"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "56",
+      "question": "佛教文化博览馆位于哪里？",
+      "expected_answer": "灵山大佛座基内",
+      "keywords": ["灵山大佛", "座基", "博览馆"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "57",
+      "question": "佛教文化博览馆的总建筑面积是多少？",
+      "expected_answer": "10000平方米",
+      "keywords": ["10000", "平方米", "面积"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "58",
+      "question": "佛教文化博览馆有几层结构？",
+      "expected_answer": "三层",
+      "keywords": ["三层", "结构"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "59",
+      "question": "佛教文化博览馆一层展示什么？",
+      "expected_answer": "五方五佛与佛教四大名山文化",
+      "keywords": ["五方五佛", "四大名山", "一层"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "60",
+      "question": "佛教文化博览馆二层介绍什么？",
+      "expected_answer": "世界佛教发展史",
+      "keywords": ["世界", "佛教", "发展史", "二层"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "61",
+      "question": "佛教文化博览馆三层叫什么？",
+      "expected_answer": "万佛殿",
+      "keywords": ["万佛殿", "三层"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "62",
+      "question": "万佛殿内供奉着多少尊小佛像？",
+      "expected_answer": "9999尊",
+      "keywords": ["9999", "尊", "小佛像"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "63",
+      "question": "万佛殿与室外什么形成万佛朝宗格局？",
+      "expected_answer": "与室外灵山大佛形成上下呼应、万佛朝宗的格局",
+      "keywords": ["灵山大佛", "万佛朝宗", "上下呼应"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "64",
+      "question": "佛教文化博览馆的开放时间？",
+      "expected_answer": "8:00-17:00，冬季闭馆时间提前至16:30",
+      "keywords": ["8:00", "17:00", "16:30", "开放", "冬季"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "65",
+      "question": "佛教文化博览馆的免费讲解服务时段是？",
+      "expected_answer": "9:30、11:00、14:30、16:00",
+      "keywords": ["9:30", "11:00", "14:30", "16:00", "免费讲解", "时段"],
+      "category": "博览馆",
+      "expected_sections": ["佛教文化博览馆"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "66",
+      "question": "灵山梵宫的建筑面积是多少？",
+      "expected_answer": "72000平方米",
+      "keywords": ["72000", "平方米", "面积"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "67",
+      "question": "灵山梵宫的最高处是多少米？",
+      "expected_answer": "66.5米",
+      "keywords": ["66.5", "米", "最高"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "68",
+      "question": "灵山梵宫位于什么位置？",
+      "expected_answer": "灵山胜境西侧，香水海之畔",
+      "keywords": ["西侧", "香水海", "之畔"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "69",
+      "question": "灵山梵宫获得什么建筑奖项？",
+      "expected_answer": "中国建筑工程最高奖——鲁班奖",
+      "keywords": ["鲁班奖", "建筑工程", "最高奖"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "70",
+      "question": "灵山梵宫被誉为东方卢浮宫吗？",
+      "expected_answer": "是，因其极致的艺术价值与恢弘的建筑规模",
+      "keywords": ["东方卢浮宫", "艺术价值", "建筑规模"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "71",
+      "question": "灵山梵宫是世界佛教论坛的会址吗？",
+      "expected_answer": "是，第二、四届世界佛教论坛的永久会址",
+      "keywords": ["世界佛教论坛", "第二届", "第四届", "永久会址"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "72",
+      "question": "《灵山吉祥颂》的演出时间是？",
+      "expected_answer": "10:35、11:30、14:00、16:00",
+      "keywords": ["10:35", "11:30", "14:00", "16:00", "吉祥颂", "演出"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "73",
+      "question": "《灵山吉祥颂》每场时长多久？",
+      "expected_answer": "约20分钟",
+      "keywords": ["20", "分钟", "时长"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "74",
+      "question": "灵山梵宫的星空穹顶有多高？",
+      "expected_answer": "28米",
+      "keywords": ["28", "米", "星空穹顶", "穹顶"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "75",
+      "question": "灵山梵宫最大的琉璃艺术作品叫什么？",
+      "expected_answer": "《华藏世界》，宽8米、高10米",
+      "keywords": ["华藏世界", "琉璃", "8米", "10米"],
+      "category": "灵山梵宫",
+      "expected_sections": ["灵山梵宫"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "76",
+      "question": "五印坛城位于什么位置？",
+      "expected_answer": "香水海中央的独立圆岛上",
+      "keywords": ["香水海", "中央", "独立圆岛"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "77",
+      "question": "五印坛城的建筑风格是什么？",
+      "expected_answer": "藏式碉楼建筑风格（白墙红边金顶）",
+      "keywords": ["藏式", "碉楼", "白墙红边金顶", "建筑风格"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "78",
+      "question": "五印坛城被称为什么？",
+      "expected_answer": "小布达拉宫",
+      "keywords": ["小布达拉宫", "别称"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "79",
+      "question": "五印坛城有多少层？",
+      "expected_answer": "五层重檐楼宇，总高约30米",
+      "keywords": ["五层", "重檐", "30米", "层数"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "80",
+      "question": "五印坛城四门的四尊瑞兽是什么？",
+      "expected_answer": "马宝、孔雀、共命鸟、象宝",
+      "keywords": ["马宝", "孔雀", "共命鸟", "象宝", "瑞兽"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "81",
+      "question": "五印坛城的转经筒有多少个？",
+      "expected_answer": "108个纯铜转经筒",
+      "keywords": ["108", "转经筒", "纯铜"],
+      "category": "五印坛城",
+      "expected_sections": ["五印坛城"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "82",
+      "question": "曼飞龙塔的主塔高度是多少？",
+      "expected_answer": "16.9米",
+      "keywords": ["16.9", "米", "主塔"],
+      "category": "曼飞龙塔",
+      "expected_sections": ["曼飞龙塔"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "83",
+      "question": "曼飞龙塔代表哪个佛教语系？",
+      "expected_answer": "南传佛教",
+      "keywords": ["南传佛教", "语系"],
+      "category": "曼飞龙塔",
+      "expected_sections": ["曼飞龙塔"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "84",
+      "question": "曼飞龙塔的九塔组合象征着什么？",
+      "expected_answer": "南传佛教的九种智慧，也代表佛陀的九种功德",
+      "keywords": ["九种智慧", "九种功德", "象征"],
+      "category": "曼飞龙塔",
+      "expected_sections": ["曼飞龙塔"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "85",
+      "question": "曼飞龙塔复刻自哪里？",
+      "expected_answer": "云南西双版纳景洪市的曼飞龙白塔",
+      "keywords": ["云南", "西双版纳", "景洪", "曼飞龙白塔"],
+      "category": "曼飞龙塔",
+      "expected_sections": ["曼飞龙塔"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "86",
+      "question": "无尽意斋是为纪念谁而建的？",
+      "expected_answer": "赵朴初先生",
+      "keywords": ["赵朴初", "纪念"],
+      "category": "无尽意斋",
+      "expected_sections": ["无尽意斋"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "87",
+      "question": "无尽意斋的无尽意取自哪里？",
+      "expected_answer": "取自佛教经典《无尽意菩萨经》",
+      "keywords": ["无尽意菩萨经", "佛教经典", "取自"],
+      "category": "无尽意斋",
+      "expected_sections": ["无尽意斋"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "88",
+      "question": "无尽意斋采用什么建筑风格？",
+      "expected_answer": "北京四合院风格建筑",
+      "keywords": ["四合院", "北京", "建筑风格"],
+      "category": "无尽意斋",
+      "expected_sections": ["无尽意斋"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "89",
+      "question": "无尽意斋占地多少？",
+      "expected_answer": "600平方米",
+      "keywords": ["600", "平方米", "占地"],
+      "category": "无尽意斋",
+      "expected_sections": ["无尽意斋"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "90",
+      "question": "灵山胜境的中轴线主要景观有哪些？",
+      "expected_answer": "大照壁→五明桥→佛足坛→五智门→菩提大道→九龙灌浴→降魔浮雕→阿育王柱→祥符禅寺→灵山大佛",
+      "keywords": ["大照壁", "五明桥", "佛足坛", "五智门", "菩提大道", "九龙灌浴", "降魔浮雕", "阿育王柱", "祥符禅寺", "灵山大佛", "中轴线"],
+      "category": "综合",
+      "expected_sections": ["灵山大照壁", "五明桥", "佛足坛", "五智门", "菩提大道", "九龙灌浴", "降魔浮雕", "阿育王柱", "祥符禅寺", "灵山大佛"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "91",
+      "question": "佛教三大语系建筑在灵山胜境分别是什么？",
+      "expected_answer": "汉传佛教（灵山梵宫）、藏传佛教（五印坛城）、南传佛教（曼飞龙塔）",
+      "keywords": ["汉传佛教", "藏传佛教", "南传佛教", "灵山梵宫", "五印坛城", "曼飞龙塔", "三大语系"],
+      "category": "综合",
+      "expected_sections": ["灵山梵宫", "五印坛城", "曼飞龙塔"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "92",
+      "question": "灵山胜境被誉为什么？",
+      "expected_answer": "东方佛国、太湖佛国",
+      "keywords": ["东方佛国", "太湖佛国", "美誉", "称号"],
+      "category": "综合",
+      "expected_sections": ["景区概况"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "93",
+      "question": "佛足所至即为佛地这句话的来源？",
+      "expected_answer": "佛祖涅槃前嘱托弟子",
+      "keywords": ["佛足所至", "即为佛地", "佛祖", "涅槃", "嘱托"],
+      "category": "综合",
+      "expected_sections": ["佛足坛"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "94",
+      "question": "玄奘法师为什么将灵山命名为小灵山？",
+      "expected_answer": "因见此地山形酷似印度灵鹫山",
+      "keywords": ["玄奘", "小灵山", "印度", "灵鹫山", "酷似", "山形"],
+      "category": "综合",
+      "expected_sections": ["历史沿革", "景区概况"],
+      "difficulty": "hard"
+    },
+    {
+      "id": "95",
+      "question": "降魔浮雕中魔王波旬用什么诱惑佛陀？",
+      "expected_answer": "美色、财富、武力等各种方式",
+      "keywords": ["魔王波旬", "美色", "财富", "武力", "诱惑"],
+      "category": "综合",
+      "expected_sections": ["降魔浮雕"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "96",
+      "question": "拈花广场的拈花微笑雕塑高度是多少？",
+      "expected_answer": "12米",
+      "keywords": ["12", "米", "拈花微笑", "雕塑"],
+      "category": "拈花湾",
+      "expected_sections": ["拈花广场"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "97",
+      "question": "拈花微笑源自什么典故？",
+      "expected_answer": "源自佛教迦叶拈花、佛陀微笑的典故，象征顿悟成佛的禅理",
+      "keywords": ["迦叶拈花", "佛陀微笑", "顿悟", "成佛", "典故"],
+      "category": "拈花湾",
+      "expected_sections": ["拈花广场"],
+      "difficulty": "medium"
+    },
+    {
+      "id": "98",
+      "question": "拈花广场的占地面积是多少？",
+      "expected_answer": "约8000平方米",
+      "keywords": ["8000", "平方米", "占地面积"],
+      "category": "拈花湾",
+      "expected_sections": ["拈花广场"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "99",
+      "question": "梵天花海的总占地面积是多少？",
+      "expected_answer": "约30000平方米",
+      "keywords": ["30000", "平方米", "面积"],
+      "category": "拈花湾",
+      "expected_sections": ["梵天花海"],
+      "difficulty": "easy"
+    },
+    {
+      "id": "100",
+      "question": "梵天花海种植了哪些花卉？",
+      "expected_answer": "格桑花、波斯菊、硫华菊、百日草等",
+      "keywords": ["格桑花", "波斯菊", "硫华菊", "百日草", "花卉"],
+      "category": "拈花湾",
+      "expected_sections": ["梵天花海"],
+      "difficulty": "easy"
+    }
+  ]
+}
