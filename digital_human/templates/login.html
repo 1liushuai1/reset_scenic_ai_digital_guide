@@ -2,499 +2,576 @@
 <html lang="zh-CN">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>登录 - 灵山AI数字人智慧导览</title>
-    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>AI数字人导游 - 登录</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "SimHei", sans-serif;
+    }
 
-        body {
-            font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
-            background: url("/static/灵山.jpg") center center / cover no-repeat fixed;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        /* 半透明遮罩层 */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.35);
-            z-index: 0;
-        }
+    .bg-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
 
-        .login-container {
-            position: relative;
-            z-index: 1;
-            width: 420px;
-            background: rgba(255, 255, 255, 0.92);
-            border-radius: 16px;
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
-            padding: 40px 36px;
-            backdrop-filter: blur(8px);
-        }
+    .bg-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-        .login-header {
-            text-align: center;
-            margin-bottom: 32px;
-        }
+    .login-wrapper {
+      display: flex;
+      width: 85%;
+      max-width: 1200px;
+      height: 85vh;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+    }
 
-        .login-header h1 {
-            font-size: 24px;
-            color: #1e293b;
-            font-weight: 600;
-            letter-spacing: 2px;
-        }
+    /* 左侧品牌面板 */
+    .brand-panel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      backdrop-filter: blur(6px);
+    }
 
-        .login-header p {
-            font-size: 13px;
-            color: #64748b;
-            margin-top: 6px;
-        }
+    .brand-content {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
 
-        /* 三 Tab 切换 */
-        .tab-switch {
-            display: flex;
-            background: #f1f5f9;
-            border-radius: 10px;
-            padding: 4px;
-            margin-bottom: 28px;
-        }
+    .brand-logo-square {
+      width: 60px;
+      height: 90px;
+      background: #dd0000;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #fff;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+    }
 
-        .tab-switch button {
-            flex: 1;
-            padding: 10px 0;
-            border: none;
-            background: transparent;
-            font-size: 14px;
-            color: #64748b;
-            cursor: pointer;
-            border-radius: 8px;
-            transition: all 0.25s;
-            font-family: inherit;
-        }
+    .brand-logo-text {
+      color: #fff;
+      font-size: 32px;
+      font-weight: normal;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "KaiTi", "STKaiti", serif;
+      letter-spacing: 2px;
+    }
 
-        .tab-switch button.active {
-            background: #fff;
-            color: #1e293b;
-            font-weight: 600;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-        }
+    .brand-text-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.6;
+      font-size: 32px;
+      font-weight: 500;
+      color: #ffffff;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.4);
+      margin-top: -13px;
+    }
 
-        /* 表单面板 */
-        .form-panel {
-            display: none;
-        }
+    .brand-divider {
+      width: 2px;
+      height: 180px;
+      background: rgba(255, 255, 255, 0.9);
+      margin: 0 16px;
+    }
 
-        .form-panel.active {
-            display: block;
-        }
+    /* 右侧表单面板 */
+    .form-panel {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.97);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+    }
 
-        .form-group {
-            margin-bottom: 20px;
-        }
+    .form-logo {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 12px;
+    }
 
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            color: #475569;
-            margin-bottom: 6px;
-            font-weight: 500;
-        }
+    .form-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 12px;
+    }
 
-        .form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #1e293b;
-            transition: border-color 0.2s;
-            font-family: inherit;
-            outline: none;
-        }
+    .form-title {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 28px;
+    }
 
-        .form-group input:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
+    /* 登录方式切换 */
+    .tab-switch {
+      display: flex;
+      width: 100%;
+      background: #f1f1f1;
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 24px;
+    }
 
-        .form-group input.error {
-            border-color: #ef4444;
-        }
+    .tab-switch button {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      color: #666;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
 
-        .error-msg {
-            font-size: 12px;
-            color: #ef4444;
-            margin-top: 4px;
-            display: none;
-        }
+    .tab-switch button.active {
+      background: #0f3a3a;
+      color: #fff;
+      font-weight: bold;
+    }
 
-        .btn-submit {
-            width: 100%;
-            padding: 13px;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.25s;
-            font-family: inherit;
-            letter-spacing: 1px;
-        }
+    /* 表单面板 */
+    .form-item {
+      width: 100%;
+      display: none;
+    }
 
-        .btn-guest {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #fff;
-        }
+    .form-item.active {
+      display: block;
+    }
 
-        .btn-guest:hover {
-            background: linear-gradient(135deg, #059669, #047857);
-        }
+    .form-group {
+      width: 100%;
+      margin-bottom: 20px;
+      position: relative;
+    }
 
-        .btn-user {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: #fff;
-        }
+    .form-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
 
-        .btn-user:hover {
-            background: linear-gradient(135deg, #2563eb, #1d4ed8);
-        }
+    .form-group .icon {
+      color: #888;
+      font-size: 15px;
+    }
 
-        .btn-admin {
-            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
-            color: #fff;
-        }
+    .form-group input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #aaa;
+      background: transparent;
+      padding: 8px 0;
+      font-size: 15px;
+      color: #333;
+      outline: none;
+    }
 
-        .btn-admin:hover {
-            background: linear-gradient(135deg, #7c3aed, #6d28d9);
-        }
+    .form-group input::placeholder {
+      color: #aaa;
+    }
 
-        .btn-submit:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
+    .password-toggle {
+      position: absolute;
+      right: 0;
+      bottom: 10px;
+      cursor: pointer;
+      color: #999;
+      font-size: 16px;
+    }
 
-        .link-row {
-            text-align: center;
-            margin-top: 18px;
-            font-size: 13px;
-            color: #64748b;
-        }
+    .error-msg {
+      font-size: 12px;
+      color: #e53935;
+      margin-top: 4px;
+      display: none;
+    }
 
-        .link-row a {
-            color: #3b82f6;
-            text-decoration: none;
-            font-weight: 500;
-        }
+    .login-btn {
+      width: 100%;
+      background: #0f3a3a;
+      color: #fff;
+      border: none;
+      padding: 14px;
+      font-size: 17px;
+      letter-spacing: 3px;
+      cursor: pointer;
+      margin: 12px 0;
+      border-radius: 6px;
+      transition: 0.2s;
+    }
 
-        .link-row a:hover {
-            text-decoration: underline;
-        }
+    .login-btn:hover {
+      background: #0b2a2a;
+    }
 
-        /* Toast */
-        .toast {
-            position: fixed;
-            top: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1e293b;
-            color: #fff;
-            padding: 12px 28px;
-            border-radius: 8px;
-            font-size: 14px;
-            z-index: 999;
-            opacity: 0;
-            transition: opacity 0.3s;
-            pointer-events: none;
-        }
+    .form-footer {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: #666;
+    }
 
-        .toast.show {
-            opacity: 1;
-        }
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-        .toast.error {
-            background: #ef4444;
-        }
-    </style>
+    .form-links {
+      display: flex;
+      gap: 12px;
+    }
+
+    .form-links a {
+      color: #666;
+      text-decoration: none;
+    }
+
+    .form-links a:hover {
+      color: #007bff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 999;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .toast.error {
+      background: #e53935;
+    }
+  </style>
 </head>
 
 <body>
+  <div class="bg-container">
+    <img src="/static/灵山.jpg" alt="背景" class="bg-img">
+  </div>
 
-    <div class="login-container">
-        <div class="login-header">
-            <h1>🏯 灵山胜境</h1>
-            <p>AI 数字人智慧导览系统</p>
+  <div class="login-wrapper">
+    <!-- 左侧品牌 -->
+    <div class="brand-panel">
+      <div class="brand-content">
+        <div class="brand-logo-square">
+          <span class="brand-logo-text">山川</span>
         </div>
-
-        <!-- Tab 切换 -->
-        <div class="tab-switch">
-            <button class="active" data-tab="guest">游客体验</button>
-            <button data-tab="user">用户登录</button>
-            <button data-tab="admin">管理员</button>
+        <div class="brand-text-group">
+          <span>旅 智</span>
+          <span>于 导</span>
+          <span>山 四</span>
+          <span>水 方</span>
         </div>
-
-        <!-- ========== 游客面板 ========== -->
-        <div class="form-panel active" id="panel-guest">
-            <div class="form-group">
-                <label>昵称（选填）</label>
-                <input type="text" id="guest-nickname" placeholder="输入昵称，不填默认"游客"">
-            </div>
-            <button class="btn-submit btn-guest" onclick="guestLogin()">开始体验</button>
-            <div class="link-row">
-                首次使用建议<a href="/register">注册账号</a>，享受更多功能
-            </div>
-        </div>
-
-        <!-- ========== 用户登录面板 ========== -->
-        <div class="form-panel" id="panel-user">
-            <div class="form-group">
-                <label>手机号</label>
-                <input type="text" id="user-telephone" placeholder="请输入手机号" maxlength="11">
-                <div class="error-msg" id="user-phone-error">请输入正确的手机号</div>
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" id="user-password" placeholder="请输入密码" maxlength="20">
-                <div class="error-msg" id="user-pwd-error">密码长度 6-20 位</div>
-            </div>
-            <button class="btn-submit btn-user" onclick="userLogin()">登 录</button>
-            <div class="link-row">
-                没有账号？<a href="/register">立即注册</a>
-            </div>
-        </div>
-
-        <!-- ========== 管理员面板 ========== -->
-        <div class="form-panel" id="panel-admin">
-            <div class="form-group">
-                <label>管理员手机号</label>
-                <input type="text" id="admin-telephone" placeholder="请输入管理员手机号" maxlength="11">
-                <div class="error-msg" id="admin-phone-error">请输入正确的手机号</div>
-            </div>
-            <div class="form-group">
-                <label>密码</label>
-                <input type="password" id="admin-password" placeholder="请输入密码" maxlength="20">
-                <div class="error-msg" id="admin-pwd-error">密码长度 6-20 位</div>
-            </div>
-            <button class="btn-submit btn-admin" onclick="adminLogin()">进入管理后台</button>
-            <div class="link-row">
-                <a href="/" onclick="switchTab('user')">返回用户登录</a>
-            </div>
-        </div>
+        <div class="brand-divider"></div>
+      </div>
     </div>
 
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
+    <!-- 右侧登录 -->
+    <div class="form-panel">
+      <div class="form-logo">
+        <img src="/static/机器人1.png" alt="AI数字人">
+      </div>
+      <div class="form-title">AI数字人导游欢迎您</div>
 
-    <script>
-        // ==================== Django API 地址 ====================
-        const DJANGO_BASE_URL = 'http://localhost:8000';
+      <!-- 切换 -->
+      <div class="tab-switch">
+        <button class="active" data-type="guest">游客体验</button>
+        <button data-type="user">用户登录</button>
+        <button data-type="admin">管理员</button>
+      </div>
 
-        // ==================== Tab 切换 ====================
-        const tabButtons = document.querySelectorAll('.tab-switch button');
-        const panels = {
-            guest: document.getElementById('panel-guest'),
-            user: document.getElementById('panel-user'),
-            admin: document.getElementById('panel-admin'),
-        };
+      <!-- 游客 -->
+      <div class="form-item active" id="form-guest">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user icon"></i>昵称</label>
+          <input type="text" id="guest-name" placeholder="不填默认游客">
+        </div>
+        <button class="login-btn" onclick="guestLogin()">开始体验</button>
+      </div>
 
-        tabButtons.forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      <!-- 用户 -->
+      <div class="form-item" id="form-user">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user icon"></i>手机号</label>
+          <input type="text" id="user-tel" placeholder="请输入手机号" maxlength="11">
+          <div class="error-msg" id="user-tel-err">请输入正确手机号</div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock icon"></i>密码</label>
+          <input type="password" id="user-pwd" placeholder="请输入密码">
+          <div class="error-msg" id="user-pwd-err">密码6-20位</div>
+          <span class="password-toggle" onclick="togglePwd('user-pwd',this)">
+            <i class="fa-solid fa-eye"></i>
+          </span>
+        </div>
+        <button class="login-btn" onclick="userLogin()">登 录</button>
+      </div>
+
+      <!-- 管理员 -->
+      <div class="form-item" id="form-admin">
+        <div class="form-group">
+          <label><i class="fa-solid fa-user icon"></i>管理员手机号</label>
+          <input type="text" id="admin-tel" placeholder="请输入手机号" maxlength="11">
+          <div class="error-msg" id="admin-tel-err">请输入正确手机号</div>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-lock icon"></i>密码</label>
+          <input type="password" id="admin-pwd" placeholder="请输入密码">
+          <div class="error-msg" id="admin-pwd-err">密码6-20位</div>
+          <span class="password-toggle" onclick="togglePwd('admin-pwd',this)">
+            <i class="fa-solid fa-eye"></i>
+          </span>
+        </div>
+        <button class="login-btn" onclick="adminLogin()">进入后台</button>
+      </div>
+
+      <div class="form-footer">
+        <label class="remember-me"><input type="checkbox"> 记住我</label>
+        <div class="form-links">
+          <a href="/register">注册账号</a>
+          <span>|</span>
+          <a href="#">忘记密码</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== 配置 ====================
+    const DJANGO_BASE = "http://localhost:8000";
+
+    // ==================== 切换面板 ====================
+    const tabs = document.querySelectorAll(".tab-switch button");
+    const forms = {
+      guest: document.getElementById("form-guest"),
+      user: document.getElementById("form-user"),
+      admin: document.getElementById("form-admin"),
+    };
+
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const t = btn.dataset.type;
+        tabs.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.values(forms).forEach(f => f.classList.remove("active"));
+        forms[t].classList.add("active");
+      });
+    });
+
+    // ==================== 提示 ====================
+    function toast(msg, isErr = false) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = "toast show " + (isErr ? "error" : "");
+      setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    // ==================== Cookie ====================
+    function setCookie(n, v, d) {
+      const e = new Date();
+      e.setTime(e.getTime() + d * 864e5);
+      document.cookie = `${n}=${v};expires=${e.toUTCString()};path=/`;
+    }
+
+    function getCookie(n) {
+      const m = document.cookie.match(new RegExp(`(^| )${n}=([^;]+)`));
+      return m ? m[2] : null;
+    }
+
+    // ==================== 手机号校验 ====================
+    function isPhone(t) {
+      return /^1[3-9]\d{9}$/.test(t);
+    }
+
+    // ==================== 密码显隐 ====================
+    function togglePwd(id, el) {
+      const i = el.querySelector("i");
+      const ipt = document.getElementById(id);
+      if (ipt.type === "password") {
+        ipt.type = "text";
+        i.className = "fa-solid fa-eye-slash";
+      } else {
+        ipt.type = "password";
+        i.className = "fa-solid fa-eye";
+      }
+    }
+
+    // ==================== 游客登录 ====================
+    function guestLogin() {
+      let n = document.getElementById("guest-name").value.trim() || "游客";
+      setCookie("user_info", JSON.stringify({ nickname: n, is_guest: true }), 7);
+      window.location.href = "/guide";
+    }
+
+    // ==================== 用户登录 ====================
+    async function userLogin() {
+      const tel = document.getElementById("user-tel").value.trim();
+      const pwd = document.getElementById("user-pwd").value.trim();
+      let ok = true;
+
+      if (!isPhone(tel)) {
+        document.getElementById("user-tel-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("user-tel-err").style.display = "none";
+      }
+
+      if (pwd.length < 6 || pwd.length > 20) {
+        document.getElementById("user-pwd-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("user-pwd-err").style.display = "none";
+      }
+
+      if (!ok) return;
+
+      const btn = document.querySelector("#form-user .login-btn");
+      btn.disabled = true;
+      btn.textContent = "登录中...";
+
+      try {
+        const { data } = await axios.post(`${DJANGO_BASE}/api/users/login/`, {
+          telephone: tel, password: pwd
         });
+        setCookie("jwt", data.token, 7);
+        setCookie("user_info", JSON.stringify(data.user), 7);
+        toast("登录成功");
+        setTimeout(() => window.location.href = "/navigate", 600);
+      } catch (e) {
+        const msg = e.response?.data?.message || "登录失败";
+        toast(msg, true);
+        btn.disabled = false;
+        btn.textContent = "登 录";
+      }
+    }
 
-        function switchTab(tab) {
-            tabButtons.forEach(b => b.classList.remove('active'));
-            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-            Object.keys(panels).forEach(k => panels[k].classList.remove('active'));
-            panels[tab].classList.add('active');
-        }
+    // ==================== 管理员登录 ====================
+    async function adminLogin() {
+      const tel = document.getElementById("admin-tel").value.trim();
+      const pwd = document.getElementById("admin-pwd").value.trim();
+      let ok = true;
 
-        // ==================== Toast ====================
-        function showToast(msg, isError = false) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.className = 'toast show' + (isError ? ' error' : '');
-            setTimeout(() => toast.classList.remove('show'), 2500);
-        }
+      if (!isPhone(tel)) {
+        document.getElementById("admin-tel-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("admin-tel-err").style.display = "none";
+      }
 
-        // ==================== Cookie 工具 ====================
-        function setCookie(name, value, days) {
-            const expires = new Date();
-            expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
-            document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
-        }
+      if (pwd.length < 6 || pwd.length > 20) {
+        document.getElementById("admin-pwd-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("admin-pwd-err").style.display = "none";
+      }
 
-        function getCookie(name) {
-            const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-            return match ? match[2] : null;
-        }
+      if (!ok) return;
 
-        // ==================== 手机号校验 ====================
-        function isValidPhone(phone) {
-            return /^1[3-9]\d{9}$/.test(phone);
-        }
+      const btn = document.querySelector("#form-admin .login-btn");
+      btn.disabled = true;
+      btn.textContent = "验证中...";
 
-        // ==================== 1. 游客登录 ====================
-        function guestLogin() {
-            let nickname = document.getElementById('guest-nickname').value.trim();
-            if (!nickname) nickname = '游客';
-            // 游客使用 dummy token + 昵称存 cookie
-            setCookie('user_info', JSON.stringify({ nickname: nickname, is_guest: true }), 7);
-            window.location.href = '/guide';
-        }
-
-        // ==================== 2. 用户登录 ====================
-        async function userLogin() {
-            const telephone = document.getElementById('user-telephone').value.trim();
-            const password = document.getElementById('user-password').value.trim();
-
-            // 前端校验
-            let valid = true;
-            if (!isValidPhone(telephone)) {
-                document.getElementById('user-phone-error').style.display = 'block';
-                document.getElementById('user-telephone').classList.add('error');
-                valid = false;
-            } else {
-                document.getElementById('user-phone-error').style.display = 'none';
-                document.getElementById('user-telephone').classList.remove('error');
-            }
-            if (password.length < 6 || password.length > 20) {
-                document.getElementById('user-pwd-error').style.display = 'block';
-                document.getElementById('user-password').classList.add('error');
-                valid = false;
-            } else {
-                document.getElementById('user-pwd-error').style.display = 'none';
-                document.getElementById('user-password').classList.remove('error');
-            }
-            if (!valid) return;
-
-            const btn = document.querySelector('#panel-user .btn-submit');
-            btn.disabled = true;
-            btn.textContent = '登录中...';
-
-            try {
-                const res = await axios.post(`${DJANGO_BASE_URL}/api/users/login/`, {
-                    telephone,
-                    password
-                });
-                const { token, user } = res.data;
-                // JWT 写入 Cookie，7 天过期
-                setCookie('jwt', token, 7);
-                setCookie('user_info', JSON.stringify(user), 7);
-                showToast('登录成功！');
-                setTimeout(() => {
-                    window.location.href = '/guide';
-                }, 600);
-            } catch (err) {
-                const msg = err.response?.data?.message || '登录失败，请检查手机号或密码';
-                showToast(msg, true);
-                btn.disabled = false;
-                btn.textContent = '登 录';
-            }
-        }
-
-        // ==================== 3. 管理员登录 ====================
-        async function adminLogin() {
-            const telephone = document.getElementById('admin-telephone').value.trim();
-            const password = document.getElementById('admin-password').value.trim();
-
-            let valid = true;
-            if (!isValidPhone(telephone)) {
-                document.getElementById('admin-phone-error').style.display = 'block';
-                document.getElementById('admin-telephone').classList.add('error');
-                valid = false;
-            } else {
-                document.getElementById('admin-phone-error').style.display = 'none';
-                document.getElementById('admin-telephone').classList.remove('error');
-            }
-            if (password.length < 6 || password.length > 20) {
-                document.getElementById('admin-pwd-error').style.display = 'block';
-                document.getElementById('admin-password').classList.add('error');
-                valid = false;
-            } else {
-                document.getElementById('admin-pwd-error').style.display = 'none';
-                document.getElementById('admin-password').classList.remove('error');
-            }
-            if (!valid) return;
-
-            const btn = document.querySelector('#panel-admin .btn-submit');
-            btn.disabled = true;
-            btn.textContent = '验证中...';
-
-            try {
-                const res = await axios.post(`${DJANGO_BASE_URL}/api/users/login/`, {
-                    telephone,
-                    password
-                });
-                const { token, user } = res.data;
-
-                // 检查是否为超级管理员
-                if (!user.is_superuser) {
-                    showToast('该账号非管理员，请使用管理员账号登录', true);
-                    btn.disabled = false;
-                    btn.textContent = '进入管理后台';
-                    return;
-                }
-
-                // JWT 写入 Cookie
-                setCookie('jwt', token, 7);
-                setCookie('user_info', JSON.stringify(user), 7);
-
-                // 检查管理后台是否可达
-                const ADMIN_URL = 'http://localhost:3000/myadmin/dashboard';
-                btn.textContent = '检查后台服务...';
-                try {
-                    await axios.get('http://localhost:3000', { timeout: 3000 });
-                    showToast('管理员验证成功，正在跳转...');
-                    setTimeout(() => { window.location.href = ADMIN_URL; }, 400);
-                } catch (e) {
-                    showToast('管理后台服务未启动，请先运行 admin_ui (npm run dev)', true);
-                    btn.disabled = false;
-                    btn.textContent = '进入管理后台';
-                }
-            } catch (err) {
-                const msg = err.response?.data?.message || '登录失败，请检查手机号或密码';
-                showToast(msg, true);
-                btn.disabled = false;
-                btn.textContent = '进入管理后台';
-            }
-        }
-
-        // ==================== 回车键提交 ====================
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Enter') return;
-            if (panels.guest.classList.contains('active')) guestLogin();
-            else if (panels.user.classList.contains('active')) userLogin();
-            else if (panels.admin.classList.contains('active')) adminLogin();
+      try {
+        const { data } = await axios.post(`${DJANGO_BASE}/api/users/login/`, {
+          telephone: tel, password: pwd
         });
+        const u = data.user;
+        if (!u.is_superuser) {
+          toast("非管理员账号", true);
+          btn.disabled = false;
+          btn.textContent = "进入后台";
+          return;
+        }
+        setCookie("jwt", data.token, 7);
+        setCookie("user_info", JSON.stringify(u), 7);
+        toast("管理员登录成功");
+        setTimeout(() => window.location.href = "/navigate", 500);
+      } catch (e) {
+        toast(e.response?.data?.message || "登录失败", true);
+        btn.disabled = false;
+        btn.textContent = "进入后台";
+      }
+    }
 
-        // ==================== 初始化：检查是否已登录 ====================
-        (function init() {
-            const jwt = getCookie('jwt');
-            const userInfo = getCookie('user_info');
-            if (jwt && userInfo) {
-                try {
-                    const user = JSON.parse(userInfo);
-                    if (user.is_superuser) {
-                        // 管理员已登录 → 直接跳后台
-                        window.location.href = 'http://localhost:3000/myadmin/dashboard';
-                    } else if (user.is_guest) {
-                        window.location.href = '/guide';
-                    } else {
-                        window.location.href = '/guide';
-                    }
-                } catch (e) { /* cookie 数据异常，停留在登录页 */ }
-            }
-        })();
-    </script>
+    // ==================== 回车登录 ====================
+    document.addEventListener("keydown", e => {
+      if (e.key !== "Enter") return;
+      if (forms.guest.classList.contains("active")) guestLogin();
+      else if (forms.user.classList.contains("active")) userLogin();
+      else if (forms.admin.classList.contains("active")) adminLogin();
+    });
+
+    // ==================== 自动跳转 ====================
+    (function autoJump() {
+      const jwt = getCookie("jwt");
+      const info = getCookie("user_info");
+      if (!jwt || !info) return;
+      try {
+        const u = JSON.parse(info);
+        if (u.is_guest) location.href = "/guide";
+        else location.href = "/navigate";
+      } catch (_) { }
+    })();
+  </script>
 </body>
 
 </html>

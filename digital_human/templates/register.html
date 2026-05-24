@@ -283,7 +283,7 @@
                 setCookie('user_info', JSON.stringify(user), 7);
                 showToast('注册成功！即将跳转...');
                 setTimeout(() => {
-                    window.location.href = '/guide';
+                    window.location.href = '/navigate';
                 }, 800);
             } catch (err) {
                 const msg = err.response?.data?.detail || err.response?.data?.message || '注册失败，请稍后重试';

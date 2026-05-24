@@ -78,3 +78,9 @@ class RegisterSerializer(serializers.Serializer):
             password=validated_data['password']
         )
         return user
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TUser
+        fields = ('realname', 'email')

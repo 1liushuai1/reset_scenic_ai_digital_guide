@@ -154,6 +154,16 @@ def guide():
     return render_template('index.html')
 
 
+@app.route('/navigate')
+def navigate():
+    return render_template('navigate.html')
+
+
+@app.route('/profile')
+def profile():
+    return render_template('profile.html')
+
+
 @app.route('/register')
 def register_page():
     return render_template('register.html')

@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from .serializers import LoginSerializer, UserSerializer,RegisterSerializer
+from .serializers import LoginSerializer, UserSerializer, RegisterSerializer, UserProfileSerializer
 from datetime import datetime
 from .authentications import generate_jwt
 from rest_framework import response, status
@@ -53,6 +53,20 @@ class RegisterView(APIView):
             return Response({'token': token, 'user': UserSerializer(user).data})
         else:
             print(serializer.errors)
+            detail = list(serializer.errors.values())[0][0] if serializer.errors else "参数验证失败"
+            return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class UserProfileView(APIView):
+    def get(self, request):
+        return Response(UserSerializer(request.user).data)
+
+    def put(self, request):
+        serializer = UserProfileSerializer(request.user, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(UserSerializer(request.user).data)
+        else:
             detail = list(serializer.errors.values())[0][0] if serializer.errors else "参数验证失败"
             return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 

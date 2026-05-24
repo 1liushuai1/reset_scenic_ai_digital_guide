@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧景区导览 | 灵山胜境</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    :root {
+      --primary-color: #007bff;
+      --primary-dark: #0056b3;
+      --text-light: #ffffff;
+      --text-dark: #333333;
+      --text-gray: #666;
+      --nav-solid-bg: rgba(255, 255, 255, 0.95);
+      --card-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      --card-hover-shadow: 0 16px 36px rgba(0,0,0,0.14);
+      --bg-gradient: #ffffff;
+      --card-bg: #ffffff;
+    }
+
+    /* 导航栏 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 8%;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      background: var(--nav-solid-bg);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      color: var(--text-light);
+      font-size: 1.6rem;
+      font-weight: bold;
+    }
+    .navbar.scrolled .logo{
+      color: var(--text-dark);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 1.05rem;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+    .navbar.scrolled .nav-links a{
+      color: var(--text-dark);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary-color);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+    }
+    .navbar.scrolled .nav-user{
+      color: var(--text-dark);
+    }
+
+    .nav-user .user-name {
+      color: var(--primary-color);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .logout-btn {
+      padding: 0.5rem 1.4rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+    .navbar.scrolled .logout-btn{
+      background: #e9f2ff;
+      color: var(--primary-color);
+      border-color: var(--primary-color);
+    }
+
+    .logout-btn:hover {
+      background: var(--primary-color);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* 英雄区 */
+    .hero-section {
+      width: 100%;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    .carousel-bg.active {
+      opacity: 1;
+    }
+
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      color: var(--text-light);
+      width: 100%;
+      padding: 0 2rem;
+      z-index: 5;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 1rem;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+
+    /* 轮播控制 */
+    .carousel-controls {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 2rem;
+      z-index: 5;
+    }
+
+    .carousel-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+      transition: all 0.3s ease;
+    }
+
+    .carousel-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .carousel-indicators {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .indicator-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.6);
+      transition: all 0.3s ease;
+    }
+
+    .indicator-dot.active {
+      width: 40px;
+      border-radius: 10px;
+      background: var(--primary-color);
+    }
+
+    /* 数字人导览区 */
+    .digital-guide-section {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-gradient);
+      color: var(--text-dark);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .digital-guide-content {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .digital-guide-content h2 {
+      font-size: 2.8rem;
+      margin-bottom: 1.6rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .digital-guide-content .lead-text {
+      font-size: 1.2rem;
+      margin-bottom: 2.5rem;
+      line-height: 1.8;
+      opacity: 0.95;
+    }
+
+    .guide-features {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .feature-item {
+      background: rgba(0, 123, 255, 0.05);
+      border-radius: 16px;
+      padding: 1.5rem;
+      width: 180px;
+      text-align: center;
+      transition: transform 0.3s ease;
+      border: 1px solid rgba(0, 123, 255, 0.1);
+    }
+
+    .feature-item:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-color);
+    }
+
+    .feature-item i {
+      font-size: 2.2rem;
+      margin-bottom: 0.8rem;
+      color: var(--primary-color);
+    }
+
+    .feature-item p {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .guide-btn {
+      display: inline-block;
+      background: var(--primary-color);
+      color: #fff;
+      text-decoration: none;
+      padding: 1.2rem 3.6rem;
+      font-size: 1.15rem;
+      border-radius: 60px;
+      font-weight: 600;
+      box-shadow: 0 8px 25px rgba(0, 123, 255, 0.2);
+      transition: all 0.35s ease;
+    }
+
+    .guide-btn:hover {
+      transform: translateY(-6px);
+      background: var(--primary-dark);
+    }
+
+    /* 景区介绍模块 */
+    .scenic-intro-section {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-gradient);
+      color: var(--text-dark);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scenic-intro-content {
+      max-width: 1000px;
+      padding: 0 2rem;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .scenic-intro-content h2 {
+      font-size: 2.8rem;
+      margin-bottom: 2rem;
+      color: var(--primary-color);
+    }
+
+    .scenic-intro-content p {
+      font-size: 1.18rem;
+      line-height: 2;
+      margin-bottom: 1.2rem;
+      opacity: 0.92;
+      text-align: justify;
+    }
+
+    .scenic-highlight {
+      margin-top: 2.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .highlight-item {
+      text-align: center;
+      width: 140px;
+    }
+
+    .highlight-item i {
+      font-size: 2.4rem;
+      color: var(--primary-color);
+      margin-bottom: 0.8rem;
+    }
+
+    .highlight-item h4 {
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* 后台管理系统模块 - 旅游目的地卡片风格 */
+    .admin-system-section {
+      width: 100%;
+      padding: 5rem 10%;
+      background: var(--bg-gradient);
+      color: var(--text-dark);
+      text-align: center;
+    }
+
+    .section-subtitle {
+      color: var(--primary-color);
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 2.8rem;
+      margin-bottom: 3rem;
+      color: var(--text-dark);
+    }
+
+    .admin-cards-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto 3rem auto;
+    }
+
+    .admin-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .admin-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--card-hover-shadow);
+    }
+
+    .admin-card-image {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 3rem;
+    }
+
+    .admin-card-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #ff4757;
+      color: #fff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .admin-card-content {
+      padding: 1.5rem;
+    }
+
+    .admin-card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      color: var(--text-dark);
+    }
+
+    .admin-card-desc {
+      font-size: 0.95rem;
+      color: var(--text-gray);
+      margin-bottom: 1.2rem;
+      line-height: 1.6;
+    }
+
+    .admin-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-card-rating {
+      color: #ffc107;
+      font-weight: 500;
+    }
+
+    .admin-card-btn {
+      background: var(--primary-color);
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .admin-card-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .view-all-btn {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      background: var(--primary-color);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 500;
+      transition: background 0.3s ease;
+    }
+
+    .view-all-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* 页脚 */
+    footer {
+      background: #f8f9fa;
+      color: #333;
+      padding: 5rem 10% 2.5rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 3rem;
+      margin-bottom: 4rem;
+    }
+
+    .footer-col h4 {
+      font-size: 1.2rem;
+      margin-bottom: 1.6rem;
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 1rem;
+    }
+
+    .footer-col ul li a {
+      color: #666;
+      text-decoration: none;
+      transition: color 0.3s ease;
+      font-size: 1rem;
+    }
+
+    .footer-col ul li a:hover {
+      color: var(--primary-color);
+      padding-left: 4px;
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 2.2rem;
+      border-top: 1px solid #ddd;
+      color: #888;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        gap: 1.2rem;
+      }
+
+      .hero-title {
+        font-size: 2.2rem;
+      }
+
+      .navbar {
+        padding: 1rem 5%;
+      }
+
+      .digital-guide-content h2,
+      .scenic-intro-content h2,
+      .section-title {
+        font-size: 2.1rem;
+      }
+
+      .guide-features,
+      .scenic-highlight {
+        gap: 1rem;
+      }
+
+      .admin-cards-container {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="logo">灵山景区</div>
+    <ul class="nav-links">
+      <li><a href="#home">首页</a></li>
+      <li><a href="#guide-section">AI数字人导游</a></li>
+      <li><a href="#scenic-intro">景区介绍</a></li>
+      <li><a href="#admin-system">后台管理</a></li>
+      <li class="nav-user">
+        <span>欢迎，<a href="/profile" class="user-name" id="navUsername">用户</a></span>
+        <button class="logout-btn" onclick="logout()">退出登录</button>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- 轮播图 -->
+  <section class="hero-section" id="home">
+    <div class="carousel-bg active" style="background-image: url('/static/灵山.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山2.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山3.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山4.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山5.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山6.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山7.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山8.jpg');"></div>
+    <div class="carousel-bg" style="background-image: url('/static/灵山9.jpg');"></div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">欢迎回来</h1>
+      <p class="hero-subtitle">
+        选择下方功能开始你的灵山之旅
+      </p>
+    </div>
+
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="prevBtn">&lt;</button>
+      <button class="carousel-btn" id="nextBtn">&gt;</button>
+    </div>
+
+    <div class="carousel-indicators" id="indicators"></div>
+  </section>
+
+  <!-- AI数字人导游 -->
+  <section class="digital-guide-section" id="guide-section">
+    <div class="digital-guide-content">
+      <h2>AI数字人导游 · 全程智能陪伴</h2>
+      <p class="lead-text">
+        无需等待、无需讲解、无需问路，AI数字人导游24小时在线。为你精准讲解景点历史文化、推荐最佳游览路线、实时解答疑问，让每一次旅行都更智能、更轻松、更有深度。
+      </p>
+      <div class="guide-features">
+        <div class="feature-item">
+          <i class="fa-solid fa-clock"></i>
+          <p>全天候在线服务<br>无需排队等待</p>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-map-marked-alt"></i>
+          <p>智能路线规划<br>避开人流高峰</p>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-book-open"></i>
+          <p>深度文化讲解<br>景点故事全知道</p>
+        </div>
+        <div class="feature-item">
+          <i class="fa-solid fa-comments"></i>
+          <p>实时语音互动<br>有问必答</p>
+        </div>
+      </div>
+      <a href="/guide" class="guide-btn">立即开启导览</a>
+    </div>
+  </section>
+
+  <!-- 景区介绍模块 -->
+  <section class="scenic-intro-section" id="scenic-intro">
+    <div class="scenic-intro-content">
+      <h2>灵山胜境 · 景区介绍</h2>
+      <p>
+        灵山胜境坐落于江苏无锡太湖之滨，是集佛教文化、艺术景观、自然风光于一体的国家5A级旅游景区。景区以灵山胜境为核心，融合传统佛教文化与现代建筑艺术，形成了独具特色的文化旅游胜地。
+      </p>
+      <p>
+        灵山胜境以宏伟的建筑群落、深厚的文化底蕴、优美的自然环境吸引着海内外游客前来观光礼佛、休闲度假，是长三角地区最具影响力的文化旅游名片之一。
+      </p>
+      <div class="scenic-highlight">
+        <div class="highlight-item">
+          <i class="fa-solid fa-mountain"></i>
+          <h4>自然风光</h4>
+          <p>山水相依</p>
+        </div>
+        <div class="highlight-item">
+          <i class="fa-solid fa-building-columns"></i>
+          <h4>佛教文化</h4>
+          <p>源远流长</p>
+        </div>
+        <div class="highlight-item">
+          <i class="fa-solid fa-landmark"></i>
+          <h4>建筑奇观</h4>
+          <p>宏伟壮观</p>
+        </div>
+        <div class="highlight-item">
+          <i class="fa-solid fa-leaf"></i>
+          <h4>生态休闲</h4>
+          <p>舒适惬意</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 后台管理系统模块 - 旅游目的地卡片风格 -->
+  <section class="admin-system-section" id="admin-system">
+    <p class="section-subtitle">后台管理功能</p>
+    <h2 class="section-title">景区运营管理中心</h2>
+    <div class="admin-cards-container">
+      <div class="admin-card">
+        <div class="admin-card-image" style="background: linear-gradient(135deg, #007bff, #00c6ff);">
+          <i class="fa-solid fa-gauge-high"></i>
+          <div class="admin-card-badge">核心模块</div>
+        </div>
+        <div class="admin-card-content">
+          <h3 class="admin-card-title">数据看板</h3>
+          <p class="admin-card-desc">实时监控景区运营数据，客流、收入、设备状态一目了然</p>
+          <div class="admin-card-footer">
+            <span class="admin-card-rating">★ 4.8</span>
+            <button class="admin-card-btn">进入管理</button>
+          </div>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-image" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+          <i class="fa-solid fa-book-open"></i>
+          <div class="admin-card-badge">核心模块</div>
+        </div>
+        <div class="admin-card-content">
+          <h3 class="admin-card-title">内容管理</h3>
+          <p class="admin-card-desc">景点知识、导览词、FAQ统一维护，支持富文本编辑</p>
+          <div class="admin-card-footer">
+            <span class="admin-card-rating">★ 4.7</span>
+            <button class="admin-card-btn">进入管理</button>
+          </div>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-image" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+          <i class="fa-solid fa-user-astronaut"></i>
+          <div class="admin-card-badge">核心模块</div>
+        </div>
+        <div class="admin-card-content">
+          <h3 class="admin-card-title">数字人配置</h3>
+          <p class="admin-card-desc">自定义数字人形象、音色、对话逻辑，打造专属导游</p>
+          <div class="admin-card-footer">
+            <span class="admin-card-rating">★ 4.9</span>
+            <button class="admin-card-btn">进入管理</button>
+          </div>
+        </div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-image" style="background: linear-gradient(135deg, #4facfe, #00f2fe);">
+          <i class="fa-solid fa-chart-pie"></i>
+          <div class="admin-card-badge">核心模块</div>
+        </div>
+        <div class="admin-card-content">
+          <h3 class="admin-card-title">数据分析</h3>
+          <p class="admin-card-desc">游客行为、热门景点、导览使用情况多维度分析报告</p>
+          <div class="admin-card-footer">
+            <span class="admin-card-rating">★ 4.6</span>
+            <button class="admin-card-btn">进入管理</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <a href="http://localhost:3000/myadmin" class="view-all-btn">进入完整后台 →</a>
+  </section>
+
+  <!-- 页脚 -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>景区服务</h4>
+        <ul>
+          <li><a href="#">门票预订</a></li>
+          <li><a href="#">开放时间</a></li>
+          <li><a href="#">交通指南</a></li>
+          <li><a href="#">景区地图</a></li>
+          <li><a href="#">游客须知</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>数字人服务</h4>
+        <ul>
+          <li><a href="#">AI导游介绍</a></li>
+          <li><a href="#">使用教程</a></li>
+          <li><a href="#">常见问题</a></li>
+          <li><a href="#">意见反馈</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>关于我们</h4>
+        <ul>
+          <li><a href="#">景区介绍</a></li>
+          <li><a href="#">联系客服</a></li>
+          <li><a href="#">隐私政策</a></li>
+          <li><a href="#">用户协议</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>联系方式</h4>
+        <ul>
+          <li><a>☎️ 客服热线：400-123-4567</a></li>
+          <li><a>📍 景区地址：江苏省无锡市滨湖区</a></li>
+          <li><a>🕒 服务时间：08:00 - 18:00</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2026 灵山胜境智慧导览系统 | AI数字人导游项目 · 版权所有
+    </div>
+  </footer>
+
+  <script>
+    // Cookie工具
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    function delCookie(name) {
+      document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+    }
+
+    // 获取用户
+    function getUserInfo() {
+      const infoStr = getCookie('user_info');
+      if (!infoStr) return null;
+      try {
+        return JSON.parse(infoStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // 用户名
+    function renderUsername() {
+      const user = getUserInfo();
+      const displayName = user ? (user.realname || user.nickname || user.telephone || '用户') : '用户';
+      document.getElementById('navUsername').textContent = displayName;
+    }
+
+    // 退出登录
+    function logout() {
+      delCookie('jwt');
+      delCookie('user_info');
+      window.location.href = '/login';
+    }
+
+    // 权限
+    function checkAuth() {
+      const user = getUserInfo();
+      if (!user) {
+        window.location.href = '/login';
+        return;
+      }
+      if (user.is_guest) {
+        window.location.href = '/guide';
+        return;
+      }
+    }
+
+    // 轮播逻辑
+    const carouselBgs = document.querySelectorAll('.carousel-bg');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicatorsContainer = document.getElementById('indicators');
+    let currentIndex = 0;
+    let autoPlayInterval;
+
+    carouselBgs.forEach((_, index) => {
+      const dot = document.createElement('div');
+      dot.classList.add('indicator-dot');
+      if (index === 0) dot.classList.add('active');
+      indicatorsContainer.appendChild(dot);
+    });
+    const indicatorDots = document.querySelectorAll('.indicator-dot');
+
+    function showImage(index) {
+      carouselBgs.forEach((bg, i) => {
+        bg.classList.remove('active');
+        if (i === index) bg.classList.add('active');
+      });
+      indicatorDots.forEach((dot, i) => {
+        dot.classList.remove('active');
+        if (i === index) dot.classList.add('active');
+      });
+    }
+
+    function nextImage() {
+      currentIndex = (currentIndex + 1) % carouselBgs.length;
+      showImage(currentIndex);
+    }
+
+    function prevImage() {
+      currentIndex = (currentIndex - 1 + carouselBgs.length) % carouselBgs.length;
+      showImage(currentIndex);
+    }
+
+    function resetAutoPlay() {
+      clearInterval(autoPlayInterval);
+      autoPlayInterval = setInterval(nextImage, 5000);
+    }
+
+    nextBtn.addEventListener('click', () => { resetAutoPlay(); nextImage(); });
+    prevBtn.addEventListener('click', () => { resetAutoPlay(); prevImage(); });
+    indicatorDots.forEach((dot, index) => {
+      dot.addEventListener('click', () => { resetAutoPlay(); currentIndex = index; showImage(currentIndex); });
+    });
+    autoPlayInterval = setInterval(nextImage, 5000);
+
+    // 导航滚动
+    const navbar = document.querySelector('.navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 100) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // 平滑滚动
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // 初始化
+    checkAuth();
+    renderUsername();
+  </script>
+</body>
+
+</html>

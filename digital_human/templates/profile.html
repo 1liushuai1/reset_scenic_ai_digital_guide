@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 | 灵山胜境</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", sans-serif;
+    }
+
+    :root {
+      --primary-color: #00f0ff;
+      --primary-dark: #0096c7;
+      --nav-solid-bg: rgba(17, 24, 39, 0.95);
+      --text-light: #ffffff;
+      --text-dark: #333333;
+    }
+
+    body {
+      background: #f0f2f5;
+      min-height: 100vh;
+    }
+
+    /* 导航栏 */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: var(--nav-solid-bg);
+      backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 8%;
+      z-index: 1000;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .logo {
+      color: var(--text-light);
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .back-link {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: opacity 0.3s;
+    }
+
+    .back-link:hover {
+      opacity: 0.8;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text-light);
+    }
+
+    .nav-right .user-name {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      padding: 0.5rem 1.4rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 80, 80, 0.7);
+      border-color: transparent;
+    }
+
+    /* 主容器 */
+    .main-container {
+      max-width: 900px;
+      margin: 100px auto 40px;
+      padding: 0 1.5rem;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      color: var(--text-dark);
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-title i {
+      color: #667eea;
+    }
+
+    /* 卡片 */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 2rem 2.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .card-header {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-header i {
+      color: #667eea;
+    }
+
+    /* 信息展示行 */
+    .info-row {
+      display: flex;
+      align-items: center;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      width: 100px;
+      color: #888;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .info-value {
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      flex: 1;
+    }
+
+    .info-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .info-badge.admin {
+      background: #fce4ec;
+      color: #c62828;
+    }
+
+    /* 表单 */
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 0.4rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #667eea;
+    }
+
+    .form-group input:disabled {
+      background: #f5f5f5;
+      color: #999;
+    }
+
+    .form-hint {
+      font-size: 0.8rem;
+      color: #aaa;
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: #667eea;
+      border: 1px solid #667eea;
+      margin-left: 10px;
+    }
+
+    .btn-outline:hover {
+      background: #f5f0ff;
+    }
+
+    .form-actions {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      z-index: 9999;
+      opacity: 0;
+      transition: 0.3s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .toast.error {
+      background: #e53935;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 1rem 5%;
+      }
+
+      .card {
+        padding: 1.5rem;
+      }
+
+      .main-container {
+        margin-top: 80px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="logo">灵山景区</div>
+      <a href="/navigate" class="back-link"><i class="fa-solid fa-arrow-left"></i> 返回导航</a>
+    </div>
+    <div class="nav-right">
+      <span>欢迎，<span class="user-name" id="navUsername">用户</span></span>
+      <button class="logout-btn" onclick="logout()">退出登录</button>
+    </div>
+  </nav>
+
+  <!-- 主容器 -->
+  <div class="main-container">
+    <h2 class="page-title"><i class="fa-solid fa-id-card"></i> 个人中心</h2>
+
+    <!-- 基本信息卡片 -->
+    <div class="card" id="infoCard">
+      <div class="card-header"><i class="fa-solid fa-circle-user"></i> 基本信息</div>
+      <div class="info-row">
+        <span class="info-label">姓名</span>
+        <span class="info-value" id="infoRealname">--</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">手机号</span>
+        <span class="info-value" id="infoTelephone">--</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">邮箱</span>
+        <span class="info-value" id="infoEmail">未设置</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">身份</span>
+        <span class="info-value" id="infoRole">--</span>
+      </div>
+    </div>
+
+    <!-- 编辑资料卡片 -->
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pen-to-square"></i> 编辑资料</div>
+      <div class="form-group">
+        <label>姓名</label>
+        <input type="text" id="editRealname" placeholder="请输入姓名" maxlength="150">
+      </div>
+      <div class="form-group">
+        <label>邮箱</label>
+        <input type="email" id="editEmail" placeholder="请输入邮箱（选填）">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()">保存修改</button>
+        <button class="btn btn-outline" onclick="resetProfileForm()">取消</button>
+      </div>
+    </div>
+
+    <!-- 修改密码卡片 -->
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-lock"></i> 修改密码</div>
+      <div class="form-group">
+        <label>旧密码</label>
+        <input type="password" id="oldPwd" placeholder="请输入旧密码">
+      </div>
+      <div class="form-group">
+        <label>新密码</label>
+        <input type="password" id="newPwd1" placeholder="请输入新密码（6-20位）">
+      </div>
+      <div class="form-group">
+        <label>确认新密码</label>
+        <input type="password" id="newPwd2" placeholder="请再次输入新密码">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="changePwdBtn" onclick="changePassword()">修改密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DJANGO_BASE = 'http://localhost:8000';
+
+    // ========== Cookie 工具 ==========
+    function getCookie(name) {
+      const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+      return match ? decodeURIComponent(match[2]) : null;
+    }
+
+    function delCookie(name) {
+      document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+    }
+
+    function getJWT() {
+      return getCookie('jwt');
+    }
+
+    function getUserInfo() {
+      const infoStr = getCookie('user_info');
+      if (!infoStr) return null;
+      try {
+        return JSON.parse(infoStr);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // ========== Toast ==========
+    function toast(msg, isErr) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isErr ? ' error' : '');
+      setTimeout(function () { t.classList.remove('show'); }, 2500);
+    }
+
+    // ========== 鉴权 ==========
+    function checkAuth() {
+      const user = getUserInfo();
+      const jwt = getJWT();
+      if (!user || !jwt || user.is_guest) {
+        window.location.href = '/login';
+        return null;
+      }
+      return user;
+    }
+
+    // ========== 加载用户信息 ==========
+    function loadUserInfo() {
+      const user = checkAuth();
+      if (!user) return;
+
+      document.getElementById('navUsername').textContent = user.realname || user.telephone || '用户';
+
+      // 优先用本地 cookie 渲染基本信息
+      document.getElementById('infoRealname').textContent = user.realname || '--';
+      document.getElementById('infoTelephone').textContent = user.telephone || '--';
+      document.getElementById('infoEmail').textContent = user.email || '未设置';
+      document.getElementById('infoRole').innerHTML = user.is_superuser
+        ? '<span class="info-badge admin">管理员</span>'
+        : '<span class="info-badge">注册用户</span>';
+
+      // 填充编辑表单
+      document.getElementById('editRealname').value = user.realname || '';
+      document.getElementById('editEmail').value = user.email || '';
+
+      // 再从服务端拉最新数据
+      fetchProfileFromServer();
+    }
+
+    async function fetchProfileFromServer() {
+      const jwt = getJWT();
+      if (!jwt) return;
+
+      try {
+        const resp = await axios.get(DJANGO_BASE + '/api/users/profile/', {
+          headers: { 'Authorization': 'JWT ' + jwt }
+        });
+        const u = resp.data;
+        document.getElementById('infoRealname').textContent = u.realname || '--';
+        document.getElementById('infoTelephone').textContent = u.telephone || '--';
+        document.getElementById('infoEmail').textContent = u.email || '未设置';
+        document.getElementById('infoRole').innerHTML = u.is_superuser
+          ? '<span class="info-badge admin">管理员</span>'
+          : '<span class="info-badge">注册用户</span>';
+        document.getElementById('editRealname').value = u.realname || '';
+        document.getElementById('editEmail').value = u.email || '';
+
+        // 同步更新 cookie
+        const infoStr = getCookie('user_info');
+        if (infoStr) {
+          const info = JSON.parse(infoStr);
+          info.realname = u.realname;
+          info.email = u.email;
+          const expires = new Date();
+          expires.setTime(expires.getTime() + 7 * 864e5);
+          document.cookie = 'user_info=' + encodeURIComponent(JSON.stringify(info)) + ';expires=' + expires.toUTCString() + ';path=/';
+        }
+      } catch (e) {
+        console.error('获取用户信息失败:', e);
+      }
+    }
+
+    // ========== 保存资料 ==========
+    async function saveProfile() {
+      const jwt = getJWT();
+      if (!jwt) return;
+
+      const realname = document.getElementById('editRealname').value.trim();
+      const email = document.getElementById('editEmail').value.trim();
+
+      if (!realname) {
+        toast('姓名不能为空', true);
+        return;
+      }
+
+      const btn = document.getElementById('saveProfileBtn');
+      btn.disabled = true;
+      btn.textContent = '保存中...';
+
+      try {
+        await axios.put(DJANGO_BASE + '/api/users/profile/',
+          { realname: realname, email: email },
+          { headers: { 'Authorization': 'JWT ' + jwt } }
+        );
+        toast('资料修改成功');
+        loadUserInfo();
+      } catch (e) {
+        const msg = e.response?.data?.detail || '修改失败';
+        toast(msg, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存修改';
+      }
+    }
+
+    function resetProfileForm() {
+      const user = getUserInfo();
+      if (user) {
+        document.getElementById('editRealname').value = user.realname || '';
+        document.getElementById('editEmail').value = user.email || '';
+      }
+    }
+
+    // ========== 修改密码 ==========
+    async function changePassword() {
+      const jwt = getJWT();
+      if (!jwt) return;
+
+      const oldpwd = document.getElementById('oldPwd').value;
+      const pwd1 = document.getElementById('newPwd1').value;
+      const pwd2 = document.getElementById('newPwd2').value;
+
+      if (!oldpwd) { toast('请输入旧密码', true); return; }
+      if (pwd1.length < 6 || pwd1.length > 20) { toast('新密码需6-20位', true); return; }
+      if (pwd1 !== pwd2) { toast('两次密码不一致', true); return; }
+
+      const btn = document.getElementById('changePwdBtn');
+      btn.disabled = true;
+      btn.textContent = '修改中...';
+
+      try {
+        await axios.post(DJANGO_BASE + '/api/users/resetpwd/',
+          { oldpwd: oldpwd, pwd1: pwd1, pwd2: pwd2 },
+          { headers: { 'Authorization': 'JWT ' + jwt } }
+        );
+        toast('密码修改成功，请重新登录');
+        setTimeout(function () {
+          delCookie('jwt');
+          delCookie('user_info');
+          window.location.href = '/login';
+        }, 1500);
+      } catch (e) {
+        const msg = e.response?.data?.detail || '修改失败';
+        toast(msg, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '修改密码';
+      }
+    }
+
+    // ========== 退出登录 ==========
+    function logout() {
+      delCookie('jwt');
+      delCookie('user_info');
+      window.location.href = '/login';
+    }
+
+    // ========== 初始化 ==========
+    loadUserInfo();
+  </script>
+</body>
+
+</html>
