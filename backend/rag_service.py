@@ -8,13 +8,15 @@ RAG 服务实现，基于本地 embedding 模型和 DeepSeek Chat API
 import os
 import re
 import time
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
 import requests
 import PyPDF2
 import docx
 import chromadb
 from chromadb.config import Settings
 import logging
+import jieba
+from rank_bm25 import BM25Okapi
 
 from embedding_provider import get_embedding
 
@@ -57,6 +59,11 @@ class RAGService:
                 name=collection_name,
                 metadata={"description": "灵山胜境知识库"}
             )
+
+        # BM25 索引（中文分词用 jieba）
+        self.bm25_index = None
+        self.bm25_documents = []
+        self._build_bm25_index()
 
     # ================== 分块策略（优先按【】标题分块） ==================
     def chunk_text(self, text: str, chunk_size: int = None, overlap: int = None) -> List[str]:
@@ -146,6 +153,94 @@ class RAGService:
                     raise e
                 logger.warning(f"API 调用失败，第 {attempt + 1} 次重试: {str(e)}")
                 time.sleep(delay)
+
+    # ================== BM25 混合检索 ==================
+    def _build_bm25_index(self):
+        """用所有文档构建 BM25 关键词索引"""
+        try:
+            count = self.collection.count()
+            if count == 0:
+                logger.info("BM25 索引为空（知识库暂无文档）")
+                return
+            all_docs = self.collection.get(include=["documents"], limit=count)
+            if all_docs and all_docs.get('documents'):
+                self.bm25_documents = list(all_docs['documents'])
+                tokenized = [list(jieba.cut(doc)) for doc in self.bm25_documents]
+                self.bm25_index = BM25Okapi(tokenized)
+                logger.info(f"BM25 索引构建完成，共 {len(self.bm25_documents)} 个文档块")
+        except Exception as e:
+            logger.warning(f"BM25 索引构建失败: {e}")
+
+    def _bm25_search(self, question: str, top_k: int = 16) -> List[Tuple[int, float]]:
+        """BM25 关键词检索，返回 [(文档索引, 分数), ...]"""
+        if not self.bm25_index:
+            return []
+        tokenized = list(jieba.cut(question))
+        scores = self.bm25_index.get_scores(tokenized)
+        top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
+        return [(i, scores[i]) for i in top_indices if scores[i] > 0]
+
+    def _rrf_fusion(self, vector_results: List[Dict], bm25_hits: List[Tuple[int, float]],
+                    top_k: int, k: int = 60) -> List[Dict]:
+        """
+        RRF (Reciprocal Rank Fusion) 融合向量检索和 BM25 检索结果
+        score(doc) = Σ 1/(k + rank_in_system)
+        """
+        if not bm25_hits:
+            return vector_results[:top_k]
+
+        # document_text -> {"vector_rank", "bm25_rank", "vector_result"}
+        doc_map = {}
+
+        for rank, v in enumerate(vector_results):
+            doc_map[v['document']] = {'v_rank': rank, 'v_result': v, 'b_rank': None}
+
+        for rank, (bm25_idx, _) in enumerate(bm25_hits):
+            doc_text = self.bm25_documents[bm25_idx]
+            if doc_text in doc_map:
+                doc_map[doc_text]['b_rank'] = rank
+            else:
+                doc_map[doc_text] = {'v_rank': None, 'b_rank': rank, 'b_idx': bm25_idx}
+
+        # 计算 RRF 分数
+        scored = []
+        for doc_text, info in doc_map.items():
+            rrf = 0.0
+            if info['v_rank'] is not None:
+                rrf += 1.0 / (k + info['v_rank'] + 1)
+            if info['b_rank'] is not None:
+                rrf += 1.0 / (k + info['b_rank'] + 1)
+
+            if 'v_result' in info:
+                entry = dict(info['v_result'])
+            else:
+                # BM25 only 的结果，补一个最小结构
+                entry = {
+                    'document': doc_text,
+                    'metadata': {},
+                    'distance': 999.0
+                }
+            entry['_rrf_score'] = round(rrf, 6)
+            scored.append(entry)
+
+        scored.sort(key=lambda x: x['_rrf_score'], reverse=True)
+        return scored[:top_k]
+
+    # ================== Query 扩展 ==================
+    SCENIC_KEYWORDS = ['灵山', '胜境', '梵宫', '拈花', '大佛', '坛城', '禅寺',
+                       '阿育王', '九龙', '五印', '五智', '五明', '百子戏弥勒',
+                       '无尽意', '祥符', '曼飞龙', '佛足', '菩提', '降魔',
+                       '香月花街', '五灯湖', '梵天花海', '鹿鸣谷']
+
+    def _expand_query(self, question: str) -> Optional[str]:
+        """对短问题或缺少景区上下文的 query，自动补全"""
+        # 条件1：太短，可能关键信息不足
+        if len(question) <= 10:
+            return f"灵山胜境 {question}"
+        # 条件2：不含任何景区关键词
+        if not any(kw in question for kw in self.SCENIC_KEYWORDS):
+            return f"灵山胜境景区 {question}"
+        return None
 
     # ================== 文档读取 ==================
     def read_document(self, file_path: str) -> str:
@@ -240,6 +335,7 @@ class RAGService:
                     documents=documents
                 )
                 logger.info(f"成功添加文档: {filename}，共 {len(documents)} 个块")
+                self._build_bm25_index()  # 重建 BM25 索引
         except Exception as e:
             logger.error(f"添加文档失败 {file_path}: {e}")
             raise
@@ -264,6 +360,7 @@ class RAGService:
             existing = self.collection.get(where=where_filter)
             if existing and existing['ids']:
                 self.collection.delete(ids=existing['ids'])
+                self._build_bm25_index()  # 重建 BM25 索引
                 logger.info(f"已从向量库删除 {len(existing['ids'])} 个块 "
                             f"(doc_id={doc_id or '—'}, filename={filename or '—'})")
             else:
@@ -273,42 +370,84 @@ class RAGService:
             logger.error(f"删除向量库数据失败: {e}")
             raise
 
-    # ================== 检索 ==================
+    # ================== 检索（BM25 + 向量混合 + Query 扩展） ==================
     def query(self, question: str, top_k: int = None) -> List[Dict[str, Any]]:
         if top_k is None:
             top_k = self.default_top_k
 
         try:
             total_start = time.time()
+
+            # --- Query 扩展 ---
+            expanded = self._expand_query(question)
+            expand_start = time.time()
+
+            # --- 向量检索 ---
             embed_start = time.time()
             query_embedding = get_embedding(question)
             embed_end = time.time()
             print(f"[性能] 获取 embedding 向量耗时: {embed_end - embed_start:.2f}s")
 
+            # 检索更多候选供 RRF 融合
+            to_retrieve = top_k * 3 if self.bm25_index else top_k
             chroma_start = time.time()
             results = self.collection.query(
                 query_embeddings=[query_embedding],
-                n_results=top_k,
+                n_results=to_retrieve,
                 include=["documents", "metadatas", "distances"]
             )
             chroma_end = time.time()
             print(f"[性能] Chroma 查询耗时: {chroma_end - chroma_start:.2f}s")
 
             process_start = time.time()
-            query_results = []
+            vector_results = []
             if results["documents"] and results["documents"][0]:
                 for i in range(len(results["documents"][0])):
-                    query_results.append({
+                    vector_results.append({
                         "document": results["documents"][0][i],
                         "metadata": results["metadatas"][0][i] if results["metadatas"] else {},
                         "distance": results["distances"][0][i] if results["distances"] else 0.0
                     })
-            process_end = time.time()
-            print(f"[性能] 结果处理耗时: {process_end - process_start:.2f}s")
 
-            logger.info(f"查询完成，返回 {len(query_results)} 个结果")
+            # 扩展查询：再做一次向量检索，结果去重合并
+            if expanded:
+                expanded_embed = get_embedding(expanded)
+                exp_results = self.collection.query(
+                    query_embeddings=[expanded_embed],
+                    n_results=max(3, top_k // 2),
+                    include=["documents", "metadatas", "distances"]
+                )
+                if exp_results["documents"] and exp_results["documents"][0]:
+                    seen = {v['document'] for v in vector_results}
+                    for i in range(len(exp_results["documents"][0])):
+                        doc = exp_results["documents"][0][i]
+                        if doc not in seen:
+                            seen.add(doc)
+                            vector_results.append({
+                                "document": doc,
+                                "metadata": exp_results["metadatas"][0][i] if exp_results["metadatas"] else {},
+                                "distance": exp_results["distances"][0][i] if exp_results["distances"] else 0.0
+                            })
+                print(f"[性能] Query 扩展耗时: {time.time() - expand_start:.2f}s (扩展: '{expanded}')")
+
+            # --- BM25 检索 ---
+            bm25_start = time.time()
+            bm25_hits = self._bm25_search(question, top_k=to_retrieve)
+            bm25_end = time.time()
+            print(f"[性能] BM25 检索耗时: {bm25_end - bm25_start:.2f}s (命中 {len(bm25_hits)} 条)")
+
+            # --- RRF 融合 ---
+            fusion_start = time.time()
+            query_results = self._rrf_fusion(vector_results, bm25_hits, top_k=top_k)
+            fusion_end = time.time()
+            print(f"[性能] RRF 融合耗时: {fusion_end - fusion_start:.2f}s")
+
+            process_end = time.time()
+            print(f"[性能] 结果处理总耗时: {process_end - process_start:.2f}s")
+
+            logger.info(f"查询完成，返回 {len(query_results)} 个结果 (向量:{len(vector_results)} + BM25:{len(bm25_hits)})")
             for i, res in enumerate(query_results[:3]):
-                logger.info(f"  结果{i + 1}: {res['document'][:100]}...")
+                logger.info(f"  结果{i+1}: {res['document'][:100]}...")
 
             total_end = time.time()
             print(f"[性能] query 检索总耗时: {total_end - total_start:.2f}s")

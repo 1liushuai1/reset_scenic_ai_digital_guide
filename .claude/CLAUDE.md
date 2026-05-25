@@ -109,3 +109,6 @@ python deploy_scripts/start_all.py
 - TTS 音频缓存: `digital_human/audio/`
 - Live2D 模型: `digital_human/static/models/`
 - 日志: `logs/`
+
+### Git 提交规范
+- **提交前必须再次确认**：任何时候提到 git 提交（commit、push），在操作前必须向用户确认是否要执行。用户说"可以"才执行，不误操作。
