@@ -458,7 +458,10 @@ class RAGService:
             raise
 
     # ================== 回答问题 ==================
-    def answer_question(self, question: str, top_k: int = None) -> str:
+    def answer_question(self, question: str, top_k: int = None, history: list = None) -> str:
+        """
+        history: [{"question": "...", "answer": "..."}, ...]  最近N轮对话，按时间正序
+        """
         if top_k is None:
             top_k = self.default_top_k
 
@@ -505,14 +508,18 @@ class RAGService:
 
             def _call_chat_api():
                 url = f"{self.api_base}/chat/completions"
+                messages = [{"role": "system", "content": system_prompt}]
+                # 拼接历史对话
+                if history:
+                    for h in history[-10:]:  # 最多取最近10轮
+                        messages.append({"role": "user", "content": h.get("question", "")})
+                        messages.append({"role": "assistant", "content": h.get("answer", "")})
+                messages.append({"role": "user", "content": user_message})
                 data = {
                     "model": "deepseek-chat",
-                    "messages": [
-                        {"role": "system", "content": system_prompt},
-                        {"role": "user", "content": user_message}
-                    ],
+                    "messages": messages,
                     "temperature": 0.4,
-                    "max_tokens": 512      # 减少输出长度，提升速度
+                    "max_tokens": 512
                 }
                 api_start = time.time()
                 response = requests.post(url, headers=self.headers, json=data, timeout=60)
@@ -534,7 +541,10 @@ class RAGService:
             logger.error(f"回答问题失败: {e}")
             return f"回答问题失败: {e}"
 
-    def stream_answer(self, question: str, top_k: int = None):
+    def stream_answer(self, question: str, top_k: int = None, history: list = None):
+        """
+        history: [{"question": "...", "answer": "..."}, ...]  最近N轮对话，按时间正序
+        """
         """
         流式回答：逐 token yield DeepSeek 生成的内容。
         用于 SSE 流式推送给前端 + 句级 TTS 流水线。
@@ -577,12 +587,15 @@ class RAGService:
 请你用导游的口吻，自然地回答游客："""
 
             url = f"{self.api_base}/chat/completions"
+            messages = [{"role": "system", "content": system_prompt}]
+            if history:
+                for h in history[-10:]:
+                    messages.append({"role": "user", "content": h.get("question", "")})
+                    messages.append({"role": "assistant", "content": h.get("answer", "")})
+            messages.append({"role": "user", "content": user_message})
             data = {
                 "model": "deepseek-chat",
-                "messages": [
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_message}
-                ],
+                "messages": messages,
                 "temperature": 0.4,
                 "max_tokens": 512,
                 "stream": True,

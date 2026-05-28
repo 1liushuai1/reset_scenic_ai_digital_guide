@@ -1,10 +1,8 @@
 import json
 import time
 import sys
-import threading
 from pathlib import Path
-from typing import Optional, Tuple
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Optional
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -60,26 +58,37 @@ SESSION_TIMEOUT_MINUTES = 30
 
 def _get_active_session(session_id):
     """
-    获取活跃会话，自动处理超时。
-    - 会话存在且活跃 + 30分钟内 → 返回 session
-    - 会话存在且活跃 + 超过30分钟 → 自动结束，返回 None
-    - 会话不存在或已结束 → 返回 None
+    获取可用会话，自动处理超时与复活。
+    返回: (session, error_type)
+      - session: Session对象 或 None
+      - error_type: None(成功) | 'not_found' | 'timeout' | 'expired'
     """
     from datetime import timedelta
     try:
         session = Session.objects.get(id=session_id)
     except Session.DoesNotExist:
-        return None
+        return None, 'not_found'
 
-    if session.status != 'active':
-        return None
+    if session.status == 'active':
+        timeout = session.last_active + timedelta(minutes=SESSION_TIMEOUT_MINUTES)
+        if timezone.now() > timeout:
+            session.end_session()
+            return None, 'timeout'
+        return session, None
 
-    timeout = session.last_active + timedelta(minutes=SESSION_TIMEOUT_MINUTES)
-    if timezone.now() > timeout:
-        session.end_session()
-        return None
+    # 已结束的会话：24小时内可复活
+    # 旧数据可能没有 end_time，按 now 兜底（必定在24h内，允许复活）
+    ended_at = session.end_time or timezone.now()
+    if timezone.now() > ended_at + timedelta(hours=24):
+        return None, 'expired'
 
-    return session
+    # 复活会话
+    session.status = 'active'
+    session.last_active = timezone.now()
+    session.end_time = None
+    session.save(update_fields=['status', 'last_active', 'end_time'])
+    print(f"[会话] 复活: {session_id} (结束于 {ended_at.isoformat()})")
+    return session, None
 
 
 @require_http_methods(["POST"])
@@ -95,12 +104,13 @@ def start_session(request):
         # 创建会话，user 为当前用户（如果已登录）或 None
         user = request.user if request.user.is_authenticated else None
 
-        # 结束该用户之前的活跃会话（一个用户同时只有一个活跃会话）
+        # 允许多会话并存，但最多10个活跃会话，超过则结束最久未活跃的
+        # 仅登录用户限制最多5个活跃会话；游客无用户标识，不作全局限制
         if user:
-            Session.objects.filter(user=user, status='active').update(
-                status='ended',
-                end_time=timezone.now()
-            )
+            active_qs = Session.objects.filter(user=user, status='active')
+            if active_qs.count() >= 5:
+                oldest = active_qs.order_by('last_active').first()
+                oldest.end_session()
 
         session = Session.objects.create(
             user=user,
@@ -145,8 +155,10 @@ def text_chat(request):
             return JsonResponse({'error': '缺少 session_id 参数'}, status=400)
 
         # 验证会话是否存在（自动处理超时）
-        session = _get_active_session(session_id)
+        session, err = _get_active_session(session_id)
         if not session:
+            if err == 'expired':
+                return JsonResponse({'error': '会话已过期，请开新对话'}, status=404)
             return JsonResponse({'error': '会话不存在、已过期或已结束'}, status=404)
 
         # 从缓存获取 Q&A（防穿透 + 随机 TTL 防雪崩）
@@ -170,13 +182,21 @@ def text_chat(request):
             from_rag = False
             rag_start = time.time()
 
+            # 获取会话历史作为对话上下文（最近10轮）
+            history = list(
+                session.interactions
+                .order_by('created_at')
+                .values('input_content', 'output_text')[:15]
+            )
+            history = [{"question": h["input_content"], "answer": h["output_text"]} for h in history]
+
             if rag_service is None:
                 answer = "RAG 服务暂不可用，请稍后再试。"
             else:
                 try:
                     rag = rag_service.get_rag_service()
-                    answer = rag.answer_question(question)
-                    from_rag = True  # 只有 RAG 真正返回了结果才标记
+                    answer = rag.answer_question(question, history=history)
+                    from_rag = True
                 except Exception as e:
                     answer = f"处理问题时出错: {str(e)}"
 
@@ -224,33 +244,6 @@ def text_chat(request):
 
 
 # ═══════════════════════════════════════════════════════════════
-# 句级分割
-# ═══════════════════════════════════════════════════════════════
-
-def _smart_sentence_split(
-    text_buffer: str, is_first: bool = False
-) -> Tuple[Optional[str], str, bool]:
-    """
-    从文本缓冲区中检测完整句子（只在句号/问号/感叹号处分割，不在逗号处截断）。
-    返回: (完整句子 or None, 剩余缓冲区, 是否应该朗读)
-    """
-    best_pos = -1
-    best_len = 0
-    for pat in ("。", "！", "？", ".\n", "!\n", "?\n"):
-        pos = text_buffer.rfind(pat)
-        if pos > best_pos:
-            best_pos = pos
-            best_len = len(pat)
-
-    if best_pos == -1:
-        return None, text_buffer, False
-
-    sentence = text_buffer[:best_pos + 1]
-    remaining = text_buffer[best_pos + best_len:]
-    return sentence, remaining, True
-
-
-# ═══════════════════════════════════════════════════════════════
 # Flask TTS 调用（后台线程 → 本地 Edge-TTS）
 # ═══════════════════════════════════════════════════════════════
 
@@ -262,11 +255,17 @@ def _call_flask_tts(text: str) -> Optional[str]:
     try:
         resp = http_requests.post(FLASK_TTS_URL,
             json={"text": text}, timeout=30)
-        data = resp.json()
+        try:
+            data = resp.json()
+        except ValueError:
+            print(f"[TTS] 收到非JSON响应: {resp.status_code} {resp.text[:100]}")
+            return None
         if data.get("success"):
             return data["audio_url"]
+    except http_requests.RequestException as e:
+        print(f"[TTS] Flask 连接失败: {e}")
     except Exception as e:
-        print(f"[TTS] Flask 调用失败: {e}")
+        print(f"[TTS] 未知错误: {e}")
     return None
 
 
@@ -305,80 +304,133 @@ def stream_chat(request):
         return JsonResponse({"error": "缺少 session_id"}, status=400)
 
     # 验证会话是否存在（自动处理超时）
-    session = _get_active_session(session_id)
+    session, err = _get_active_session(session_id)
     if not session:
+        if err == 'expired':
+            return JsonResponse({"error": "会话已过期，请开新对话"}, status=404)
         return JsonResponse({"error": "会话不存在、已过期或已结束"}, status=404)
 
     cache_key = cache_service.make_key_md5("qa", question.strip())
 
-    def generate():
-        nonlocal question, session, total_start
-        full_text = ""
+    return StreamingHttpResponse(
+        _independent_stream_generator(session.id, question, cache_key, total_start),
+        content_type="text/event-stream"
+    )
 
-        try:
-            # --- 第1步: Redis 缓存 ---
-            cached_answer = cache_service.get(cache_key)
-            if cached_answer:
-                print(f"[流式] 缓存命中: '{cached_answer[:30]}...'")
-                for char in cached_answer:
-                    full_text += char
-                    yield f"data: {json.dumps({'type': 'text', 'token': char}, ensure_ascii=False)}\n\n"
-                yield "data: [DONE]\n\n"
-                return
 
-            # --- 第2步: LLM 流式生成 ---
-            yield ": searching\n\n"
-            llm_start = time.time()
-            first_token_time = None
-            print("[流式] LLM 流式生成启动...")
+def _independent_stream_generator(session_id: str, question: str, cache_key: str, total_start: float):
+    """
+    完全独立的 SSE 流式生成器。
+    只接收原始值参数，内部重新查询所有数据，零闭包引用，彻底避免多线程竞态。
+    """
+    full_text = ""
 
-            for token in rag_stream_answer(question):
-                if first_token_time is None:
-                    first_token_time = time.time()
-                    print(f"[流式] 首 token: {(first_token_time - llm_start) * 1000:.0f}ms")
+    # 生成器内部重新查询 session，不依赖外层 ORM 对象
+    try:
+        session = Session.objects.get(id=session_id)
+    except Session.DoesNotExist:
+        yield f"data: {json.dumps({'error': '会话不存在'}, ensure_ascii=False)}\n\n"
+        yield "data: [DONE]\n\n"
+        return
 
-                full_text += token
-                yield f"data: {json.dumps({'type': 'text', 'token': token}, ensure_ascii=False)}\n\n"
+    # 更新活跃时间
+    session.last_active = timezone.now()
+    session.save(update_fields=["last_active"])
 
-            llm_end = time.time()
-            print(f"[流式] LLM 完成: {llm_end - llm_start:.1f}s")
-
-            yield "data: [DONE]\n\n"
-
-            # --- 保存 ---
+    try:
+        # --- 第1步: Redis 缓存 ---
+        cached_answer = cache_service.get(cache_key)
+        if cached_answer:
+            print(f"[流式] 缓存命中: '{cached_answer[:30]}...'")
+            for char in cached_answer:
+                full_text += char
+                yield f"data: {json.dumps({'type': 'text', 'token': char}, ensure_ascii=False)}\n\n"
             if full_text:
-                Interaction.objects.create(
+                inter = Interaction.objects.create(
                     session=session,
                     input_type="text",
                     input_content=question,
                     output_text=full_text,
                     emotion_label=label_emotion(question),
                 )
-                cache_service.set(cache_key, full_text, timeout=3600)
+                yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
+            yield "data: [DONE]\n\n"
+            return
+
+        # --- 第2步: LLM 流式生成 ---
+        yield ": searching\n\n"
+        llm_start = time.time()
+        first_token_time = None
+        print("[流式] LLM 流式生成启动...")
+
+        history_qs = list(
+            session.interactions
+            .order_by('created_at')
+            .values('input_content', 'output_text')[:15]
+        )
+        history = [{"question": h["input_content"], "answer": h["output_text"]} for h in history_qs]
+
+        for token in rag_stream_answer(question, history=history):
+            if first_token_time is None:
+                first_token_time = time.time()
+                print(f"[流式] 首 token: {(first_token_time - llm_start) * 1000:.0f}ms")
+
+            full_text += token
+            yield f"data: {json.dumps({'type': 'text', 'token': token}, ensure_ascii=False)}\n\n"
+
+        llm_end = time.time()
+        print(f"[流式] LLM 完成: {llm_end - llm_start:.1f}s")
+
+        # --- 保存 ---
+        if full_text:
+            inter = Interaction.objects.create(
+                session=session,
+                input_type="text",
+                input_content=question,
+                output_text=full_text,
+                emotion_label=label_emotion(question),
+            )
+            cache_service.set(cache_key, full_text, timeout=3600)
+            yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
+
+        yield "data: [DONE]\n\n"
+
+        session.last_active = timezone.now()
+        session.save(update_fields=["last_active"])
+
+        total_end = time.time()
+        print(f"[流式] 全链路: {total_end - total_start:.1f}s")
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"[流式] 异常: {e}")
+        yield f"data: {json.dumps({'error': str(e)}, ensure_ascii=False)}\n\n"
+        if full_text:
+            try:
+                inter = Interaction.objects.create(
+                    session=session,
+                    input_type="text",
+                    input_content=question,
+                    output_text=full_text,
+                    emotion_label=label_emotion(question),
+                )
                 session.last_active = timezone.now()
                 session.save(update_fields=["last_active"])
-
-            total_end = time.time()
-            print(f"[流式] 全链路: {total_end - total_start:.1f}s")
-
-        except Exception as e:
-            import traceback
-            traceback.print_exc()
-            print(f"[流式] 异常: {e}")
-            yield f"data: {json.dumps({'error': str(e)}, ensure_ascii=False)}\n\n"
-            yield "data: [DONE]\n\n"
-
-    return StreamingHttpResponse(generate(), content_type="text/event-stream")
+                yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
+            except Exception:
+                pass
+        yield "data: [DONE]\n\n"
 
 
-def rag_stream_answer(question: str):
+def rag_stream_answer(question: str, history: list = None):
     """RAG 流式回答的便捷包装"""
     if rag_service is None:
         yield "RAG 服务暂不可用。"
         return
     try:
         rag = rag_service.get_rag_service()
-        yield from rag.stream_answer(question)
+        yield from rag.stream_answer(question, history=history)
     except Exception as e:
         print(f"[流式] RAG 流式失败: {e}")
         yield f"抱歉，回答生成失败: {e}"
@@ -409,6 +461,11 @@ def chat_history(request):
         else:
             return JsonResponse({'interactions': []})
 
+    # 如果指定了 session_id，登录用户和游客均按会话过滤
+    requested_session_id = request.GET.get('session_id', '')
+    if requested_session_id:
+        qs = qs.filter(session_id=requested_session_id)
+
     interactions = qs.select_related('session').order_by('-created_at')[:limit]
 
     history = []
@@ -418,7 +475,84 @@ def chat_history(request):
             'question': item.input_content,
             'answer': item.output_text,
             'emotion': item.emotion_label,
+            'feedback': item.feedback,
             'created_at': item.created_at.isoformat() if item.created_at else None,
         })
 
     return JsonResponse({'interactions': history})
+
+
+@csrf_exempt
+def chat_feedback(request):
+    """
+    用户对交互记录进行反馈（点赞/踩/取消）
+    POST: /api/chat/feedback/
+    JSON: {"interaction_id": "xxx", "feedback": "like|dislike|cancel"}
+    """
+    if request.method != 'POST':
+        return JsonResponse({'error': '仅支持 POST 请求'}, status=405)
+
+    try:
+        data = json.loads(request.body.decode('utf-8'))
+        interaction_id = data.get('interaction_id', '')
+        feedback_val = data.get('feedback', '')
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({'error': '无效的 JSON 数据'}, status=400)
+
+    if not interaction_id:
+        return JsonResponse({'error': '缺少 interaction_id 参数'}, status=400)
+    if feedback_val not in ('like', 'dislike', 'cancel'):
+        return JsonResponse({'error': 'feedback 参数无效，可选值: like, dislike, cancel'}, status=400)
+
+    try:
+        interaction = Interaction.objects.select_related('session').get(id=interaction_id)
+    except Interaction.DoesNotExist:
+        return JsonResponse({'error': '交互记录不存在'}, status=404)
+
+    # 权限校验：只能修改自己的交互记录的反馈
+    if request.user.is_authenticated and interaction.session.user != request.user:
+        return JsonResponse({'error': '无权操作此记录'}, status=403)
+    if not request.user.is_authenticated and interaction.session.user is not None:
+        return JsonResponse({'error': '无权操作此记录'}, status=403)
+
+    if feedback_val == 'cancel':
+        interaction.feedback = None
+    else:
+        interaction.feedback = feedback_val
+    interaction.save(update_fields=['feedback'])
+
+    return JsonResponse({'success': True})
+
+
+@csrf_exempt
+def session_list(request):
+    """
+    获取用户的会话列表（按时间倒序，带最近一条交互摘要）
+    GET: /api/chat/sessions/?limit=20
+    """
+    if request.method != 'GET':
+        return JsonResponse({'error': '仅支持 GET 请求'}, status=405)
+
+    limit = min(int(request.GET.get('limit', 10)), 50)
+    user = request.user if request.user.is_authenticated else None
+
+    if not user:
+        return JsonResponse({'sessions': []})
+
+    sessions = Session.objects.filter(user=user).order_by('-last_active')[:limit]
+
+    result = []
+    for s in sessions:
+        last_interaction = s.interactions.order_by('-created_at').first()
+        result.append({
+            'id': s.id,
+            'start_time': s.start_time.isoformat() if s.start_time else None,
+            'last_active': s.last_active.isoformat() if s.last_active else None,
+            'status': s.status,
+            'interaction_count': s.interactions.count(),
+            'last_question': (last_interaction.input_content[:50] + '...')
+                if last_interaction and len(last_interaction.input_content) > 50
+                else (last_interaction.input_content if last_interaction else ''),
+        })
+
+    return JsonResponse({'sessions': result})

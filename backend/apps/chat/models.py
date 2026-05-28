@@ -148,6 +148,14 @@ class Interaction(models.Model):
         verbose_name='情感标签'
     )
 
+    feedback = models.CharField(
+        max_length=10,
+        null=True,
+        blank=True,
+        choices=[('like', 'like'), ('dislike', 'dislike')],
+        verbose_name='用户反馈'
+    )
+
     latency_ms = models.IntegerField(
         null=True,
         blank=True,

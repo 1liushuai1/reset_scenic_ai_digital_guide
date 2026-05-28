@@ -27,6 +27,8 @@ class LoginCheckMiddleware(MiddlewareMixin):
             '/api/chat/start/',
             '/api/chat/stream/',
             '/api/chat/history/',
+            '/api/chat/feedback/',
+            '/api/chat/sessions/',
             '/api/chat/',
         ]
 
