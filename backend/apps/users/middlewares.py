@@ -25,6 +25,8 @@ class LoginCheckMiddleware(MiddlewareMixin):
         # 游客可访问但登录用户优先识别身份的路径
         self.guest_allowed = [
             '/api/chat/start/',
+            '/api/chat/stream/',
+            '/api/chat/history/',
             '/api/chat/',
         ]
 

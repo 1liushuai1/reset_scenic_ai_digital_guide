@@ -135,6 +135,26 @@
             white-space: nowrap;
         }
 
+        .restore-history-btn {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 16px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: #3b82f6;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            margin-right: 8px;
+        }
+        .restore-history-btn:hover {
+            background: #3b82f6;
+            color: #fff;
+        }
+
         .status-dot {
             width: 8px;
             height: 8px;
@@ -695,6 +715,7 @@
                     <img src="/static/机器人1.png" alt="AI导游头像">
                     AI数字人导游
                 </div>
+                <button id="restoreHistoryBtn" class="restore-history-btn" style="display:none" title="恢复最近15条历史记录">📋 恢复历史</button>
                 <div class="status-indicator"><span class="status-dot"></span><span id="statusText">导游在线</span></div>
             </div>
             <div class="chat-container" id="chatContainer">
@@ -892,6 +913,7 @@
         };
 
         let sessionId = null;
+        let _historyRestored = false;
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
         const FLASK_BASE_URL = "";
         let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
@@ -950,6 +972,7 @@
                 });
                 if (response.data && response.data.session_id) {
                     sessionId = response.data.session_id;
+                    localStorage.setItem("chatSessionId", sessionId);
                     console.log("会话 ID:", sessionId);
                     updateStatus("导游在线");
                 }
@@ -957,6 +980,74 @@
                 console.error("初始化会话失败:", error);
                 updateStatus("会话初始化失败，请刷新页面");
                 addMessage("系统初始化失败，请刷新页面重试。", false);
+            }
+        }
+
+        async function autoRestoreHistory() {
+            if (_historyRestored) return;
+            _historyRestored = true;
+
+            const savedSessionId = localStorage.getItem("chatSessionId");
+            let url = DJANGO_BASE_URL + "/api/chat/history/?limit=15";
+            if (savedSessionId) {
+                url += "&session_id=" + encodeURIComponent(savedSessionId);
+            }
+
+            try {
+                const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
+                if (!resp.data || !resp.data.interactions || resp.data.interactions.length === 0) {
+                    return;
+                }
+                for (const item of resp.data.interactions) {
+                    addMessage(item.question, true);
+                    addMessage(item.answer, false);
+                }
+                console.log(`[自动恢复] 已恢复 ${resp.data.interactions.length} 条历史记录`);
+            } catch (e) {
+                console.warn("[自动恢复] 失败:", e);
+                _historyRestored = false;
+            }
+        }
+
+        async function restoreHistory() {
+            if (_historyRestored) {
+                updateStatus("历史记录已存在");
+                setTimeout(() => updateStatus("导游在线"), 1500);
+                return;
+            }
+
+            const btn = document.getElementById("restoreHistoryBtn");
+            if (btn) btn.style.display = "none";
+
+            try {
+                const savedSessionId = localStorage.getItem("chatSessionId");
+                let url = DJANGO_BASE_URL + "/api/chat/history/?limit=15";
+                if (savedSessionId) {
+                    url += "&session_id=" + encodeURIComponent(savedSessionId);
+                }
+                console.log("[恢复] 请求:", url);
+                const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
+                console.log("[恢复] 响应:", resp.data);
+                if (!resp.data || !resp.data.interactions || resp.data.interactions.length === 0) {
+                    updateStatus("无历史记录");
+                    setTimeout(() => updateStatus("导游在线"), 1500);
+                    if (btn) btn.style.display = "flex";
+                    return;
+                }
+
+                for (const item of resp.data.interactions) {
+                    addMessage(item.question, true);
+                    addMessage(item.answer, false);
+                }
+
+                _historyRestored = true;
+                updateStatus("历史记录已恢复");
+                setTimeout(() => updateStatus("导游在线"), 1500);
+            } catch (e) {
+                console.error("[恢复] 请求失败:", e);
+                updateStatus("恢复失败");
+                setTimeout(() => updateStatus("导游在线"), 1500);
+                if (btn) btn.style.display = "flex";
             }
         }
 
@@ -1069,6 +1160,8 @@
         }
 
         function stopSpeaking() {
+            _audioQueue = [];
+            _audioPlaying = false;
             if (currentModel && typeof currentModel.stopSpeaking === 'function') {
                 try {
                     currentModel.stopSpeaking();
@@ -1085,8 +1178,27 @@
         }
 
         function speak(audioUrl) {
-            if (!currentModel) return;
-            currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
+            // Live2D 处理音频播放 + 口型
+            if (currentModel) {
+                currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
+            } else {
+                const a = new Audio(audioUrl);
+                a.volume = 1;
+                a.onended = () => _playNextAfterEnd();
+                a.onerror = () => _playNextAfterEnd();
+                a.play().catch(() => _playNextAfterEnd());
+            }
+            // 预加载 metadata 获取时长，到时间自动播下一句
+            const tracker = new Audio();
+            tracker.preload = "metadata";
+            tracker.src = audioUrl;
+            tracker.onloadedmetadata = () => {
+                const dur = tracker.duration || 3;
+                setTimeout(() => _playNextAfterEnd(), dur * 1000 + 300);
+            };
+            tracker.onerror = () => _playNextAfterEnd();
+            // 兜底：5s 后强行下一句
+            setTimeout(() => _playNextAfterEnd(), 5000);
         }
 
         function addMessage(text, isUser) {
@@ -1101,6 +1213,25 @@
                     <div class="message-bubble">导游：${escapeHtml(text)}</div>`;
             }
             container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addMessageStreaming() {
+            const container = document.getElementById("chatContainer");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "ai-message message";
+            msgDiv.innerHTML = `
+                <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
+                <div class="message-bubble">导游：<span class="streaming-text"></span></div>`;
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
+            return msgDiv;
+        }
+
+        function updateMessageStreaming(msgEl, text) {
+            const span = msgEl.querySelector(".streaming-text");
+            if (span) span.textContent = text;
+            const container = document.getElementById("chatContainer");
             container.scrollTop = container.scrollHeight;
         }
 
@@ -1133,17 +1264,37 @@
             }
         }
 
+        // 流式音频顺序播放队列
+        let _audioQueue = [];
+        let _audioPlaying = false;
+
+        function _playNext() {
+            if (_audioQueue.length === 0) {
+                _audioPlaying = false;
+                return;
+            }
+            _audioPlaying = true;
+            const url = _audioQueue.shift();
+            speak(url);
+        }
+
+        function _playNextAfterEnd() {
+            _audioPlaying = false;
+            _playNext();
+        }
+
         async function sendMessage() {
             const inputEl = document.getElementById("textInput");
             const text = inputEl.innerText.trim();
             if (!text) return;
 
-            // 打断：新消息进来立刻停止之前所有回复、语音、口型
+            // 打断之前所有回复、语音
+            _audioQueue = [];
+            _audioPlaying = false;
             stopSpeaking();
             removeThinking();
 
             inputEl.innerText = "";
-            // 发送后重置兴趣推荐位置
             adjustInterestPosition();
 
             addMessage(text, true);
@@ -1157,24 +1308,75 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                const answerResponse = await axios.post(DJANGO_BASE_URL + "/api/chat/", {
-                    session_id: sessionId,
-                    question: text
-                }, { headers: getAuthHeader() });
-
-                removeThinking();
-                let answerText = answerResponse.data?.answer || "抱歉，我暂时无法回答";
-                addMessage(answerText, false);
-
-                const ttsResponse = await axios.post(FLASK_BASE_URL + "/api/tts", {
-                    text: answerText,
-                    voice_id: currentVoiceId
+                // SSE 流式请求
+                const resp = await fetch(DJANGO_BASE_URL + "/api/chat/stream/", {
+                    method: "POST",
+                    headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
+                    body: JSON.stringify({ session_id: sessionId, question: text }),
                 });
 
-                if (ttsResponse.data?.audio_url) {
-                    const audioUrl = FLASK_BASE_URL + ttsResponse.data.audio_url;
-                    speak(audioUrl);
+                if (!resp.ok) {
+                    const err = await resp.json().catch(() => ({}));
+                    throw new Error(err.error || `HTTP ${resp.status}`);
                 }
+
+                let answerText = "";
+                let answerMsgEl = null;
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder("utf-8");
+                let buffer = "";
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split("\n");
+                    buffer = lines.pop() || "";
+
+                    for (const line of lines) {
+                        if (!line.startsWith("data: ")) continue;
+                        const jsonStr = line.slice(6);
+                        if (jsonStr === "[DONE]") break;
+                        try {
+                            const msg = JSON.parse(jsonStr);
+                            if (msg.type === "text") {
+                                answerText += msg.token;
+                                if (!answerMsgEl) {
+                                    removeThinking();
+                                    answerMsgEl = addMessageStreaming();
+                                }
+                                updateMessageStreaming(answerMsgEl, answerText);
+                            }
+                            // 忽略 audio / audio_end 事件，等全文接收完后整块播放
+                        } catch (e) {}
+                    }
+                }
+
+                if (!answerMsgEl && answerText) {
+                    removeThinking();
+                    answerMsgEl = addMessageStreaming();
+                    updateMessageStreaming(answerMsgEl, answerText);
+                }
+                removeThinking();  // 兜底：没有 token 时也清除思考动画
+
+                // 全文接收完毕，一次性调 TTS 整块播放
+                if (answerText) {
+                    try {
+                        updateStatus("语音合成中...");
+                        const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
+                            text: answerText,
+                            voice_id: currentVoiceId
+                        }, { timeout: 30000 });
+                        if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
+                            stopSpeaking();
+                            speak(FLASK_BASE_URL + ttsResp.data.audio_url);
+                        }
+                    } catch (e) {
+                        console.warn("TTS 合成失败:", e);
+                    }
+                }
+
                 updateStatus("导游在线");
             } catch (e) {
                 console.error("请求失败:", e);
@@ -1374,6 +1576,8 @@
 
             $("#sendBtn").click(sendMessage);
 
+            $("#restoreHistoryBtn").click(restoreHistory);
+
             // 回车发送，Shift+回车换行
             $("#textInput").keydown(function (e) {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -1393,6 +1597,10 @@
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
                 await initLive2D(modelMap[finalModel] || modelMap["March7th"]);
+
+                // await autoRestoreHistory();  // 注释掉即切回手动恢复
+                await initSession();
+                document.getElementById("restoreHistoryBtn").style.display = "flex";
             }
             initializeApp();
         });

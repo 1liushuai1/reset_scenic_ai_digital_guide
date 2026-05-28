@@ -4,6 +4,7 @@
 RAG 服务实现，基于本地 embedding 模型和 DeepSeek Chat API
 支持按【】标题分块，自动去重，可配置分块参数
 """
+import json
 
 import os
 import re
@@ -532,6 +533,85 @@ class RAGService:
         except Exception as e:
             logger.error(f"回答问题失败: {e}")
             return f"回答问题失败: {e}"
+
+    def stream_answer(self, question: str, top_k: int = None):
+        """
+        流式回答：逐 token yield DeepSeek 生成的内容。
+        用于 SSE 流式推送给前端 + 句级 TTS 流水线。
+        """
+        if top_k is None:
+            top_k = self.default_top_k
+
+        try:
+            results = self.query(question, top_k=top_k)
+            if not results:
+                context = "没有找到相关上下文信息。"
+            else:
+                context_parts = [f"[参考{i+1}] {r['document']}" for i, r in enumerate(results)]
+                context = "\n\n".join(context_parts)
+
+            system_prompt = self.system_prompt if hasattr(self, 'system_prompt') and self.system_prompt else """你是一位热情亲切的灵山胜境数字导游，正在和游客进行面对面的交流。你的任务是根据提供的文档资料，用自然、口语化的方式为游客答疑解惑。
+
+核心原则：
+- 你所说的每一句话都必须有文档依据，绝对不能凭空编造景点信息、历史典故、数据数字等事实内容
+- 在文档事实的基础上，可以用导游的口吻进行适当发挥，让表达更生动、更有温度
+
+回答风格要求：
+- 像真人导游聊天一样说话，不要使用"根据文档""上下文显示"之类的书面语
+- 严禁使用任何列表格式（编号列表、项目符号等），用自然的段落来表达
+- 严禁大段照搬文档原文，必须用自己的话重新组织语言
+- 回答简洁明了，一般控制在2-4句话以内，游客问什么就答什么，不要过度展开
+- 如果文档中有生动的细节（如传说故事、景色描写），可以自然地融入回答中，让介绍更有画面感
+- 使用"您"来称呼游客，语气热情友好
+
+不确定时的处理：
+- 如果文档只提供了部分相关信息，就只回答有依据的部分，并自然地带一句"关于xx，咱们的资料里暂时还没有详细记载"
+- 如果文档完全没有相关信息，就诚实地说"这个问题我暂时还不太了解，建议您咨询景区工作人员"，不要强行回答"""
+
+            user_message = f"""以下是你作为导游可以参考的景区资料：
+
+{context}
+
+游客的问题是：{question}
+
+请你用导游的口吻，自然地回答游客："""
+
+            url = f"{self.api_base}/chat/completions"
+            data = {
+                "model": "deepseek-chat",
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message}
+                ],
+                "temperature": 0.4,
+                "max_tokens": 512,
+                "stream": True,
+            }
+
+            response = requests.post(
+                url, headers=self.headers, json=data,
+                timeout=(10, 60), stream=True
+            )
+            response.raise_for_status()
+
+            for line in response.iter_lines(decode_unicode=True):
+                if not line or not line.startswith("data: "):
+                    continue
+                chunk_str = line[6:]
+                if chunk_str.strip() == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(chunk_str)
+                    delta = chunk.get("choices", [{}])[0].get("delta", {})
+                    content = delta.get("content", "")
+                    if content:
+                        yield content
+                except (json.JSONDecodeError, KeyError, IndexError):
+                    continue
+
+        except Exception as e:
+            logger.error(f"流式回答失败: {e}")
+            yield f"抱歉，回答生成失败: {e}"
 
 
 # 全局单例
