@@ -16,6 +16,36 @@ import platform as _platform
 app = Flask(__name__)
 CORS(app)
 
+# ═══════════════════════════════════════════════
+# JWT 鉴权装饰器（复用 Django SECRET_KEY）
+# ═══════════════════════════════════════════════
+import jwt as _jwt
+from functools import wraps as _wraps
+
+_JWT_SECRET = os.environ.get("DJANGO_SECRET_KEY", "insecure-dev-key-change-me")
+
+
+def check_auth(f):
+    """
+    验证请求是否携带有效 JWT。
+    - 有效 → 放行，request.user_id 记录用户ID
+    - dummy → 放行，标记为游客
+    - 无效/缺失 → 也放行当游客，不挡请求
+    """
+    @_wraps(f)
+    def wrapper(*args, **kwargs):
+        token = request.headers.get("Authorization", "").replace("JWT ", "")
+        request.guest = True          # 默认游客
+        if token and token != "dummy":
+            try:
+                payload = _jwt.decode(token, _JWT_SECRET, algorithms=["HS256"])
+                request.user_id = payload.get("user_id")
+                request.guest = False
+            except Exception:
+                pass                 # 解析失败就当游客，不报错
+        return f(*args, **kwargs)
+    return wrapper
+
 # 获取当前文件所在目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -164,6 +194,7 @@ def get_audio(filename):
 
 # ========== 独立的 TTS 接口（带内容哈希缓存） ==========
 @app.route('/api/tts', methods=['POST'])
+@check_auth
 def tts():
     """文本转语音接口，基于内容哈希缓存，避免重复合成"""
     import traceback
@@ -235,6 +266,7 @@ def tts():
 
 
 @app.route('/api/speech-to-text', methods=['POST'])
+@check_auth
 def speech_to_text():
     """FunASR 语音识别接口"""
     total_start = time.time()
