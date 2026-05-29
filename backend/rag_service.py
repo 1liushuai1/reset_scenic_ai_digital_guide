@@ -64,6 +64,8 @@ class RAGService:
         # BM25 索引（中文分词用 jieba）
         self.bm25_index = None
         self.bm25_documents = []
+        self._bm25_tokens = {}   # chunk_id → tokenized tokens（增量更新缓存）
+        self._bm25_texts = {}    # chunk_id → raw text（增量更新缓存）
         self._build_bm25_index()
 
     # ================== 分块策略（优先按【】标题分块） ==================
@@ -157,7 +159,7 @@ class RAGService:
 
     # ================== BM25 混合检索 ==================
     def _build_bm25_index(self):
-        """用所有文档构建 BM25 关键词索引"""
+        """用所有文档构建 BM25 关键词索引（仅在 __init__ 初始加载时调用）"""
         try:
             count = self.collection.count()
             if count == 0:
@@ -166,7 +168,14 @@ class RAGService:
             all_docs = self.collection.get(include=["documents"], limit=count)
             if all_docs and all_docs.get('documents'):
                 self.bm25_documents = list(all_docs['documents'])
-                tokenized = [list(jieba.cut(doc)) for doc in self.bm25_documents]
+                ids = all_docs.get('ids', [])
+                tokenized = []
+                for i, doc in enumerate(self.bm25_documents):
+                    tokens = list(jieba.cut(doc))
+                    tokenized.append(tokens)
+                    if ids and i < len(ids):
+                        self._bm25_tokens[ids[i]] = tokens
+                        self._bm25_texts[ids[i]] = doc
                 self.bm25_index = BM25Okapi(tokenized)
                 logger.info(f"BM25 索引构建完成，共 {len(self.bm25_documents)} 个文档块")
         except Exception as e:
@@ -180,6 +189,33 @@ class RAGService:
         scores = self.bm25_index.get_scores(tokenized)
         top_indices = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:top_k]
         return [(i, scores[i]) for i in top_indices if scores[i] > 0]
+
+    def _rebuild_bm25(self):
+        """仅从缓存重建 BM25Okapi，不访问 ChromaDB，不重新分词"""
+        if not self._bm25_tokens:
+            self.bm25_index = None
+            self.bm25_documents = []
+            return
+        # 按插入顺序重建，保证 indices 一致
+        ids_in_order = list(self._bm25_tokens.keys())
+        tokenized = [self._bm25_tokens[cid] for cid in ids_in_order]
+        self.bm25_documents = [self._bm25_texts[cid] for cid in ids_in_order]
+        self.bm25_index = BM25Okapi(tokenized)
+        logger.info(f"BM25 增量重建完成，共 {len(tokenized)} 个文档块")
+
+    def _bm25_add(self, chunk_ids: list, texts: list):
+        """增量添加文档块到 BM25 缓存并重建索引"""
+        for chunk_id, text in zip(chunk_ids, texts):
+            self._bm25_tokens[chunk_id] = list(jieba.cut(text))
+            self._bm25_texts[chunk_id] = text
+        self._rebuild_bm25()
+
+    def _bm25_remove(self, chunk_ids: list):
+        """增量删除文档块从 BM25 缓存并重建索引"""
+        for chunk_id in chunk_ids:
+            self._bm25_tokens.pop(chunk_id, None)
+            self._bm25_texts.pop(chunk_id, None)
+        self._rebuild_bm25()
 
     def _rrf_fusion(self, vector_results: List[Dict], bm25_hits: List[Tuple[int, float]],
                     top_k: int, k: int = 60) -> List[Dict]:
@@ -288,6 +324,7 @@ class RAGService:
             existing = self.collection.get(where={"filename": filename})
             if existing['ids']:
                 logger.info(f"删除文档 {filename} 的 {len(existing['ids'])} 个旧块")
+                self._bm25_remove(existing['ids'])
                 self.collection.delete(ids=existing['ids'])
 
             text = self.read_document(file_path)
@@ -336,7 +373,7 @@ class RAGService:
                     documents=documents
                 )
                 logger.info(f"成功添加文档: {filename}，共 {len(documents)} 个块")
-                self._build_bm25_index()  # 重建 BM25 索引
+                self._bm25_add(ids, documents)  # 增量更新 BM25 索引
         except Exception as e:
             logger.error(f"添加文档失败 {file_path}: {e}")
             raise
@@ -360,8 +397,8 @@ class RAGService:
         try:
             existing = self.collection.get(where=where_filter)
             if existing and existing['ids']:
+                self._bm25_remove(existing['ids'])
                 self.collection.delete(ids=existing['ids'])
-                self._build_bm25_index()  # 重建 BM25 索引
                 logger.info(f"已从向量库删除 {len(existing['ids'])} 个块 "
                             f"(doc_id={doc_id or '—'}, filename={filename or '—'})")
             else:

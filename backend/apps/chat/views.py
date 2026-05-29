@@ -61,30 +61,38 @@ def _get_active_session(session_id):
     获取可用会话，自动处理超时与复活。
     返回: (session, error_type)
       - session: Session对象 或 None
-      - error_type: None(成功) | 'not_found' | 'timeout' | 'expired'
+      - error_type: None(成功) | 'not_found' | 'expired'
     """
     from datetime import timedelta
     try:
-        session = Session.objects.get(id=session_id)
+        session = Session.objects.select_for_update().get(id=session_id)
     except Session.DoesNotExist:
         return None, 'not_found'
 
+    now = timezone.now()
+
     if session.status == 'active':
-        timeout = session.last_active + timedelta(minutes=SESSION_TIMEOUT_MINUTES)
-        if timezone.now() > timeout:
+        idle_time = now - session.last_active
+        if idle_time < timedelta(minutes=SESSION_TIMEOUT_MINUTES):
+            # 活跃中，直接返回
+            return session, None
+        # 超时：检查 24h 复活窗口
+        if idle_time > timedelta(hours=24):
             session.end_session()
-            return None, 'timeout'
+            return None, 'expired'
+        # 30分钟~24小时之间：静默复活
+        session.last_active = now
+        session.save(update_fields=['last_active'])
         return session, None
 
     # 已结束的会话：24小时内可复活
-    # 旧数据可能没有 end_time，按 now 兜底（必定在24h内，允许复活）
-    ended_at = session.end_time or timezone.now()
-    if timezone.now() > ended_at + timedelta(hours=24):
+    ended_at = session.end_time or now
+    if now > ended_at + timedelta(hours=24):
         return None, 'expired'
 
     # 复活会话
     session.status = 'active'
-    session.last_active = timezone.now()
+    session.last_active = now
     session.end_time = None
     session.save(update_fields=['status', 'last_active', 'end_time'])
     print(f"[会话] 复活: {session_id} (结束于 {ended_at.isoformat()})")
@@ -447,24 +455,16 @@ def chat_history(request):
         return JsonResponse({'error': '仅支持 GET 请求'}, status=405)
 
     limit = min(int(request.GET.get('limit', 15)), 50)
-
     user = request.user if request.user.is_authenticated else None
+    session_id = request.GET.get('session_id', '')
 
     qs = Interaction.objects.all()
-    if user:
+    if session_id:
+        qs = qs.filter(session_id=session_id)
+    elif user:
         qs = qs.filter(session__user=user)
     else:
-        # 游客按 session_id 过滤（兼容旧版）
-        session_id = request.GET.get('session_id', '')
-        if session_id:
-            qs = qs.filter(session_id=session_id)
-        else:
-            return JsonResponse({'interactions': []})
-
-    # 如果指定了 session_id，登录用户和游客均按会话过滤
-    requested_session_id = request.GET.get('session_id', '')
-    if requested_session_id:
-        qs = qs.filter(session_id=requested_session_id)
+        return JsonResponse({'interactions': []})
 
     interactions = qs.select_related('session').order_by('-created_at')[:limit]
 
@@ -539,20 +539,27 @@ def session_list(request):
     if not user:
         return JsonResponse({'sessions': []})
 
-    sessions = Session.objects.filter(user=user).order_by('-last_active')[:limit]
+    from django.db.models import Count, Subquery, OuterRef
+
+    sessions = Session.objects.filter(user=user).annotate(
+        interaction_count=Count('interactions'),
+        last_question_text=Subquery(
+            Interaction.objects.filter(session=OuterRef('pk'))
+            .order_by('-created_at')
+            .values('input_content')[:1]
+        ),
+    ).order_by('-last_active')[:limit]
 
     result = []
     for s in sessions:
-        last_interaction = s.interactions.order_by('-created_at').first()
+        last_q = s.last_question_text or ''
         result.append({
             'id': s.id,
             'start_time': s.start_time.isoformat() if s.start_time else None,
             'last_active': s.last_active.isoformat() if s.last_active else None,
             'status': s.status,
-            'interaction_count': s.interactions.count(),
-            'last_question': (last_interaction.input_content[:50] + '...')
-                if last_interaction and len(last_interaction.input_content) > 50
-                else (last_interaction.input_content if last_interaction else ''),
+            'interaction_count': s.interaction_count,
+            'last_question': (last_q[:50] + '...') if len(last_q) > 50 else last_q,
         })
 
     return JsonResponse({'sessions': result})
