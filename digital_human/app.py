@@ -4,6 +4,7 @@ import edge_tts
 import uuid
 import os
 import asyncio
+import threading
 import json
 import subprocess
 import torch
@@ -45,6 +46,20 @@ def check_auth(f):
                 pass                 # 解析失败就当游客，不报错
         return f(*args, **kwargs)
     return wrapper
+
+# ═══════════════════════════════════════════════
+# 持久事件循环（避免每次 TTS 请求创建/销毁事件循环）
+# ═══════════════════════════════════════════════
+_loop = asyncio.new_event_loop()
+_thread = threading.Thread(target=_loop.run_forever, daemon=True)
+_thread.start()
+
+
+def run_async(coro):
+    """在持久事件循环中执行协程，同步等待结果返回。"""
+    future = asyncio.run_coroutine_threadsafe(coro, _loop)
+    return future.result()
+
 
 # 获取当前文件所在目录
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -239,7 +254,7 @@ def tts():
                 communicate = edge_tts.Communicate(text_cleaned, voice_id)
                 await communicate.save(filepath)
 
-            asyncio.run(generate())
+            run_async(generate())
             tts_end = time.time()
             print(f"[性能] 调用 Edge‑TTS 生成音频耗时: {tts_end - tts_start:.2f}s")
         except Exception as e:
