@@ -2,14 +2,13 @@ import json
 import time
 import sys
 from pathlib import Path
-from typing import Optional
+from django.db import transaction
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
 from .models import Session, Interaction
 from cache_service import cache_service
-import requests as http_requests
 
 # ========== 情感打标 ==========
 
@@ -64,39 +63,40 @@ def _get_active_session(session_id):
       - error_type: None(成功) | 'not_found' | 'expired'
     """
     from datetime import timedelta
-    try:
-        session = Session.objects.select_for_update().get(id=session_id)
-    except Session.DoesNotExist:
-        return None, 'not_found'
+    with transaction.atomic():
+        try:
+            session = Session.objects.select_for_update().get(id=session_id)
+        except Session.DoesNotExist:
+            return None, 'not_found'
 
-    now = timezone.now()
+        now = timezone.now()
 
-    if session.status == 'active':
-        idle_time = now - session.last_active
-        if idle_time < timedelta(minutes=SESSION_TIMEOUT_MINUTES):
-            # 活跃中，直接返回
+        if session.status == 'active':
+            idle_time = now - session.last_active
+            if idle_time < timedelta(minutes=SESSION_TIMEOUT_MINUTES):
+                # 活跃中，直接返回
+                return session, None
+            # 超时：检查 24h 复活窗口
+            if idle_time > timedelta(hours=24):
+                session.end_session()
+                return None, 'expired'
+            # 30分钟~24小时之间：静默复活
+            session.last_active = now
+            session.save(update_fields=['last_active'])
             return session, None
-        # 超时：检查 24h 复活窗口
-        if idle_time > timedelta(hours=24):
-            session.end_session()
+
+        # 已结束的会话：24小时内可复活
+        ended_at = session.end_time or now
+        if now > ended_at + timedelta(hours=24):
             return None, 'expired'
-        # 30分钟~24小时之间：静默复活
+
+        # 复活会话
+        session.status = 'active'
         session.last_active = now
-        session.save(update_fields=['last_active'])
+        session.end_time = None
+        session.save(update_fields=['status', 'last_active', 'end_time'])
+        print(f"[会话] 复活: {session_id} (结束于 {ended_at.isoformat()})")
         return session, None
-
-    # 已结束的会话：24小时内可复活
-    ended_at = session.end_time or now
-    if now > ended_at + timedelta(hours=24):
-        return None, 'expired'
-
-    # 复活会话
-    session.status = 'active'
-    session.last_active = now
-    session.end_time = None
-    session.save(update_fields=['status', 'last_active', 'end_time'])
-    print(f"[会话] 复活: {session_id} (结束于 {ended_at.isoformat()})")
-    return session, None
 
 
 @require_http_methods(["POST"])
@@ -133,148 +133,6 @@ def start_session(request):
         return JsonResponse({
             'error': f'创建会话失败: {str(e)}'
         }, status=500)
-
-
-@csrf_exempt
-@require_http_methods(["POST"])
-def text_chat(request):
-    """
-    处理文本聊天请求
-    POST 请求，JSON 格式: {"question": "...", "session_id": "..."}
-    返回: {"answer": "...", "session_id": "session_id"}
-    """
-    try:
-        total_start = time.time()
-        # 解析请求体 JSON
-        parse_start = time.time()
-        try:
-            data = json.loads(request.body.decode('utf-8'))
-            question = data.get('question')
-            session_id = data.get('session_id')
-        except json.JSONDecodeError:
-            return JsonResponse({'error': '无效的 JSON 数据'}, status=400)
-        parse_end = time.time()
-        print(f"[性能] 接收请求→解析参数: {parse_end - parse_start:.2f}s")
-
-        # 验证必要参数
-        if not question:
-            return JsonResponse({'error': '缺少 question 参数'}, status=400)
-        if not session_id:
-            return JsonResponse({'error': '缺少 session_id 参数'}, status=400)
-
-        # 验证会话是否存在（自动处理超时）
-        session, err = _get_active_session(session_id)
-        if not session:
-            if err == 'expired':
-                return JsonResponse({'error': '会话已过期，请开新对话'}, status=404)
-            return JsonResponse({'error': '会话不存在、已过期或已结束'}, status=404)
-
-        # 从缓存获取 Q&A（防穿透 + 随机 TTL 防雪崩）
-        cache_start = time.time()
-        cache_hit = False
-        cache_key = cache_service.make_key_md5("qa", question.strip()) if question else "qa:empty"
-        cached_answer = cache_service.get(cache_key)
-
-        cache_end = time.time()
-        print(f"[性能] Redis 缓存检查: {cache_end - cache_start:.2f}s, 命中: {cached_answer is not None}")
-
-        if cached_answer is not None:
-            # 缓存命中
-            cache_hit = True
-            answer = cached_answer
-            rag_start = rag_end = time.time()
-            latency_ms = 0
-            print(f"[性能] 缓存命中，跳过 RAG 调用")
-        else:
-            # 缓存未命中，调用 RAG 服务获取答案
-            from_rag = False
-            rag_start = time.time()
-
-            # 获取会话历史作为对话上下文（最近10轮）
-            history = list(
-                session.interactions
-                .order_by('created_at')
-                .values('input_content', 'output_text')[:15]
-            )
-            history = [{"question": h["input_content"], "answer": h["output_text"]} for h in history]
-
-            if rag_service is None:
-                answer = "RAG 服务暂不可用，请稍后再试。"
-            else:
-                try:
-                    rag = rag_service.get_rag_service()
-                    answer = rag.answer_question(question, history=history)
-                    from_rag = True
-                except Exception as e:
-                    answer = f"处理问题时出错: {str(e)}"
-
-            rag_end = time.time()
-            latency_ms = int((rag_end - rag_start) * 1000)
-            print(f"[性能] RAG 服务调用总耗时: {rag_end - rag_start:.2f}s")
-
-            # 仅缓存 RAG 成功返回的答案，避免错误/兜底消息污染缓存
-            if from_rag and answer:
-                cache_service.set(cache_key, answer, timeout=3600)
-                print(f"[性能] 答案已缓存，键: {cache_key}")
-
-        # 创建交互记录
-        save_start = time.time()
-        interaction = Interaction.objects.create(
-            session=session,
-            input_type='text',
-            input_content=question,
-            output_text=answer,
-            emotion_label=label_emotion(question),
-            latency_ms=latency_ms
-        )
-        save_end = time.time()
-        print(f"[性能] 保存 Interaction 记录: {save_end - save_start:.2f}s")
-
-        # 更新会话最后活跃时间
-        from django.utils import timezone
-        session.last_active = timezone.now()
-        session.save(update_fields=['last_active'])
-
-        total_end = time.time()
-        print(f"[性能] text_chat 总耗时: {total_end - total_start:.2f}s")
-
-        return JsonResponse({
-            'answer': answer,
-            'session_id': session_id,
-            'interaction_id': interaction.id,
-            'latency_ms': latency_ms
-        })
-
-    except Exception as e:
-        return JsonResponse({
-            'error': f'服务器内部错误: {str(e)}'
-        }, status=500)
-
-
-# ═══════════════════════════════════════════════════════════════
-# Flask TTS 调用（后台线程 → 本地 Edge-TTS）
-# ═══════════════════════════════════════════════════════════════
-
-FLASK_TTS_URL = "http://127.0.0.1:5000/api/tts"
-
-
-def _call_flask_tts(text: str) -> Optional[str]:
-    """调用 Flask Edge-TTS 端点，返回 audio_url 或 None"""
-    try:
-        resp = http_requests.post(FLASK_TTS_URL,
-            json={"text": text}, timeout=30)
-        try:
-            data = resp.json()
-        except ValueError:
-            print(f"[TTS] 收到非JSON响应: {resp.status_code} {resp.text[:100]}")
-            return None
-        if data.get("success"):
-            return data["audio_url"]
-    except http_requests.RequestException as e:
-        print(f"[TTS] Flask 连接失败: {e}")
-    except Exception as e:
-        print(f"[TTS] 未知错误: {e}")
-    return None
 
 
 # ═══════════════════════════════════════════════════════════════

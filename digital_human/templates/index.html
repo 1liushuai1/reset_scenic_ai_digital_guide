@@ -1519,12 +1519,16 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                // SSE 流式请求
+                // SSE 流式请求（60s 超时保护）
+                const sseController = new AbortController();
+                const sseTimeout = setTimeout(() => sseController.abort(), 60000);
                 const resp = await fetch(DJANGO_BASE_URL + "/api/chat/stream/", {
                     method: "POST",
                     headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
                     body: JSON.stringify({ session_id: sessionId, question: text }),
+                    signal: sseController.signal,
                 });
+                clearTimeout(sseTimeout);
 
                 if (!resp.ok) {
                     const err = await resp.json().catch(() => ({}));

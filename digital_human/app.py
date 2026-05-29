@@ -90,18 +90,6 @@ except Exception as e:
 
 print("=" * 50)
 
-# ================== 景区知识库 ==================
-SCENE_KNOWLEDGE = {
-    "景区历史": "我们的景区始建于唐代，距今已有1300多年历史，是国家级文物保护单位。",
-    "景点介绍": "景区内有著名景点20余处，包括古建筑群、山水景观和人文遗迹。",
-    "游览路线": "推荐路线：南门进入 → 主殿参观 → 东侧园林 → 山顶观景台 → 北门出口，全程约2-3小时。",
-    "美食推荐": "景区周边有特色小吃街，推荐尝试当地的传统糕点、特色面食和手工茶饮。",
-    "拍照打卡": "热门打卡点：古桥倒影、观景台日出、竹林小径、古建筑红墙。",
-    "门票价格": "成人票60元，学生票30元，老人儿童半价。",
-    "开放时间": "每天8:00-18:00，节假日正常开放。",
-    "交通方式": "可乘坐公交1路、2路到景区站下车，或自驾前往（有停车场）。"
-}
-
 # ================== 音色配置 ==================
 VALID_VOICES = {
     "zh-CN-XiaoxiaoNeural": "晓晓 - 标准女声",
@@ -125,22 +113,6 @@ def clean_markdown(text: str) -> str:
     text = re.sub(r'^\d+\.\s+', '', text, flags=re.MULTILINE)
     text = re.sub(r'^-{3,}$', '', text, flags=re.MULTILINE)
     return text.strip()
-
-
-def get_scene_reply(question):
-    question_lower = question.lower()
-    keywords_map = {
-        "历史": "景区历史", "介绍": "景点介绍", "景点": "景点介绍",
-        "路线": "游览路线", "美食": "美食推荐", "拍照": "拍照打卡",
-        "门票": "门票价格", "开放": "开放时间", "交通": "交通方式",
-        "怎么走": "游览路线", "有什么好玩的": "景点介绍", "特色": "景点介绍"
-    }
-    for key, value in keywords_map.items():
-        if key in question_lower:
-            return SCENE_KNOWLEDGE.get(value, "感谢您的提问！")
-    if len(question) < 5:
-        return "您好！请问想了解景区的什么信息呢？我可以为您介绍历史、景点、路线、美食等内容。"
-    return f"感谢您的问题！关于「{question}」，您可以询问景区历史、景点介绍、游览路线、美食推荐等信息。"
 
 
 @app.route('/')
@@ -188,43 +160,6 @@ def get_audio(filename):
     if os.path.exists(filepath):
         return send_file(filepath, mimetype='audio/mpeg')
     return "文件不存在", 404
-
-
-@app.route('/api/chat', methods=['POST'])
-def chat():
-    try:
-        data = request.get_json()
-        message = data.get('message', '').strip()
-        history = data.get('history', [])
-        voice_id = data.get('voice_id', DEFAULT_VOICE)
-        if voice_id not in VALID_VOICES:
-            voice_id = DEFAULT_VOICE
-        print(f"收到问题: {message}")
-        print(f"使用音色: {voice_id}")
-        reply = get_scene_reply(message)
-        reply_clean = clean_markdown(reply)
-        unique_id = uuid.uuid4().hex
-        filename = f"{unique_id}.mp3"
-        filepath = os.path.join(AUDIO_DIR, filename)
-        async def generate():
-            communicate = edge_tts.Communicate(reply_clean, voice_id)
-            await communicate.save(filepath)
-        asyncio.run(generate())
-        new_history = history + [
-            {"role": "user", "content": message},
-            {"role": "assistant", "content": reply}
-        ]
-        if len(new_history) > 50:
-            new_history = new_history[-50:]
-        return jsonify({
-            'success': True,
-            'reply': reply,
-            'audio_url': f"/audio/{filename}",
-            'history': new_history
-        })
-    except Exception as e:
-        print(f"问答接口错误: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 # ========== 独立的 TTS 接口（带内容哈希缓存） ==========
@@ -303,6 +238,8 @@ def tts():
 def speech_to_text():
     """FunASR 语音识别接口"""
     total_start = time.time()
+    temp_webm = None
+    temp_wav = None
     try:
         if 'audio' not in request.files:
             return jsonify({'success': False, 'error': 'No audio file'}), 400
@@ -332,8 +269,6 @@ def speech_to_text():
 
         if result.returncode != 0:
             print(f"ffmpeg 转换失败: {result.stderr}")
-            if os.path.exists(temp_webm):
-                os.remove(temp_webm)
             return jsonify({'success': False, 'error': '音频格式转换失败'}), 500
 
         print(f"转换成功: {temp_wav}")
@@ -349,11 +284,6 @@ def speech_to_text():
 
         recognized_text = asr_result[0]["text"].strip() if asr_result else ""
         print(f"识别结果: {recognized_text}")
-
-        if os.path.exists(temp_webm):
-            os.remove(temp_webm)
-        if os.path.exists(temp_wav):
-            os.remove(temp_wav)
 
         if not recognized_text:
             recognized_text = "抱歉，没有识别到语音内容"
@@ -371,6 +301,18 @@ def speech_to_text():
         import traceback
         traceback.print_exc()
         return jsonify({'success': False, 'error': str(e)}), 500
+    finally:
+        # 无论成功或失败，清理临时文件
+        if temp_webm and os.path.exists(temp_webm):
+            try:
+                os.remove(temp_webm)
+            except Exception:
+                pass
+        if temp_wav and os.path.exists(temp_wav):
+            try:
+                os.remove(temp_wav)
+            except Exception:
+                pass
 
 
 if __name__ == '__main__':
