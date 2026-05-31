@@ -83,4 +83,10 @@ class RegisterSerializer(serializers.Serializer):
 class UserProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = TUser
-        fields = ('realname', 'email')
+        fields = ('realname', 'email', 'avatar')
+
+    def validate_avatar(self, value):
+        # 限制文件大小 ≤ 5MB
+        if value.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("头像文件不能超过 5MB")
+        return value

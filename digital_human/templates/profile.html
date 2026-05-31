@@ -139,6 +139,33 @@
       color: #667eea;
     }
 
+    /* 头像 */
+    .avatar-section {
+      text-align: center;
+      padding: 0.5rem 0 1rem;
+    }
+
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #e0e0e0;
+    }
+
+    .avatar-placeholder {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #f0f0f0;
+      color: #bbb;
+      font-size: 2rem;
+      border: 2px solid #e0e0e0;
+    }
+
     /* 信息展示行 */
     .info-row {
       display: flex;
@@ -320,6 +347,10 @@
     <!-- 基本信息卡片 -->
     <div class="card" id="infoCard">
       <div class="card-header"><i class="fa-solid fa-circle-user"></i> 基本信息</div>
+      <div class="avatar-section">
+        <img id="avatarImg" src="" alt="头像" class="avatar-preview" onerror="this.style.display='none';document.getElementById('avatarPlaceholder').style.display='';" onload="this.style.display='';document.getElementById('avatarPlaceholder').style.display='none';" style="display:none">
+        <span class="avatar-placeholder" id="avatarPlaceholder"><i class="fa-solid fa-user"></i></span>
+      </div>
       <div class="info-row">
         <span class="info-label">姓名</span>
         <span class="info-value" id="infoRealname">--</span>
@@ -341,6 +372,11 @@
     <!-- 编辑资料卡片 -->
     <div class="card">
       <div class="card-header"><i class="fa-solid fa-pen-to-square"></i> 编辑资料</div>
+      <div class="form-group">
+        <label>头像</label>
+        <input type="file" id="editAvatar" accept="image/*" style="padding:8px 0;">
+        <div class="form-hint">支持 JPG、PNG，正方形最佳</div>
+      </div>
       <div class="form-group">
         <label>姓名</label>
         <input type="text" id="editRealname" placeholder="请输入姓名" maxlength="150">
@@ -444,8 +480,23 @@
       document.getElementById('editRealname').value = user.realname || '';
       document.getElementById('editEmail').value = user.email || '';
 
+      // 优先用 cookie 中的头像展示（避免白屏等待网络请求）
+      showAvatar(user.avatar ? DJANGO_BASE + user.avatar : null);
+
       // 再从服务端拉最新数据
       fetchProfileFromServer();
+    }
+
+    function showAvatar(src) {
+      const img = document.getElementById('avatarImg');
+      const placeholder = document.getElementById('avatarPlaceholder');
+      if (src) {
+        // 设置 src 后由 onload / onerror 接管 display 切换
+        img.src = src;
+      } else {
+        img.style.display = 'none';
+        placeholder.style.display = '';
+      }
     }
 
     async function fetchProfileFromServer() {
@@ -457,6 +508,7 @@
           headers: { 'Authorization': 'JWT ' + jwt }
         });
         const u = resp.data;
+        document.getElementById('navUsername').textContent = u.realname || u.telephone || '用户';
         document.getElementById('infoRealname').textContent = u.realname || '--';
         document.getElementById('infoTelephone').textContent = u.telephone || '--';
         document.getElementById('infoEmail').textContent = u.email || '未设置';
@@ -465,6 +517,7 @@
           : '<span class="info-badge">注册用户</span>';
         document.getElementById('editRealname').value = u.realname || '';
         document.getElementById('editEmail').value = u.email || '';
+        showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
 
         // 同步更新 cookie
         const infoStr = getCookie('user_info');
@@ -472,6 +525,7 @@
           const info = JSON.parse(infoStr);
           info.realname = u.realname;
           info.email = u.email;
+          info.avatar = u.avatar;
           const expires = new Date();
           expires.setTime(expires.getTime() + 7 * 864e5);
           document.cookie = 'user_info=' + encodeURIComponent(JSON.stringify(info)) + ';expires=' + expires.toUTCString() + ';path=/';
@@ -481,6 +535,20 @@
       }
     }
 
+    // 头像文件选择预览
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('editAvatar').addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            document.getElementById('avatarImg').src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    });
+
     // ========== 保存资料 ==========
     async function saveProfile() {
       const jwt = getJWT();
@@ -488,6 +556,7 @@
 
       const realname = document.getElementById('editRealname').value.trim();
       const email = document.getElementById('editEmail').value.trim();
+      const avatarFile = document.getElementById('editAvatar').files[0];
 
       if (!realname) {
         toast('姓名不能为空', true);
@@ -499,12 +568,36 @@
       btn.textContent = '保存中...';
 
       try {
-        await axios.put(DJANGO_BASE + '/api/users/profile/',
-          { realname: realname, email: email },
-          { headers: { 'Authorization': 'JWT ' + jwt } }
-        );
+        const formData = new FormData();
+        formData.append('realname', realname);
+        formData.append('email', email);
+        if (avatarFile) {
+          formData.append('avatar', avatarFile);
+        }
+
+        const resp = await axios.put(DJANGO_BASE + '/api/users/profile/', formData, {
+          headers: {
+            'Authorization': 'JWT ' + jwt,
+            'Content-Type': 'multipart/form-data'
+          }
+        });
         toast('资料修改成功');
-        loadUserInfo();
+        document.getElementById('editAvatar').value = '';
+
+        // 直接用 PUT 响应的数据更新页面 + Cookie，不等二次请求
+        const u = resp.data;
+        document.getElementById('navUsername').textContent = u.realname || u.telephone || '用户';
+        document.getElementById('infoRealname').textContent = u.realname || '--';
+        document.getElementById('infoEmail').textContent = u.email || '未设置';
+        showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
+
+        const info = JSON.parse(getCookie('user_info') || '{}');
+        info.realname = u.realname;
+        info.email = u.email;
+        info.avatar = u.avatar;
+        const expires = new Date();
+        expires.setTime(expires.getTime() + 7 * 864e5);
+        document.cookie = 'user_info=' + encodeURIComponent(JSON.stringify(info)) + ';expires=' + expires.toUTCString() + ';path=/';
       } catch (e) {
         const msg = e.response?.data?.detail || '修改失败';
         toast(msg, true);
@@ -519,6 +612,9 @@
       if (user) {
         document.getElementById('editRealname').value = user.realname || '';
         document.getElementById('editEmail').value = user.email || '';
+        document.getElementById('editAvatar').value = '';
+        // 恢复为 cookie 中的头像，清除本地预览残留
+        showAvatar(user.avatar ? DJANGO_BASE + user.avatar : null);
       }
     }
 

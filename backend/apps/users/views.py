@@ -57,7 +57,11 @@ class RegisterView(APIView):
             return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 
 
+from rest_framework.parsers import MultiPartParser, FormParser
+
 class UserProfileView(APIView):
+    parser_classes = (MultiPartParser, FormParser)
+
     def get(self, request):
         return Response(UserSerializer(request.user).data)
 

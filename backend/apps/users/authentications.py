@@ -38,7 +38,7 @@ class JWTAuthentication(BaseAuthentication):
 
         try:
             jwt_token = auth[1]
-            jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms='HS256')
+            jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms=['HS256'])
             userid = jwt_info.get('userid')
             try:
                 # 绑定当前user到request对象上

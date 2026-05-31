@@ -18,6 +18,22 @@ app = Flask(__name__)
 CORS(app)
 
 # ═══════════════════════════════════════════════
+# 加载 .env（保证与 Django 使用同一套配置）
+# ═══════════════════════════════════════════════
+_project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_env_path = os.path.join(_project_root, ".env")
+if os.path.exists(_env_path):
+    with open(_env_path, "r", encoding="utf-8") as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if not _line or _line.startswith("#") or "=" not in _line:
+                continue
+            _key, _, _val = _line.partition("=")
+            _key, _val = _key.strip(), _val.strip()
+            if _key and _key not in os.environ:
+                os.environ[_key] = _val
+
+# ═══════════════════════════════════════════════
 # JWT 鉴权装饰器（复用 Django SECRET_KEY）
 # ═══════════════════════════════════════════════
 import jwt as _jwt
@@ -40,7 +56,7 @@ def check_auth(f):
         if token and token != "dummy":
             try:
                 payload = _jwt.decode(token, _JWT_SECRET, algorithms=["HS256"])
-                request.user_id = payload.get("user_id")
+                request.user_id = payload.get("userid")
                 request.guest = False
             except Exception:
                 pass                 # 解析失败就当游客，不报错
@@ -69,6 +85,42 @@ AUDIO_DIR = os.path.join(BASE_DIR, "generated_audio")
 TEMP_DIR = os.path.join(BASE_DIR, "temp_audio")
 os.makedirs(AUDIO_DIR, exist_ok=True)
 os.makedirs(TEMP_DIR, exist_ok=True)
+
+# ═══════════════════════════════════════════════
+# TTS 缓存清理（超过 3 天的音频文件自动删除）
+# ═══════════════════════════════════════════════
+_TTS_CACHE_DAYS = 3
+_tts_last_cleanup = 0
+
+
+def cleanup_old_audio():
+    """删除超过 _TTS_CACHE_DAYS 天的 TTS 缓存文件。每 30 分钟最多完整扫描一次。"""
+    import time as _time
+    global _tts_last_cleanup
+    now = _time.time()
+    if now - _tts_last_cleanup < 1800:   # 30分钟间隔
+        return
+    _tts_last_cleanup = now
+
+    try:
+        deadline = now - _TTS_CACHE_DAYS * 86400
+        count, cleaned = 0, 0
+        for fname in os.listdir(AUDIO_DIR):
+            fpath = os.path.join(AUDIO_DIR, fname)
+            if not fname.endswith('.mp3'):
+                continue
+            count += 1
+            if os.path.getmtime(fpath) < deadline:
+                os.remove(fpath)
+                cleaned += 1
+        if cleaned:
+            print(f"[TTS缓存] 清理了 {cleaned} 个过期音频，当前共 {count} 个文件")
+    except Exception:
+        pass   # 清理失败不影响主流程
+
+
+# 启动时清理一次
+cleanup_old_audio()
 
 # ================== ffmpeg 路径配置（跨平台） ==================
 _ffmpeg_exe = "ffmpeg.exe" if _platform.system() == "Windows" else "ffmpeg"
@@ -212,6 +264,7 @@ def get_audio(filename):
 @check_auth
 def tts():
     """文本转语音接口，基于内容哈希缓存，避免重复合成"""
+    cleanup_old_audio()   # 顺便清理过期缓存文件
     import traceback
     total_start = time.time()
     try:

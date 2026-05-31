@@ -44,7 +44,7 @@ class LoginCheckMiddleware(MiddlewareMixin):
             # 跳过 dummy token
             if jwt_token == b'dummy':
                 return None
-            jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms='HS256')
+            jwt_info = jwt.decode(jwt_token, settings.SECRET_KEY, algorithms=['HS256'])
             userid = jwt_info.get('userid')
             return TUser.objects.get(pk=userid)
         except Exception:
@@ -52,9 +52,17 @@ class LoginCheckMiddleware(MiddlewareMixin):
 
     def process_view(self, request, view_func, view_args, view_kwargs):
         # ————————————————————————————————————
-        # 管理端 /admin/* 直接放行（走Django session）
+        # 静态 / 媒体文件直接放行，无需鉴权
         # ————————————————————————————————————
-        if request.path.startswith('/admin/') or request.path in self.white_list:
+        if request.path.startswith(('/media/', '/static/', '/admin/')):
+            request.user = AnonymousUser()
+            request.auth = None
+            return None
+
+        # ————————————————————————————————————
+        # 登录 / 注册 完全免鉴权
+        # ————————————————————————————————————
+        if request.path in self.white_list:
             request.user = AnonymousUser()
             request.auth = None
             return None
