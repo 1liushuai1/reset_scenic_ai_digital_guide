@@ -43,10 +43,11 @@ api.interceptors.response.use(
         deleteCookie('user_info')
         window.location.href = 'http://localhost:5000/login'
       } else if (error.response.status === 403) {
-        // 权限不足
-        console.error('权限不足，需要管理员权限')
-        alert('您没有权限访问管理后台')
-        window.location.href = '/'
+        // 未登录或权限不足，清除 Cookie 并跳转登录页
+        deleteCookie('jwt')
+        deleteCookie('user_info')
+        console.error('认证失败，请重新登录')
+        window.location.href = 'http://localhost:5000/login'
       }
     }
     return Promise.reject(error)

@@ -81,7 +81,9 @@
           <div class="metric-footer">
             <span class="metric-trend">
               较昨日
-              <span :class="getTrendClass(latencyVsYesterday)">{{ latencyVsYesterday }}</span>
+              <span :class="getTrendClass(latencyVsYesterday, 'latency')">{{
+                latencyVsYesterday
+              }}</span>
             </span>
           </div>
         </el-card>
@@ -199,7 +201,13 @@ import { getDashboard } from '@/api/admin'
 // 仪表盘数据
 const dashboardData = reactive({
   today_visitors: 0,
+  yesterday_visitors: 0,
   week_visitors: 0,
+  last_week_visitors: 0,
+  today_interaction_count: 0,
+  yesterday_interaction_count: 0,
+  today_avg_latency: null,
+  yesterday_avg_latency: null,
   hot_questions: [],
   satisfaction_trend: [],
 })
@@ -214,22 +222,20 @@ let satisfactionChart = null
 
 // 计算属性
 const totalInteractions = computed(() => {
-  if (!dashboardData.hot_questions) return 0
-  return dashboardData.hot_questions.reduce((sum, item) => sum + item.count, 0)
+  return dashboardData.today_interaction_count || 0
 })
 
 const avgLatency = computed(() => {
-  if (!dashboardData.satisfaction_trend || dashboardData.satisfaction_trend.length === 0)
+  if (dashboardData.today_avg_latency === null || dashboardData.today_avg_latency === undefined)
     return '--'
-  const sum = dashboardData.satisfaction_trend.reduce((total, item) => total + item.avg_latency, 0)
-  return (sum / dashboardData.satisfaction_trend.length).toFixed(2)
+  return dashboardData.today_avg_latency.toFixed(2)
 })
 
-// 趋势数据（模拟）
-const todayVsYesterday = ref('+12%')
-const weekVsLastWeek = ref('+8%')
-const interactionVsYesterday = ref('+15%')
-const latencyVsYesterday = ref('-5%')
+// 趋势数据（实时计算）
+const todayVsYesterday = ref('—')
+const weekVsLastWeek = ref('—')
+const interactionVsYesterday = ref('—')
+const latencyVsYesterday = ref('—')
 
 const lastUpdateTime = ref('--')
 const avgSessionDuration = ref('--')
@@ -244,10 +250,22 @@ function handleChartWheel(event) {
 }
 
 // 获取趋势样式
-function getTrendClass(trend) {
-  if (trend.startsWith('+')) return 'trend-up'
-  if (trend.startsWith('-')) return 'trend-down'
-  return 'trend-neutral'
+function getTrendClass(trend, type) {
+  const isUp = trend.startsWith('+')
+  const isDown = trend.startsWith('-')
+  if (!isUp && !isDown) return 'trend-neutral'
+  if (type === 'latency') {
+    return isDown ? 'trend-up' : 'trend-down'
+  }
+  return isUp ? 'trend-up' : 'trend-down'
+}
+
+function calcChange(current, previous) {
+  if (current === null || current === undefined) return '—'
+  if (previous === null || previous === undefined || previous === 0) return '—'
+  const pct = ((current - previous) / previous) * 100
+  const sign = pct > 0 ? '+' : ''
+  return sign + pct.toFixed(1) + '%'
 }
 
 // 获取仪表盘数据
@@ -257,10 +275,22 @@ async function fetchDashboardData() {
     const response = await getDashboard()
     Object.assign(dashboardData, response)
 
+    // 实时计算环比
+    todayVsYesterday.value = calcChange(
+      dashboardData.today_visitors,
+      dashboardData.yesterday_visitors,
+    )
+    weekVsLastWeek.value = calcChange(dashboardData.week_visitors, dashboardData.last_week_visitors)
+    interactionVsYesterday.value = calcChange(
+      dashboardData.today_interaction_count,
+      dashboardData.yesterday_interaction_count,
+    )
+    latencyVsYesterday.value = calcChange(
+      dashboardData.today_avg_latency,
+      dashboardData.yesterday_avg_latency,
+    )
+
     lastUpdateTime.value = new Date().toLocaleString('zh-CN')
-    avgSessionDuration.value = '5分30秒'
-    satisfactionRate.value = '92%'
-    systemAvailability.value = '99.8%'
 
     ElMessage.success('数据更新成功')
 

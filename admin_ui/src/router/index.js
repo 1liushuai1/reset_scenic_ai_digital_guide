@@ -99,12 +99,34 @@ function getCookie(name) {
   return match ? decodeURIComponent(match[2]) : null
 }
 
+function deleteCookie(name) {
+  document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/`
+}
+
+function isJwtExpired() {
+  const token = getCookie('jwt')
+  if (!token) return true
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    const now = Math.floor(Date.now() / 1000)
+    return payload.exp && payload.exp < now
+  } catch {
+    return true
+  }
+}
+
 // 路由守卫：检查管理员权限（两个版本共用）
 router.beforeEach((to, from, next) => {
   if (to.matched.some((record) => record.meta.requiresAdmin)) {
+    // JWT 过期或不存在 → 清除 Cookie 跳转登录页
+    if (isJwtExpired()) {
+      deleteCookie('jwt')
+      deleteCookie('user_info')
+      window.location.href = 'http://localhost:5000/login'
+      return
+    }
     const userStr = getCookie('user_info')
     if (!userStr) {
-      // 未登录 → 跳转 Flask 统一登录页
       window.location.href = 'http://localhost:5000/login'
       return
     }
@@ -112,11 +134,13 @@ router.beforeEach((to, from, next) => {
       const user = JSON.parse(userStr)
       if (!user || !user.is_superuser) {
         alert('您没有权限访问管理后台')
-        next('/')
+        window.location.href = 'http://localhost:5000/login'
         return
       }
     } catch (error) {
       console.error('解析用户信息失败:', error)
+      deleteCookie('jwt')
+      deleteCookie('user_info')
       window.location.href = 'http://localhost:5000/login'
       return
     }
