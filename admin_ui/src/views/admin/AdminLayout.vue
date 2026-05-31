@@ -45,7 +45,7 @@
               @click="toggleVersion"
               style="margin-right: 10px"
             >
-              切换到炫酷版
+              黑夜模式
             </el-button>
             <el-button type="text" @click="handleLogout">
               <el-icon><SwitchButton /></el-icon>

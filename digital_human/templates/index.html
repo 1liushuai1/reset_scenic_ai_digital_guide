@@ -21,6 +21,27 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --primary: #1a5c7a;
+            --primary-light: #2d8ab5;
+            --primary-soft: rgba(45, 138, 181, 0.08);
+            --primary-border: rgba(45, 138, 181, 0.2);
+            --text-dark: #1e293b;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --bg-soft: #f1f5f9;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.1);
+            --shadow-lg: 0 16px 40px rgba(0,0,0,0.14);
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 20px;
+            --radius-full: 50px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
         body {
             overflow: hidden;
             font-family: 'Microsoft YaHei', 'PingFang SC', 'Helvetica Neue', sans-serif;
@@ -757,6 +778,18 @@
             transform: translateY(-1px);
         }
 
+        .settings-btn.danger {
+            background: rgba(239, 68, 68, 0.06);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .settings-btn.danger:hover {
+            background: #ef4444;
+            color: #fff;
+            border-color: #ef4444;
+        }
+
         @media (max-width: 768px) {
             .layout-container {
                 flex-direction: column;
@@ -845,8 +878,10 @@
                     </select>
                 </div>
                 <div class="settings-group">
-                    <button id="switchModelBtn" class="settings-btn">切换模型</button>
+                    <button id="switchModelBtn" class="settings-btn">🔄 切换模型</button>
                     <button id="switchBgBtn" class="settings-btn">🖼️ 切换背景</button>
+                    <button id="backToNavBtn" class="settings-btn">🏠 返回导航页</button>
+                    <button id="logoutBtn" class="settings-btn danger">🚪 退出登录</button>
                 </div>
             </div>
         </div>
@@ -1820,6 +1855,18 @@
                 }, 100);
                 updateStatus("背景已切换");
                 setTimeout(() => updateStatus("导游在线"), 1500);
+            });
+
+            $("#backToNavBtn").click(function () {
+                window.location.href = "http://localhost:5000/navigate";
+            });
+
+            $("#logoutBtn").click(function () {
+                localStorage.removeItem("selectedModel");
+                localStorage.removeItem("selectedVoice");
+                document.cookie = "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = "user_info=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                window.location.href = "http://localhost:5000/login";
             });
 
             $("#sendBtn").click(sendMessage);

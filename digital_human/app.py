@@ -186,6 +186,11 @@ def register_page():
     return render_template('register.html')
 
 
+@app.route('/scenic-detail')
+def scenic_detail():
+    return render_template('scenic_detail.html')
+
+
 @app.route('/preview')
 def preview():
     """数字人模型预览（管理后台 iframe 嵌入使用）"""

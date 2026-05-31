@@ -99,7 +99,6 @@
         <div class="model-preview-full">
           <h4>当前预览：{{ getModelLabel(formData.model_identifier) }}</h4>
           <div class="preview-iframe-wrapper">
-            <!-- 修改 iframe 高度：从 750px 增加到 1000px，以适应完整内容 -->
             <iframe
               :src="previewIframeSrc"
               frameborder="0"
@@ -312,280 +311,136 @@ onMounted(() => {
 </script>
 
 <style scoped>
-:root {
-  --el-text-color-primary: #ffffff !important;
-  --el-text-color-secondary: #ffffff !important;
-  --el-text-color-placeholder: #ffffff !important;
-}
-
+/* ========== 深灰色主题 - 与左侧导航栏完全统一 ========== */
 .digital-human-manage {
-  height: calc(100vh - 60px);
-  overflow-y: auto;
+  /* 核心修复：只保留 min-height，去掉固定高度和滚动 */
+  min-height: calc(100vh - 60px);
   padding: 24px;
   box-sizing: border-box;
-  background: radial-gradient(
-    circle at 30% 10%,
-    rgba(0, 30, 60, 0.9) 0%,
-    rgba(5, 10, 30, 0.95) 60%,
-    #020617 100%
-  );
-  position: relative;
+  background: #1e1e1e;
   color: #ffffff;
 }
 
-/* 动态星空光点 */
-.digital-human-manage::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(2px 2px at 20% 30%, #00f0ff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 80% 70%, #ff00ff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 40% 90%, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(3px 3px at 90% 20%, #00f0ff, rgba(0, 0, 0, 0));
-  background-size:
-    200px 200px,
-    300px 300px,
-    250px 250px,
-    400px 400px;
-  background-repeat: no-repeat;
-  opacity: 0.3;
-  pointer-events: none;
-  animation: starMove 20s linear infinite;
-  z-index: 0;
-}
-@keyframes starMove {
-  0% {
-    background-position:
-      0% 0%,
-      0% 0%,
-      0% 0%,
-      0% 0%;
-  }
-  100% {
-    background-position:
-      100% 100%,
-      80% 60%,
-      50% 80%,
-      70% 30%;
-  }
-}
-
-/* 滚动条 */
-.digital-human-manage::-webkit-scrollbar {
-  width: 8px;
-}
-.digital-human-manage::-webkit-scrollbar-track {
-  background: rgba(10, 20, 40, 0.6);
-  border-radius: 4px;
-}
-.digital-human-manage::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #00f0ff, #ff00ff);
-  border-radius: 4px;
-  box-shadow: 0 0 8px #00f0ff;
-}
-
+/* 页面标题 */
 .page-header {
   margin-bottom: 24px;
-  position: relative;
-  z-index: 2;
 }
 .page-header h2 {
   margin: 0 0 8px 0;
-  color: #ffffff;
-  font-size: 28px;
-  font-weight: 700;
-  text-shadow:
-    0 0 10px #00f0ff,
-    0 0 20px #00f0ff,
-    0 0 30px #ff00ff;
-  letter-spacing: 1px;
-  animation: titleGlow 2s ease-in-out infinite alternate;
-}
-@keyframes titleGlow {
-  from {
-    text-shadow:
-      0 0 5px #00f0ff,
-      0 0 10px #ff00ff;
-  }
-  to {
-    text-shadow:
-      0 0 15px #00f0ff,
-      0 0 25px #ff00ff,
-      0 0 35px #00f0ff;
-  }
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
 }
 .page-header p {
   margin: 0;
-  color: #cfe6ff;
+  color: #aaa;
   font-size: 14px;
-  letter-spacing: 1px;
 }
 
+/* 卡片容器 */
 .neon-border {
   position: relative;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   margin-bottom: 24px;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.neon-border:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  background: #252525;
 }
 
+/* 卡片 */
 :deep(.el-card) {
   background: transparent !important;
   border: none !important;
-  box-shadow: none !important;
-  position: relative;
-  z-index: 2;
+  color: #fff !important;
 }
 :deep(.el-card__header) {
   background: transparent !important;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2) !important;
-  color: #ffffff !important;
+  border-bottom: 1px solid #333 !important;
+  color: #fff !important;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
-  font-weight: 600;
-  text-shadow: 0 0 6px #00f0ff;
+  font-weight: 500;
 }
 
+/* 表单样式 */
 :deep(.el-form-item__label) {
-  color: #cfe6ff !important;
+  color: #fff !important;
 }
 :deep(.el-input__wrapper),
 :deep(.el-select__wrapper) {
-  background: rgba(10, 18, 45, 0.95) !important;
-  border: 1px solid rgba(0, 238, 255, 0.815) !important;
-  color: #ffffff !important;
+  background: #2b2b2b !important;
+  border: 1px solid #444 !important;
+  color: #fff !important;
 }
 :deep(.el-input__inner),
 :deep(.el-select__selected-item) {
-  color: #ffffff !important;
-}
-.el-button {
-  border-radius: 8px !important;
-  padding: 8px 16px !important;
+  color: #fff !important;
 }
 
 .form-tip {
   margin-top: 6px;
-  color: #8899b8;
+  color: #aaa;
   font-size: 12px;
 }
 
+/* 当前配置 */
 .current-config {
   margin-top: 24px;
   padding-top: 20px;
-  border-top: 1px solid rgba(0, 240, 255, 0.2);
+  border-top: 1px solid #333;
 }
 .current-config h3 {
   margin: 0 0 14px 0;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
   font-weight: 500;
-  text-shadow: 0 0 5px #00f0ff;
 }
 
-/* 表格核心样式 */
+/* 表格 */
 :deep(.transparent-config-table) {
-  --el-table-header-text-color: #00f0ff !important;
-  --el-table-text-color: #00f0ff !important;
-  --el-table-row-hover-bg-color: transparent !important;
-  --el-table-bg-color: transparent !important;
-  --el-table-tr-bg-color: transparent !important;
-}
-:deep(.transparent-config-table .el-table__body) {
-  background-color: transparent !important;
+  background: transparent !important;
 }
 :deep(.transparent-config-table .el-table__cell) {
-  border-color: rgba(0, 240, 255, 0.3) !important;
-  background: transparent !important;
-  color: #00f0ff !important;
-  font-weight: 500 !important;
-  padding: 12px 0 !important;
+  border-color: #333 !important;
+  background: #252525 !important;
+  color: #fff !important;
   text-align: center;
 }
 :deep(.transparent-config-table .el-table__header .el-table__cell) {
-  background: transparent !important;
-  font-weight: 700 !important;
+  background: #2b2b2b !important;
+  font-weight: bold;
 }
 
-/* 预览区域 iframe */
+/* 预览区域 */
 .model-preview-full {
   width: 100%;
 }
 .model-preview-full h4 {
   margin: 0 0 15px 0;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
-  font-weight: 500;
-  text-shadow: 0 0 4px #00f0ff;
 }
 .preview-iframe-wrapper {
-  border: 1px solid rgba(0, 240, 255, 0.3);
-  border-radius: 12px;
+  border: 1px solid #333;
+  border-radius: 6px;
   overflow: hidden;
-  background: #0f172a;
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+  background: #2b2b2b;
 }
 .preview-iframe-wrapper iframe {
   display: block;
   width: 100%;
-  /* ✅ 调整高度以完整显示数字人模型 */
   height: 1000px;
 }
 
-/* 语音选择器内联按钮 */
+/* 语音选择按钮 */
 .voice-select-wrapper {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-</style>
-
-<style>
-/* 全局流动边框动画 */
-.digital-human-manage .neon-border::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  background: linear-gradient(90deg, #00f0ff, #ff00ff, #00f0ff, #ff00ff);
-  background-size: 400% 400%;
-  z-index: 0;
-  border-radius: 18px;
-  animation: adminBorderRotate 3s linear infinite;
-  filter: blur(1px);
-}
-.digital-human-manage .neon-border::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  background: rgba(10, 18, 45, 0.95);
-  border-radius: 14px;
-  z-index: 1;
-}
-@keyframes adminBorderRotate {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
 </style>

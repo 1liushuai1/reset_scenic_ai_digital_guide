@@ -61,11 +61,27 @@
       <template #header>
         <div class="card-header">
           <span>情感趋势分析 (3D柱状图)</span>
-          <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+          <div class="chart-actions">
+            <el-button
+              link
+              :icon="isEmotionFullscreen ? Close : FullScreen"
+              @click="toggleEmotionFullscreen"
+            >
+              {{ isEmotionFullscreen ? '退出全屏' : '全屏展示' }}
+            </el-button>
+            <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+          </div>
         </div>
       </template>
 
-      <div class="chart-container" @wheel.prevent="handleChartWheel">
+      <div class="chart-container" ref="emotionContainerRef">
+        <el-button
+          v-if="isEmotionFullscreen"
+          class="fullscreen-exit-btn"
+          circle
+          :icon="Close"
+          @click="toggleEmotionFullscreen"
+        />
         <div ref="emotionChartRef" style="width: 100%; height: 500px"></div>
       </div>
 
@@ -79,11 +95,27 @@
       <template #header>
         <div class="card-header">
           <span>热门话题分析 (3D散点图)</span>
-          <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+          <div class="chart-actions">
+            <el-button
+              link
+              :icon="isTopicFullscreen ? Close : FullScreen"
+              @click="toggleTopicFullscreen"
+            >
+              {{ isTopicFullscreen ? '退出全屏' : '全屏展示' }}
+            </el-button>
+            <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+          </div>
         </div>
       </template>
 
-      <div class="chart-container" @wheel.prevent="handleChartWheel">
+      <div class="chart-container" ref="topicContainerRef">
+        <el-button
+          v-if="isTopicFullscreen"
+          class="fullscreen-exit-btn"
+          circle
+          :icon="Close"
+          @click="toggleTopicFullscreen"
+        />
         <div ref="topicChartRef" style="width: 100%; height: 500px"></div>
       </div>
 
@@ -165,7 +197,7 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick, computed, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh, Download, ChatDotRound } from '@element-plus/icons-vue'
+import { Refresh, Download, ChatDotRound, FullScreen, Close } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import 'echarts-gl'
 import * as XLSX from 'xlsx'
@@ -192,9 +224,16 @@ const reportData = reactive({
 const emotionChartRef = ref(null)
 const topicChartRef = ref(null)
 const scrollContainer = ref(null)
+const emotionContainerRef = ref(null)
+const topicContainerRef = ref(null)
+
 let emotionChart = null
 let topicChart = null
 let resizeHandler = null
+
+// 全屏状态
+const isEmotionFullscreen = ref(false)
+const isTopicFullscreen = ref(false)
 
 // 标签页
 const activeTab = ref('emotion')
@@ -243,13 +282,6 @@ function calculateTopicPercentage(count) {
   return total > 0 ? (count / total) * 100 : 0
 }
 
-// 手动滚动容器
-function handleChartWheel(event) {
-  if (!scrollContainer.value) return
-  const delta = event.deltaY
-  scrollContainer.value.scrollTop += delta
-}
-
 // 获取报告数据
 async function fetchReportData() {
   if (!filterForm.startDate || !filterForm.endDate) {
@@ -264,12 +296,18 @@ async function fetchReportData() {
 
   loading.value = true
   try {
-    const response = await getReport({ startDate: filterForm.startDate, endDate: filterForm.endDate })
+    const response = await getReport({
+      startDate: filterForm.startDate,
+      endDate: filterForm.endDate,
+    })
     Object.assign(reportData, response)
-    localStorage.setItem('report_date_range', JSON.stringify({
-      start: filterForm.startDate,
-      end: filterForm.endDate,
-    }))
+    localStorage.setItem(
+      'report_date_range',
+      JSON.stringify({
+        start: filterForm.startDate,
+        end: filterForm.endDate,
+      }),
+    )
     ElMessage.success('报告生成成功')
 
     // 渲染图表
@@ -292,10 +330,13 @@ function resetFilter() {
 
   filterForm.startDate = formatDate(weekAgo)
   filterForm.endDate = formatDate(today)
-  localStorage.setItem('report_date_range', JSON.stringify({
-    start: filterForm.startDate,
-    end: filterForm.endDate,
-  }))
+  localStorage.setItem(
+    'report_date_range',
+    JSON.stringify({
+      start: filterForm.startDate,
+      end: filterForm.endDate,
+    }),
+  )
 
   fetchReportData()
 }
@@ -376,17 +417,13 @@ function renderEmotionChart() {
       boxDepth: 80,
       viewControl: {
         distance: 300,
-        zoomSensitivity: 0,
+        zoomSensitivity: 1, // 开启滚轮缩放
         rotateSensitivity: 1,
         panSensitivity: 0,
       },
       light: {
-        main: {
-          intensity: 1.2,
-        },
-        ambient: {
-          intensity: 0.3,
-        },
+        main: { intensity: 1.2 },
+        ambient: { intensity: 0.3 },
       },
     },
     series: [
@@ -394,14 +431,8 @@ function renderEmotionChart() {
         type: 'bar3D',
         data: seriesData,
         shading: 'lambert',
-        label: {
-          show: false,
-        },
-        emphasis: {
-          label: {
-            show: true,
-          },
-        },
+        label: { show: false },
+        emphasis: { label: { show: true } },
       },
     ],
   }
@@ -422,11 +453,7 @@ function renderTopicChart() {
   const topics = reportData.hot_topics || []
   if (topics.length === 0) {
     topicChart.setOption({
-      title: {
-        text: '暂无数据',
-        left: 'center',
-        top: 'center',
-      },
+      title: { text: '暂无数据', left: 'center', top: 'center' },
     })
     return
   }
@@ -452,22 +479,13 @@ function renderTopicChart() {
         color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'],
       },
     },
-    xAxis3D: {
-      type: 'value',
-      name: 'X',
-    },
-    yAxis3D: {
-      type: 'value',
-      name: 'Y',
-    },
-    zAxis3D: {
-      type: 'value',
-      name: 'Z',
-    },
+    xAxis3D: { type: 'value', name: 'X' },
+    yAxis3D: { type: 'value', name: 'Y' },
+    zAxis3D: { type: 'value', name: 'Z' },
     grid3D: {
       viewControl: {
         distance: 300,
-        zoomSensitivity: 0,
+        zoomSensitivity: 1, // 开启滚轮缩放
         rotateSensitivity: 1,
         panSensitivity: 0,
       },
@@ -479,14 +497,8 @@ function renderTopicChart() {
         symbolSize: function (val) {
           return Math.sqrt(val[3]) * 5
         },
-        itemStyle: {
-          opacity: 0.8,
-        },
-        emphasis: {
-          itemStyle: {
-            color: '#ff0000',
-          },
-        },
+        itemStyle: { opacity: 0.8 },
+        emphasis: { itemStyle: { color: '#ff0000' } },
       },
     ],
   }
@@ -501,6 +513,45 @@ function refreshEmotionChart() {
 
 function refreshTopicChart() {
   renderTopicChart()
+}
+
+// 情感图表全屏
+async function toggleEmotionFullscreen() {
+  const container = emotionContainerRef.value
+  if (!container) return
+
+  if (!document.fullscreenElement) {
+    await container.requestFullscreen?.()
+    isEmotionFullscreen.value = true
+  } else {
+    await document.exitFullscreen?.()
+    isEmotionFullscreen.value = false
+  }
+}
+
+// 话题图表全屏
+async function toggleTopicFullscreen() {
+  const container = topicContainerRef.value
+  if (!container) return
+
+  if (!document.fullscreenElement) {
+    await container.requestFullscreen?.()
+    isTopicFullscreen.value = true
+  } else {
+    await document.exitFullscreen?.()
+    isTopicFullscreen.value = false
+  }
+}
+
+// 监听全屏变化
+function handleFullscreenChange() {
+  isEmotionFullscreen.value = !!(document.fullscreenElement === emotionContainerRef.value)
+  isTopicFullscreen.value = !!(document.fullscreenElement === topicContainerRef.value)
+
+  nextTick(() => {
+    if (emotionChart) emotionChart.resize()
+    if (topicChart) topicChart.resize()
+  })
 }
 
 // 导出数据
@@ -569,6 +620,7 @@ onMounted(() => {
   resetFilter()
   resizeHandler = handleResize
   window.addEventListener('resize', resizeHandler)
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 // 组件卸载前清理
@@ -584,23 +636,15 @@ onUnmounted(() => {
   if (resizeHandler) {
     window.removeEventListener('resize', resizeHandler)
   }
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
 })
 </script>
 
 <style scoped>
 .report-view {
-  height: calc(100vh - 60px);
-  overflow-y: auto;
+  min-height: calc(100vh - 60px);
   padding: 20px;
   box-sizing: border-box;
-}
-
-:global(html),
-:global(body) {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
 }
 
 .page-header {
@@ -639,8 +683,42 @@ onUnmounted(() => {
   align-items: center;
 }
 
+.chart-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .chart-container {
   margin: 20px 0;
+  position: relative;
+}
+
+/* 全屏悬浮退出按钮 */
+.fullscreen-exit-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+}
+.fullscreen-exit-btn:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* 全屏样式 */
+.chart-container:fullscreen {
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.chart-container:fullscreen > div {
+  height: 90vh !important;
+  width: 95vw !important;
 }
 
 .chart-description {

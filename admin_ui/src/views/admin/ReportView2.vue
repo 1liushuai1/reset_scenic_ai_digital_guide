@@ -47,7 +47,6 @@
           </el-tag>
         </div>
 
-        <!-- ✅ 加装：无数据提示 -->
         <el-alert
           v-if="reportData.date_range && !hasData && !loading"
           title="该日期范围内暂无交互数据，请调整筛选条件后重试。"
@@ -65,11 +64,27 @@
         <template #header>
           <div class="card-header">
             <span>情感趋势分析 (3D柱状图)</span>
-            <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+            <div class="chart-actions">
+              <el-button
+                link
+                :icon="isEmotionFullscreen ? Close : FullScreen"
+                @click="toggleEmotionFullscreen"
+              >
+                {{ isEmotionFullscreen ? '退出全屏' : '全屏展示' }}
+              </el-button>
+              <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+            </div>
           </div>
         </template>
 
-        <div class="chart-container" @wheel.prevent="handleChartWheel">
+        <div class="chart-container" ref="emotionContainerRef">
+          <el-button
+            v-if="isEmotionFullscreen"
+            class="fullscreen-exit-btn"
+            circle
+            :icon="Close"
+            @click="toggleEmotionFullscreen"
+          />
           <div ref="emotionChartRef" style="width: 100%; height: 500px"></div>
         </div>
 
@@ -85,11 +100,27 @@
         <template #header>
           <div class="card-header">
             <span>热门话题分析 (3D散点图)</span>
-            <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+            <div class="chart-actions">
+              <el-button
+                link
+                :icon="isTopicFullscreen ? Close : FullScreen"
+                @click="toggleTopicFullscreen"
+              >
+                {{ isTopicFullscreen ? '退出全屏' : '全屏展示' }}
+              </el-button>
+              <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+            </div>
           </div>
         </template>
 
-        <div class="chart-container" @wheel.prevent="handleChartWheel">
+        <div class="chart-container" ref="topicContainerRef">
+          <el-button
+            v-if="isTopicFullscreen"
+            class="fullscreen-exit-btn"
+            circle
+            :icon="Close"
+            @click="toggleTopicFullscreen"
+          />
           <div ref="topicChartRef" style="width: 100%; height: 500px"></div>
         </div>
 
@@ -136,7 +167,6 @@
         <template #header>
           <div class="card-header">
             <span>详细数据</span>
-            <!-- ✅ 加装：导出按钮增加 loading 状态 -->
             <el-button link :loading="exporting" @click="exportData">
               <el-icon><Download /></el-icon>
               导出数据
@@ -146,7 +176,7 @@
 
         <el-tabs v-model="activeTab">
           <el-tab-pane label="情感趋势数据" name="emotion">
-            <el-table :data="emotionTableData" style="width: 100%" stripe border>
+            <el-table :data="emotionTableData" style="width: 100%" border>
               <el-table-column prop="date" label="日期" width="120" />
               <el-table-column prop="emotion" label="情感类型" width="120" />
               <el-table-column prop="count" label="出现次数" width="100" />
@@ -157,7 +187,7 @@
           </el-tab-pane>
 
           <el-tab-pane label="热门话题数据" name="topics">
-            <el-table :data="reportData.hot_topics" style="width: 100%" stripe border>
+            <el-table :data="reportData.hot_topics" style="width: 100%" border>
               <el-table-column prop="word" label="关键词" width="150" />
               <el-table-column prop="count" label="出现次数" width="100" />
               <el-table-column label="频率" width="120">
@@ -180,22 +210,20 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick, computed, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { Refresh, Download, ChatDotRound } from '@element-plus/icons-vue'
+import { Refresh, Download, ChatDotRound, FullScreen, Close } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import 'echarts-gl'
-import * as XLSX from 'xlsx' // ✅ 加装：导入 XLSX
+import * as XLSX from 'xlsx'
 import { getReport } from '@/api/admin'
 
-// 筛选表单
 const filterForm = reactive({
   startDate: '',
   endDate: '',
 })
 const dateFormat = 'YYYY-MM-DD'
 const loading = ref(false)
-const exporting = ref(false) // ✅ 加装：导出 loading
+const exporting = ref(false)
 
-// 报告数据
 const reportData = reactive({
   date_range: null,
   hot_topics: [],
@@ -203,18 +231,21 @@ const reportData = reactive({
   suggestions: [],
 })
 
-// 图表引用
 const emotionChartRef = ref(null)
 const topicChartRef = ref(null)
+const emotionContainerRef = ref(null)
+const topicContainerRef = ref(null)
 const scrollContainer = ref(null)
 let emotionChart = null
 let topicChart = null
 let resizeHandler = null
 
-// 标签页
+// 全屏状态
+const isEmotionFullscreen = ref(false)
+const isTopicFullscreen = ref(false)
+
 const activeTab = ref('emotion')
 
-// ✅ 加装：计算情感表格数据
 const emotionTableData = computed(() => {
   const data = []
   if (!reportData.emotion_trend) return data
@@ -236,28 +267,18 @@ const emotionTableData = computed(() => {
   return data
 })
 
-// ✅ 加装：是否有数据
 const hasData = computed(() => {
   const hasTopics = reportData.hot_topics && reportData.hot_topics.length > 0
   const hasEmotion = reportData.emotion_trend && Object.keys(reportData.emotion_trend).length > 0
   return hasTopics || hasEmotion
 })
 
-// ✅ 加装：计算话题百分比
 function calculateTopicPercentage(count) {
   if (!reportData.hot_topics || reportData.hot_topics.length === 0) return 0
   const total = reportData.hot_topics.reduce((sum, topic) => sum + topic.count, 0)
   return total > 0 ? (count / total) * 100 : 0
 }
 
-// ✅ 加装：图表区域滚轮接管（保持科幻版原有）
-function handleChartWheel(event) {
-  if (!scrollContainer.value) return
-  const delta = event.deltaY
-  scrollContainer.value.scrollTop += delta
-}
-
-// 获取报告数据
 async function fetchReportData() {
   if (!filterForm.startDate || !filterForm.endDate) {
     ElMessage.warning('请选择开始日期和结束日期')
@@ -271,12 +292,18 @@ async function fetchReportData() {
 
   loading.value = true
   try {
-    const response = await getReport({ startDate: filterForm.startDate, endDate: filterForm.endDate })
+    const response = await getReport({
+      startDate: filterForm.startDate,
+      endDate: filterForm.endDate,
+    })
     Object.assign(reportData, response)
-    localStorage.setItem('report_date_range', JSON.stringify({
-      start: filterForm.startDate,
-      end: filterForm.endDate,
-    }))
+    localStorage.setItem(
+      'report_date_range',
+      JSON.stringify({
+        start: filterForm.startDate,
+        end: filterForm.endDate,
+      }),
+    )
     ElMessage.success('报告生成成功')
 
     nextTick(() => {
@@ -290,7 +317,6 @@ async function fetchReportData() {
   }
 }
 
-// 重置筛选
 function resetFilter() {
   const today = new Date()
   const weekAgo = new Date(today)
@@ -309,10 +335,9 @@ function formatDate(date) {
   return `${year}-${month}-${day}`
 }
 
-// 渲染情感趋势3D柱状图（已整合禁用缩放 + 霓虹配色）
+// ====================== 情感趋势 3D 柱状图 ======================
 function renderEmotionChart() {
   if (!emotionChartRef.value) return
-
   if (emotionChart) emotionChart.dispose()
   emotionChart = echarts.init(emotionChartRef.value)
 
@@ -336,9 +361,8 @@ function renderEmotionChart() {
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
-      backgroundColor: 'rgba(10, 30, 60, 0.95)',
-      borderColor: '#00f0ff',
-      borderWidth: 2,
+      backgroundColor: '#2b2b2b',
+      borderColor: '#444',
       textStyle: { color: '#fff' },
       formatter: (params) => {
         const date = dates[params.value[0]]
@@ -348,60 +372,58 @@ function renderEmotionChart() {
       },
     },
     visualMap: {
-      max: seriesData.length ? Math.max(...seriesData.map((item) => item[2])) : 0, // ✅ 防止空数组
-      inRange: { color: ['#00f0ff', '#91cc75', '#fac858', '#ee6666', '#ff00ff'] },
+      max: seriesData.length ? Math.max(...seriesData.map((item) => item[2])) : 0,
+      inRange: {
+        color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'],
+      },
     },
     xAxis3D: {
       type: 'category',
       data: dates,
       name: '日期',
-      axisLabel: { interval: 0, rotate: 45, color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
+      axisLabel: { interval: 0, rotate: 45, color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      nameTextStyle: { color: '#fff' },
     },
     yAxis3D: {
       type: 'category',
       data: emotionList,
       name: '情感类型',
-      axisLabel: { color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
+      axisLabel: { color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      nameTextStyle: { color: '#fff' },
     },
     zAxis3D: {
       type: 'value',
       name: '数量',
-      axisLabel: { color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
+      axisLabel: { color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      nameTextStyle: { color: '#fff' },
     },
     grid3D: {
       boxWidth: 200,
       boxDepth: 80,
       viewControl: {
         distance: 300,
-        zoomSensitivity: 0,
+        zoomSensitivity: 1,
         rotateSensitivity: 1,
-        panSensitivity: 0,
       },
-      light: { main: { intensity: 1.2 }, ambient: { intensity: 0.3 } },
-      axisPointer: { lineStyle: { color: '#00f0ff', width: 2 } },
+      axisPointer: { lineStyle: { color: '#888' } },
     },
     series: [
       {
         type: 'bar3D',
         data: seriesData,
         shading: 'lambert',
-        label: { show: false },
       },
     ],
   }
   emotionChart.setOption(option)
 }
 
-// 渲染热门话题3D散点图
+// ====================== 热门话题 3D 散点图（彩色版）======================
 function renderTopicChart() {
   if (!topicChartRef.value) return
-
   if (topicChart) topicChart.dispose()
   topicChart = echarts.init(topicChartRef.value)
 
@@ -414,62 +436,66 @@ function renderTopicChart() {
     return
   }
 
+  const colors = [
+    '#5470c6',
+    '#91cc75',
+    '#fac858',
+    '#ee6666',
+    '#73c0de',
+    '#3ba272',
+    '#fc8452',
+    '#9a60b4',
+    '#ea7ccc',
+  ]
+
   const data = topics.map((topic, index) => ({
     name: topic.word,
-    value: [Math.random() * 100, Math.random() * 100, Math.random() * 100, topic.count, index],
-    count: topic.count,
+    value: [Math.random() * 100, Math.random() * 100, Math.random() * 100, topic.count],
+    itemStyle: {
+      color: colors[index % colors.length],
+    },
   }))
 
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
-      backgroundColor: 'rgba(10, 30, 60, 0.95)',
-      borderColor: '#00f0ff',
-      borderWidth: 2,
+      backgroundColor: '#2b2b2b',
+      borderColor: '#444',
       textStyle: { color: '#fff' },
-      formatter: (params) => `${params.data.name}<br/>出现次数: ${params.data.count}`,
-    },
-    visualMap: {
-      show: false,
-      dimension: 4,
-      inRange: { color: ['#00f0ff', '#91cc75', '#fac858', '#ee6666', '#ff00ff'] },
-    },
-    xAxis3D: {
-      type: 'value',
-      name: 'X',
-      axisLabel: { color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
-    },
-    yAxis3D: {
-      type: 'value',
-      name: 'Y',
-      axisLabel: { color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
-    },
-    zAxis3D: {
-      type: 'value',
-      name: 'Z',
-      axisLabel: { color: '#eef5ff', fontWeight: 'bold' },
-      axisLine: { lineStyle: { color: '#00f0ff', width: 2 } },
-      nameTextStyle: { color: '#00f0ff', fontSize: 14, fontWeight: 'bold' },
+      formatter: (params) => `${params.data.name}<br/>出现次数: ${params.data.value[3]}`,
     },
     grid3D: {
       viewControl: {
         distance: 300,
-        zoomSensitivity: 0,
+        zoomSensitivity: 1,
         rotateSensitivity: 1,
-        panSensitivity: 0,
       },
-      axisPointer: { lineStyle: { color: '#00f0ff', width: 2 } },
+      axisPointer: { lineStyle: { color: '#666' } },
+    },
+    xAxis3D: {
+      type: 'value',
+      axisLabel: { color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      splitLine: { lineStyle: { color: '#444' } },
+    },
+    yAxis3D: {
+      type: 'value',
+      axisLabel: { color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      splitLine: { lineStyle: { color: '#444' } },
+    },
+    zAxis3D: {
+      type: 'value',
+      axisLabel: { color: '#fff' },
+      axisLine: { lineStyle: { color: '#666' } },
+      splitLine: { lineStyle: { color: '#444' } },
     },
     series: [
       {
         type: 'scatter3D',
         data: data,
         symbolSize: (val) => Math.sqrt(val[3]) * 5,
-        itemStyle: { opacity: 0.8, color: '#00f0ff' },
+        opacity: 0.9,
       },
     ],
   }
@@ -484,7 +510,46 @@ function refreshTopicChart() {
   renderTopicChart()
 }
 
-// ✅ 加装：完整导出 Excel 功能
+// 情感图表全屏
+async function toggleEmotionFullscreen() {
+  const container = emotionContainerRef.value
+  if (!container) return
+
+  if (!document.fullscreenElement) {
+    await container.requestFullscreen?.()
+    isEmotionFullscreen.value = true
+  } else {
+    await document.exitFullscreen?.()
+    isEmotionFullscreen.value = false
+  }
+}
+
+// 话题图表全屏
+async function toggleTopicFullscreen() {
+  const container = topicContainerRef.value
+  if (!container) return
+
+  if (!document.fullscreenElement) {
+    await container.requestFullscreen?.()
+    isTopicFullscreen.value = true
+  } else {
+    await document.exitFullscreen?.()
+    isTopicFullscreen.value = false
+  }
+}
+
+// 监听全屏变化
+function handleFullscreenChange() {
+  isEmotionFullscreen.value = !!(document.fullscreenElement === emotionContainerRef.value)
+  isTopicFullscreen.value = !!(document.fullscreenElement === topicContainerRef.value)
+
+  nextTick(() => {
+    if (emotionChart) emotionChart.resize()
+    if (topicChart) topicChart.resize()
+  })
+}
+
+// 导出数据
 function exportData() {
   if (!hasData.value) {
     ElMessage.warning('无数据可导出，请先生成报告')
@@ -494,8 +559,6 @@ function exportData() {
   exporting.value = true
   try {
     const wb = XLSX.utils.book_new()
-
-    // Sheet1: 情感趋势
     const emotionRows = emotionTableData.value.map((row) => ({
       日期: row.date,
       情感类型: row.emotion,
@@ -507,7 +570,6 @@ function exportData() {
       : XLSX.utils.aoa_to_sheet([['日期', '情感类型', '出现次数', '占比(%)'], ['（无数据）']])
     XLSX.utils.book_append_sheet(wb, emotionSheet, '情感趋势')
 
-    // Sheet2: 热门话题
     const topics = reportData.hot_topics || []
     const topicRows = topics.map((t) => ({
       关键词: t.word,
@@ -530,200 +592,135 @@ function exportData() {
   }
 }
 
-// ✅ 窗口 resize 处理
+// 窗口大小变化处理
 function handleResize() {
   if (emotionChart) emotionChart.resize()
   if (topicChart) topicChart.resize()
 }
 
-// 生命周期
 onMounted(() => {
   resetFilter()
   resizeHandler = handleResize
   window.addEventListener('resize', resizeHandler)
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 onUnmounted(() => {
   if (emotionChart) emotionChart.dispose()
   if (topicChart) topicChart.dispose()
   if (resizeHandler) window.removeEventListener('resize', resizeHandler)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
 })
 </script>
 
 <style scoped>
-/* ========== 仪表盘同款：深邃星空霓虹背景 ========== */
 .report-view {
-  height: calc(100vh - 60px);
-  overflow-y: auto;
+  min-height: calc(100vh - 60px);
   padding: 24px;
   box-sizing: border-box;
-  background: radial-gradient(
-    circle at 30% 10%,
-    rgba(0, 30, 60, 0.9) 0%,
-    rgba(5, 10, 30, 0.95) 60%,
-    #020617 100%
-  );
-  position: relative;
+  background: #1e1e1e;
   color: #ffffff;
 }
 
-/* 动态星空光点 */
-.report-view::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(2px 2px at 20% 30%, #00f0ff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 80% 70%, #ff00ff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 40% 90%, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(3px 3px at 90% 20%, #00f0ff, rgba(0, 0, 0, 0));
-  background-size:
-    200px 200px,
-    300px 300px,
-    250px 250px,
-    400px 400px;
-  background-repeat: no-repeat;
-  opacity: 0.3;
-  pointer-events: none;
-  animation: starMove 20s linear infinite;
-  z-index: 0;
-}
-@keyframes starMove {
-  0% {
-    background-position:
-      0% 0%,
-      0% 0%,
-      0% 0%,
-      0% 0%;
-  }
-  100% {
-    background-position:
-      100% 100%,
-      80% 60%,
-      50% 80%,
-      70% 30%;
-  }
-}
-
-/* 霓虹滚动条 */
-.report-view::-webkit-scrollbar {
-  width: 8px;
-}
-.report-view::-webkit-scrollbar-track {
-  background: rgba(10, 20, 40, 0.6);
-  border-radius: 4px;
-}
-.report-view::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #00f0ff, #ff00ff);
-  border-radius: 4px;
-  box-shadow: 0 0 8px #00f0ff;
-}
-
-/* 标题霓虹闪烁 */
 .page-header {
   margin-bottom: 24px;
-  position: relative;
-  z-index: 2;
 }
 .page-header h2 {
   margin: 0 0 8px 0;
-  color: #ffffff;
-  font-size: 28px;
-  font-weight: 700;
-  text-shadow:
-    0 0 10px #00f0ff,
-    0 0 20px #00f0ff,
-    0 0 30px #ff00ff;
-  letter-spacing: 1px;
-  animation: titleGlow 2s ease-in-out infinite alternate;
-}
-@keyframes titleGlow {
-  from {
-    text-shadow:
-      0 0 5px #00f0ff,
-      0 0 10px #ff00ff;
-  }
-  to {
-    text-shadow:
-      0 0 15px #00f0ff,
-      0 0 25px #ff00ff,
-      0 0 35px #00f0ff;
-  }
+  color: #fff;
+  font-size: 24px;
 }
 .page-header p {
   margin: 0;
-  color: #cfe6ff;
+  color: #aaa;
   font-size: 14px;
-  letter-spacing: 1px;
 }
 
-/* 卡片容器 */
 .neon-border {
   position: relative;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   margin-bottom: 24px;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+  background: #252525;
 }
-.neon-border:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
-}
+
 :deep(.el-card) {
   background: transparent !important;
   border: none !important;
-  box-shadow: none !important;
-  position: relative;
-  z-index: 2;
+  color: #fff !important;
 }
 :deep(.el-card__header) {
   background: transparent !important;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2) !important;
-  color: #ffffff !important;
+  border-bottom: 1px solid #333 !important;
+  color: #fff !important;
 }
+
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
-  font-weight: 600;
-  text-shadow: 0 0 6px #00f0ff;
 }
 
-/* 表单样式 */
+.chart-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 :deep(.el-form-item__label) {
-  color: #cfe6ff !important;
+  color: #ccc !important;
 }
 :deep(.el-input__wrapper),
 :deep(.el-date-picker__wrapper) {
-  background: rgba(10, 20, 45, 0.6) !important;
-  border: 1px solid rgba(0, 240, 255, 0.3) !important;
-  color: #ffffff !important;
+  background: #2b2b2b !important;
+  border: 1px solid #444 !important;
+  color: #fff !important;
 }
 :deep(.el-input__inner),
 :deep(.el-date-picker__input) {
-  color: #ffffff !important;
-}
-.el-button {
-  border-radius: 8px !important;
-  padding: 8px 16px !important;
+  color: #fff !important;
 }
 
 .chart-container {
   margin: 20px 0;
-  border-radius: 12px;
-  background: rgba(5, 10, 25, 0.4);
+  border-radius: 6px;
+  background: #2b2b2b;
   padding: 8px;
+  position: relative;
 }
+
+/* 全屏悬浮退出按钮 */
+.fullscreen-exit-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+}
+.fullscreen-exit-btn:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* 全屏样式适配暗黑主题 */
+.chart-container:fullscreen {
+  background-color: #1e1e1e !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.chart-container:fullscreen > div {
+  height: 90vh !important;
+  width: 95vw !important;
+}
+
 .chart-description {
   margin-top: 15px;
-  color: #90a0c0;
+  color: #aaa;
   font-size: 14px;
   text-align: center;
 }
@@ -733,109 +730,45 @@ onUnmounted(() => {
   align-items: flex-start;
   gap: 10px;
   padding: 12px;
-  background: rgba(10, 20, 45, 0.4) !important;
+  background: #2b2b2b !important;
   border-radius: 6px;
-  color: #cfe6ff;
+  color: #ddd;
 }
 .suggestion-icon {
-  color: #00f0ff !important;
+  color: #409eff !important;
 }
 
-:deep(.el-tabs) {
-  --el-tabs-text-color: #cfe6ff;
-  --el-tabs-active-text-color: #00f0ff;
-}
 :deep(.el-tabs__item) {
-  color: #cfe6ff !important;
+  color: #ccc !important;
 }
 :deep(.el-tabs__item.is-active) {
-  color: #00f0ff !important;
+  color: #409eff !important;
 }
 
-/* 表格霓虹深色主题 */
-:deep(.el-table),
-:deep(.el-table__header),
-:deep(.el-table__body),
-:deep(.el-table__row),
-:deep(.el-table__cell),
-:deep(.el-table__body tr),
-:deep(.el-table__body td),
-:deep(.el-table th),
-:deep(.el-table td),
-:deep(.el-table thead),
-:deep(.el-table thead tr),
-:deep(.el-table thead th) {
-  background-color: transparent !important;
+/* 表格统一样式 */
+:deep(.el-table) {
+  background-color: #252525 !important;
+  color: #ffffff !important;
 }
 :deep(.el-table th) {
-  background: rgba(15, 25, 55, 0.7) !important;
-  color: #00f0ff !important;
-  border-bottom: 2px solid #00f0ff !important;
-  text-shadow: 0 0 6px #00f0ff;
-  font-weight: 600;
+  background-color: #2b2b2b !important;
+  color: #ffffff !important;
+  border-color: #333 !important;
 }
-:deep(.el-table--striped .el-table__row--striped td) {
-  background-color: rgba(12, 20, 45, 0.5) !important;
+:deep(.el-table td) {
+  background-color: #252525 !important;
+  color: #ffffff !important;
+  border-color: #333 !important;
 }
-:deep(.el-table__body tr:hover > td) {
-  background-color: rgba(0, 240, 255, 0.15) !important;
-}
-:deep(.el-table) {
-  --el-table-bg-color: transparent !important;
-  --el-table-text-color: #cfe6ff !important;
-  --el-table-header-text-color: #ffffff !important;
-  --el-table-row-hover-bg-color: rgba(0, 240, 255, 0.1) !important;
-  --el-table-border-color: rgba(0, 240, 255, 0.2) !important;
-}
-
-.date-range-info :deep(.el-tag--info) {
-  background-color: rgba(0, 240, 255, 0.1) !important;
-  border-color: rgba(0, 240, 255, 0.3) !important;
-  color: #cfe6ff !important;
-  backdrop-filter: blur(2px);
+:deep(.el-table__row:hover > td) {
+  background-color: #333 !important;
 }
 
 :deep(.el-button--link) {
-  color: #00f0ff !important;
-  text-shadow: 0 0 6px #00f0ff;
-  font-weight: 500;
+  color: #409eff !important;
 }
-:deep(.el-button--link:hover) {
-  color: #ffffff !important;
-  text-shadow: 0 0 12px #ff00ff;
-}
-</style>
-
-<!-- 全局流动霓虹边框 -->
-<style>
-.report-view .neon-border::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  background: linear-gradient(90deg, #00f0ff, #ff00ff, #00f0ff, #ff00ff);
-  background-size: 400% 400%;
-  z-index: 0;
-  border-radius: 18px;
-  animation: adminBorderRotate 3s linear infinite;
-  filter: blur(1px);
-}
-.report-view .neon-border::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  background: rgba(10, 18, 45, 0.95);
-  border-radius: 14px;
-  z-index: 1;
-}
-@keyframes adminBorderRotate {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+:deep(.el-button--primary) {
+  background: #409eff !important;
+  border: none !important;
 }
 </style>
