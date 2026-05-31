@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>景区详情 | 灵山胜境</title>
+  <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    :root {
+      --primary: #1a5c7a;
+      --primary-light: #2d8ab5;
+      --primary-dark: #0f3d54;
+      --primary-accent: #4facfe;
+      --cream: #faf8f5;
+      --white: #ffffff;
+      --text-dark: #2c3e50;
+      --text-body: #4a5568;
+      --text-muted: #8b9cb0;
+      --border-light: #e8ecf0;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.12);
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --transition: 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --transition-slow: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 100px;
+    }
+
+    body {
+      background: var(--white);
+      color: var(--text-body);
+      line-height: 1.85;
+      overflow-x: hidden;
+      padding-top: 80px;
+    }
+
+    /* 滚动动画 */
+    .fade-in {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: var(--transition-slow);
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== 顶部导航 ========== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 8%;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.06), 0 4px 20px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+    }
+
+    .topbar.scrolled {
+      padding: 0.7rem 8%;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .topbar .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-dark);
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .topbar .logo:hover {
+      color: var(--primary-light);
+    }
+
+    .topbar .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      color: var(--white);
+      transition: var(--transition);
+    }
+
+    .logo:hover .logo-icon {
+      transform: scale(1.08);
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1.4rem;
+      background: var(--primary-light);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all var(--transition);
+      box-shadow: 0 4px 12px rgba(45, 138, 181, 0.2);
+    }
+
+    .back-btn:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(45, 138, 181, 0.3);
+    }
+
+    /* ========== 英雄区 ========== */
+    .detail-hero {
+      width: 100%;
+      height: 50vh;
+      min-height: 380px;
+      background: linear-gradient(180deg, rgba(15, 30, 45, 0.5) 0%, rgba(15, 30, 45, 0.65) 100%),
+        url('/static/灵山.jpg') center/cover no-repeat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-hero::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: linear-gradient(to top, #fff, transparent);
+    }
+
+    .detail-hero-content h1 {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+      animation: fadeInUp 1s 0.2s forwards;
+      opacity: 0;
+    }
+
+    .detail-hero-content p {
+      font-size: 1.15rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 0.8rem;
+      animation: fadeInUp 1s 0.4s forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+    }
+
+    /* ========== 内容区域 ========== */
+    .content-wrapper {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    /* 快速导航：放在正文内，不固定 */
+    .side-nav {
+      background: var(--white);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 3rem;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .side-nav:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .side-nav h4 {
+      font-size: 1rem;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .side-nav ul {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .side-nav ul li a {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      background: rgba(26, 92, 122, 0.05);
+      color: var(--primary);
+      text-decoration: none;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all var(--transition);
+    }
+
+    .side-nav ul li a:hover {
+      background: var(--primary);
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* ========== 景区概述 ========== */
+    .overview-section {
+      margin-bottom: 4rem;
+    }
+
+    .overview-section h2 {
+      font-size: 2rem;
+      color: var(--text-dark);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 3px solid var(--primary-light);
+      display: inline-block;
+      position: relative;
+    }
+
+    .overview-text {
+      font-size: 1.05rem;
+      line-height: 2;
+      color: var(--text-body);
+    }
+
+    .overview-text p {
+      margin-bottom: 1.2rem;
+      text-indent: 2em;
+    }
+
+    .overview-highlights {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .highlight-item {
+      text-align: center;
+      padding: 2rem 1rem;
+      background: linear-gradient(135deg, rgba(26, 92, 122, 0.04), rgba(45, 138, 181, 0.06));
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      transition: all var(--transition);
+    }
+
+    .highlight-item:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(45, 138, 181, 0.2);
+    }
+
+    .highlight-item .icon {
+      font-size: 2rem;
+      color: var(--primary-light);
+      margin-bottom: 0.8rem;
+      transition: var(--transition);
+    }
+
+    .highlight-item:hover .icon {
+      transform: scale(1.15);
+    }
+
+    .highlight-item h4 {
+      font-size: 1rem;
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    .highlight-item p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    /* ========== 景点详情区 ========== */
+    .attraction-section {
+      margin-bottom: 4rem;
+      scroll-margin-top: 100px;
+    }
+
+    .attraction-section h2 {
+      font-size: 1.8rem;
+      color: var(--text-dark);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .attraction-section h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      background: var(--primary-light);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: var(--transition);
+    }
+
+    .attraction-section:hover h2 .num {
+      transform: rotate(10deg);
+    }
+
+    .attraction-hero-img {
+      width: 100%;
+      height: 420px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-lg);
+      transition: var(--transition);
+    }
+
+    .attraction-hero-img:hover {
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    }
+
+    .attraction-hero-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition-slow);
+    }
+
+    .attraction-hero-img:hover img {
+      transform: scale(1.05);
+    }
+
+    .attraction-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .attraction-desc {
+      font-size: 1.02rem;
+      line-height: 2;
+      color: var(--text-body);
+    }
+
+    .attraction-desc p {
+      margin-bottom: 1rem;
+      text-indent: 2em;
+    }
+
+    .attraction-quick-info {
+      background: var(--cream);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      align-self: start;
+      transition: var(--transition);
+    }
+
+    .attraction-quick-info:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .attraction-quick-info h4 {
+      font-size: 1.1rem;
+      color: var(--text-dark);
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      color: var(--text-body);
+    }
+
+    .quick-info-item i {
+      color: var(--primary-light);
+      width: 20px;
+      text-align: center;
+      margin-top: 3px;
+      transition: var(--transition);
+    }
+
+    .quick-info-item:hover i {
+      transform: scale(1.2);
+    }
+
+    /* ========== 参观信息区 ========== */
+    .visitor-section {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      border-radius: var(--radius-xl);
+      padding: 3rem;
+      margin-top: 4rem;
+      color: var(--white);
+      scroll-margin-top: 100px;
+      transition: var(--transition);
+    }
+
+    .visitor-section:hover {
+      box-shadow: 0 20px 50px rgba(26, 92, 122, 0.2);
+    }
+
+    .visitor-section h2 {
+      font-size: 1.8rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .visitor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .visitor-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-align: center;
+      transition: all var(--transition);
+    }
+
+    .visitor-card:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .visitor-card i {
+      font-size: 2rem;
+      color: var(--primary-accent);
+      margin-bottom: 1rem;
+      transition: var(--transition);
+    }
+
+    .visitor-card:hover i {
+      transform: scale(1.2);
+    }
+
+    .visitor-card h4 {
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .visitor-card p {
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* ========== 导航按钮 ========== */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      padding: 0.8rem 1.8rem;
+      background: var(--primary-light);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all var(--transition);
+      box-shadow: 0 4px 14px rgba(45, 138, 181, 0.3);
+    }
+
+    .nav-btn:hover {
+      background: var(--primary);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(45, 138, 181, 0.4);
+    }
+
+    /* ========== 响应式 ========== */
+    @media (max-width: 768px) {
+      .detail-hero-content h1 {
+        font-size: 2rem;
+      }
+
+      .attraction-info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .attraction-hero-img {
+        height: 240px;
+      }
+
+      .overview-highlights {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .visitor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .visitor-section {
+        padding: 2rem 1.5rem;
+      }
+
+      .content-wrapper {
+        padding: 2rem 1rem 4rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ==================== 顶部导航 ==================== -->
+  <div class="topbar" id="topbar">
+    <a href="/navigate" class="logo">
+      <span class="logo-icon"><i class="fa-solid fa-mountain-sun"></i></span>
+      灵山胜境
+    </a>
+    <a href="/navigate" class="back-btn">
+      <i class="fa-solid fa-arrow-left"></i> 返回首页
+    </a>
+  </div>
+
+  <!-- ==================== 英雄区 ==================== -->
+  <div class="detail-hero">
+    <div class="detail-hero-content">
+      <h1>灵山胜境 · 景区详细介绍</h1>
+      <p>国家 5A 级旅游景区 · 世界佛教论坛永久会址</p>
+    </div>
+  </div>
+
+  <!-- ==================== 内容区 ==================== -->
+  <div class="content-wrapper">
+
+    <!-- 快速导航：放在正文内，和示例图位置一致 -->
+    <nav class="side-nav fade-in">
+      <h4><i class="fa-solid fa-compass"></i> 快速导航</h4>
+      <ul>
+        <li><a href="#overview">景区概述</a></li>
+        <li><a href="#grand-buddha">灵山大佛</a></li>
+        <li><a href="#brahma-palace">灵山梵宫</a></li>
+        <li><a href="#nine-dragons">九龙灌浴</a></li>
+        <li><a href="#five-mudras">五印坛城</a></li>
+        <li><a href="#giant-hand">天下第一掌</a></li>
+        <li><a href="#ashoka-pillar">阿育王柱</a></li>
+        <li><a href="#visitor-info">参观信息</a></li>
+      </ul>
+    </nav>
+
+    <!-- ========== 景区概述 ========== -->
+    <div class="overview-section fade-in" id="overview">
+      <h2>景区概述</h2>
+      <div class="overview-text">
+        <p>
+          灵山胜境位于江苏省无锡市太湖之滨、马山国家旅游度假区内，占地面积约 30 公顷，是中国著名佛教文化主题景区、国家 5A 级旅游景区。景区以佛教文化为核心，集自然山水、建筑艺术、人文景观与现代科技于一体，展现了中国传统文化的博大精深与佛教艺术的庄严华美。
+        </p>
+        <p>
+          灵山的历史可追溯至唐代。相传玄奘法师西天取经归来后，游历至此见山形酷似西天灵鹫山，遂赐名「小灵山」，灵山之名由此而来。1997 年，88 米高的灵山大佛落成开光，成为中国佛教界的一大盛事。此后，灵山梵宫、九龙灌浴、五印坛城等一系列宏伟建筑相继建成，使灵山胜境成为集礼佛朝圣、文化体验、旅游观光于一体的世界级佛教文化圣地。
+        </p>
+        <p>
+          2009 年，灵山梵宫被确定为世界佛教论坛永久会址，至今已成功举办多届世界佛教论坛，吸引了来自全球数十个国家和地区的高僧大德、专家学者共聚一堂，交流佛法、探讨文化，极大地提升了灵山在国际佛教界的影响力。
+        </p>
+        <p>
+          灵山胜境不仅是一座宗教圣地，更是一座文化艺术的殿堂。景区内的建筑融合了汉传佛教、藏传佛教与南传佛教的艺术风格，运用了木雕、石雕、铜雕、琉璃、彩绘等多种传统工艺，堪称当代佛教建筑的集大成者。
+        </p>
+      </div>
+
+      <div class="overview-highlights">
+        <div class="highlight-item fade-in">
+          <div class="icon"><i class="fa-solid fa-trophy"></i></div>
+          <h4>国家 5A 级景区</h4>
+          <p>中国旅游景区最高等级</p>
+        </div>
+        <div class="highlight-item fade-in">
+          <div class="icon"><i class="fa-solid fa-globe"></i></div>
+          <h4>世界佛教论坛</h4>
+          <p>永久会址所在地</p>
+        </div>
+        <div class="highlight-item fade-in">
+          <div class="icon"><i class="fa-solid fa-landmark"></i></div>
+          <h4>88 米青铜大佛</h4>
+          <p>世界最高露天青铜立像</p>
+        </div>
+        <div class="highlight-item fade-in">
+          <div class="icon"><i class="fa-solid fa-calendar-check"></i></div>
+          <h4>年接待 380 万+</h4>
+          <p>国内外游客络绎不绝</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 灵山大佛 ========== -->
+    <div class="attraction-section fade-in" id="grand-buddha">
+      <h2><span class="num">1</span>灵山大佛</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山.jpg" alt="灵山大佛">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            灵山大佛坐落于无锡马山秦履峰南麓的小灵山，是一座高达 88 米的释迦牟尼青铜立像，总用铜量约 725 吨，佛像连同基座总高度达 101.5 米，是目前世界上最高大的露天青铜释迦牟尼立像之一。
+          </p>
+          <p>
+            大佛由著名雕塑家吴显林先生担任总设计师，南京晨光集团承建铸造，历时三年完成。佛像面含微笑、双目垂视、右手施无畏印、左手与愿印，整体造型庄严肃穆、气度恢弘，体现了佛陀慈悲济世的精神内涵。
+          </p>
+          <p>
+            大佛基座内设有佛教文化博览馆，展示了佛教的起源与发展、中国佛教各宗派的传承脉络以及灵山大佛的建设历程。游客可乘电梯登至大佛脚下，抚摸佛脚以祈求平安吉祥——此即民间所说的「抱佛脚」。
+          </p>
+          <p>
+            灵山大佛的落成，不仅填补了中国华东地区无大佛的空白，更成为无锡乃至中国的一张闪亮文化名片。每年吸引数百万信众和游客前来朝圣观光。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-ruler-vertical"></i>
+            <span><strong>高度：</strong>佛像 88 米，含基座 101.5 米</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-weight-hanging"></i>
+            <span><strong>用铜量：</strong>约 725 吨</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span><strong>位置：</strong>景区中轴线南端</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-clock"></i>
+            <span><strong>游览时长：</strong>约 1-1.5 小时</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★★（必游）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 灵山梵宫 ========== -->
+    <div class="attraction-section fade-in" id="brahma-palace">
+      <h2><span class="num">2</span>灵山梵宫</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山2.jpg" alt="灵山梵宫">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            灵山梵宫位于灵山大佛东侧，是一座集佛教文化、建筑艺术、数字科技于一体的恢弘殿堂。梵宫建筑面积达 7 万余平方米，建筑群以对称布局展开，外观融合了汉传佛教的稳重与藏传佛教的华美，气势磅礴、金碧辉煌，被誉为「东方卢浮宫」。
+          </p>
+          <p>
+            步入梵宫内部，映入眼帘的是高达 60 余米的中央穹顶大厅。穹顶之上彩绘着佛教飞天、莲花、祥云等图案，光影变幻之中仿佛置身天宫净土。大厅四周的墙壁上镶嵌着大型琉璃壁画、木雕经变图和铜雕佛像，每一件都是当代工艺美术大师的倾心之作。
+          </p>
+          <p>
+            梵宫内的圣坛剧场可容纳 1500 余人，配备了世界顶级的声光电系统。大型情境音乐史诗《灵山吉祥颂》在此常年上演，以绚丽的舞台效果和震撼的音乐演绎佛陀的一生，让观众在感官与心灵的双重震撼中感受佛教文化的深邃魅力。
+          </p>
+          <p>
+            自 2009 年第二届世界佛教论坛在梵宫成功举办以来，这里已成为世界佛教文化交流的核心枢纽。梵宫还设有佛教艺术珍品馆、会议中心、素斋餐厅等配套设施，为游客提供全方位的文化体验。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-maximize"></i>
+            <span><strong>建筑面积：</strong>7 万余平方米</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-couch"></i>
+            <span><strong>圣坛座位：</strong>1500+ 座</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span><strong>位置：</strong>景区东侧</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-clock"></i>
+            <span><strong>游览时长：</strong>约 1.5-2 小时</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★★（必游）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 九龙灌浴 ========== -->
+    <div class="attraction-section fade-in" id="nine-dragons">
+      <h2><span class="num">3</span>九龙灌浴</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山3.jpg" alt="九龙灌浴">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            九龙灌浴位于灵山胜境中轴广场，是根据佛教典籍《佛本行集经》中释迦牟尼诞生典故打造的大型动态音乐群雕。整个雕塑群高达 27 米，以青铜铸造，重达 260 余吨，是目前世界上规模最大的佛教动态雕塑群。
+          </p>
+          <p>
+            雕塑中央是一朵含苞待放的巨大莲花，莲花四周环绕着九条形态各异的青铜巨龙。每天定时演出时，在庄严祥和的佛教音乐声中，莲花缓缓绽放，一尊高达 7.2 米、通体鎏金的太子佛像从中升起，九条巨龙同时喷出数十米高的水柱为太子沐浴——完美再现了「九龙灌浴」这一佛教经典场景。
+          </p>
+          <p>
+            演出过程中，喷泉水雾在阳光照射下形成绚丽的彩虹，场面极为壮观。演出结束后，广场周围的八组凤凰口中会流出「八功德水」，据说饮用此水可获吉祥安康。许多游客会携带水瓶前来接取「圣水」带回家中。
+          </p>
+          <p>
+            九龙灌浴不仅是一件动态雕塑艺术品，更是一场视听交融的文化盛宴，将佛教故事以震撼人心的方式呈现在游客面前，令人久久难忘。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-ruler-vertical"></i>
+            <span><strong>高度：</strong>27 米（总高）</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-weight-hanging"></i>
+            <span><strong>重量：</strong>260 余吨</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span><strong>位置：</strong>中轴广场</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-clock"></i>
+            <span><strong>演出时间：</strong>10:00 / 11:30 / 14:00 / 15:30</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★★（必看）</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 五印坛城 ========== -->
+    <div class="attraction-section fade-in" id="five-mudras">
+      <h2><span class="num">4</span>五印坛城</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山4.jpg" alt="五印坛城">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            五印坛城位于灵山胜境西南侧的湖心岛上，是一座典型的藏传佛教风格建筑，由灵山景区与西藏自治区联合建造，旨在促进汉藏佛教文化交流。坛城在藏传佛教中是佛与菩萨的居住之地，代表着宇宙的结构与佛国的庄严。
+          </p>
+          <p>
+            五印坛城以西藏布达拉宫和扎什伦布寺的建筑风格为蓝本，整体建筑红白相间、金顶辉煌，充满了浓郁的雪域高原气息。坛城内供奉着五方佛及众多藏传佛教的珍贵佛像、唐卡和法器，展示了藏传佛教独特的艺术魅力。
+          </p>
+          <p>
+            坛城濒临碧波荡漾的灵山湖，四周山水环绕、景色秀丽。登上坛城顶层平台，可以俯瞰整个灵山胜境的全貌及太湖的壮阔景色，是景区内最受欢迎的摄影取景点之一。五印坛城的建成，使游客在江南水乡便能感受到雪域高原的神秘与庄严。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-archway"></i>
+            <span><strong>风格：</strong>藏传佛教建筑</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-water"></i>
+            <span><strong>位置：</strong>灵山湖湖心岛</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-clock"></i>
+            <span><strong>游览时长：</strong>约 40-60 分钟</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★☆</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 天下第一掌 ========== -->
+    <div class="attraction-section fade-in" id="giant-hand">
+      <h2><span class="num">5</span>天下第一掌</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山5.jpg" alt="天下第一掌">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            天下第一掌是灵山大佛右手 1:1 比例的复制品，高达 11.7 米，宽 5.5 米，仅一只手指就有 1 米粗。巨掌掌心向外，施「与愿印」——寓意满足众生一切美好愿望。
+          </p>
+          <p>
+            这尊巨大的铜掌立于灵山大佛前广场，是游客必到的打卡点之一。民间传说「摸佛手有福气」，因此每天都有大量游客排队抚摸佛手，祈求吉祥如意。佛手表面因常年被游客抚摸而光滑明亮，见证了无数人内心美好的期许。
+          </p>
+          <p>
+            天下第一掌以艺术化的方式展现了佛陀慈悲济世的精神，同时也为游客提供了一个近距离感受大佛宏伟体量的参照——仅一只手就已如此巨大，88 米高的整尊大佛之壮丽可见一斑。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-ruler-vertical"></i>
+            <span><strong>高度：</strong>11.7 米</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-arrows-left-right"></i>
+            <span><strong>宽度：</strong>5.5 米</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span><strong>位置：</strong>大佛前广场</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★☆</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 阿育王柱 ========== -->
+    <div class="attraction-section fade-in" id="ashoka-pillar">
+      <h2><span class="num">6</span>阿育王柱</h2>
+      <div class="attraction-hero-img">
+        <img src="/static/灵山6.jpg" alt="阿育王柱">
+      </div>
+      <div class="attraction-info-grid">
+        <div class="attraction-desc">
+          <p>
+            阿育王柱位于灵山胜境入口广场，高 16.9 米，由整块花岗岩雕凿而成，是国内最高的阿育王柱。阿育王是古印度孔雀王朝的第三代国王，在佛教史上被誉为「护法圣王」。他在位期间大力弘扬佛法，在全国各地竖立石柱、刻写敕文，这些石柱因此被称为「阿育王柱」。
+          </p>
+          <p>
+            灵山的阿育王柱顶部置有四只背对背蹲踞的雄狮雕像，面向四方，象征着佛法传播于四面八方。柱身刻有梵文经咒和中文译文，内容为佛教的核心教义——慈悲、智慧、平等、和谐。阿育王柱矗立于景区入口，犹如一位庄严的迎宾使者，迎接每一位到访的游客。
+          </p>
+          <p>
+            阿育王柱不仅是灵山胜境的重要标志，更是中印佛教文化交流的历史见证。它与远处的灵山大佛遥相呼应，共同构成了灵山胜境庄严神圣的入口景观。
+          </p>
+        </div>
+        <div class="attraction-quick-info">
+          <h4><i class="fa-solid fa-circle-info"></i> 快速信息</h4>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-ruler-vertical"></i>
+            <span><strong>高度：</strong>16.9 米</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-gem"></i>
+            <span><strong>材质：</strong>整块花岗岩</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-location-dot"></i>
+            <span><strong>位置：</strong>景区入口广场</span>
+          </div>
+          <div class="quick-info-item">
+            <i class="fa-solid fa-star"></i>
+            <span><strong>推荐指数：</strong>★★★★☆</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 参观信息 ========== -->
+    <div class="visitor-section fade-in" id="visitor-info">
+      <h2><i class="fa-solid fa-ticket"></i> 参观信息</h2>
+      <div class="visitor-grid">
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-clock"></i>
+          <h4>开放时间</h4>
+          <p>
+            旺季（3月-11月）<br>08:00 - 17:30<br>
+            淡季（12月-2月）<br>08:30 - 17:00
+          </p>
+        </div>
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-ticket"></i>
+          <h4>门票价格</h4>
+          <p>
+            成人票：210 元/人<br>
+            学生/老人票：105 元/人<br>
+            1.4 米以下儿童免票<br>
+            （具体以景区公告为准）
+          </p>
+        </div>
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-bus"></i>
+          <h4>交通指南</h4>
+          <p>
+            公交：88 路、89 路直达<br>
+            地铁：2 号线梅园站转乘<br>
+            自驾：沪宁高速无锡北出口<br>
+            停车场：P1-P4 共 3000 车位
+          </p>
+        </div>
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-phone"></i>
+          <h4>联系方式</h4>
+          <p>
+            客服热线：400-168-0803<br>
+            官网：www.lingshan.com<br>
+            地址：无锡市滨湖区<br>马山灵山路 1 号
+          </p>
+        </div>
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-utensils"></i>
+          <h4>餐饮服务</h4>
+          <p>
+            梵宫素斋（推荐）<br>
+            灵山精舍素食餐厅<br>
+            景区美食街<br>
+            周边农家乐
+          </p>
+        </div>
+        <div class="visitor-card fade-in">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <h4>游览须知</h4>
+          <p>
+            请保持安静、庄严肃穆<br>
+            殿内请勿拍照<br>
+            禁止吸烟及携带荤食<br>
+            建议游玩时长：4-6 小时
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 导航按钮 -->
+    <div class="nav-buttons fade-in">
+      <a href="/navigate" class="nav-btn">
+        <i class="fa-solid fa-arrow-left"></i> 返回导航首页
+      </a>
+      <a href="/guide" class="nav-btn">
+        开启 AI 导览 <i class="fa-solid fa-arrow-right"></i>
+      </a>
+    </div>
+
+  </div>
+
+  <!-- ==================== 脚本 ==================== -->
+  <script>
+    // 平滑滚动
+    document.querySelectorAll('.side-nav a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    // 导航栏滚动效果
+    const topbar = document.getElementById('topbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 40) {
+        topbar.classList.add('scrolled');
+      } else {
+        topbar.classList.remove('scrolled');
+      }
+    });
+
+    // 滚动渐入动画
+    const fadeElements = document.querySelectorAll('.fade-in');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(el => observer.observe(el));
+
+    // hash 定位
+    if (window.location.hash) {
+      setTimeout(() => {
+        const target = document.querySelector(window.location.hash);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }, 300);
+    }
+  </script>
+</body>
+
+</html>

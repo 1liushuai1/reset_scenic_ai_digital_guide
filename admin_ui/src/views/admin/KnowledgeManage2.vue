@@ -398,283 +398,148 @@ onMounted(() => {
 </script>
 
 <style scoped>
-/* ========== 整体背景 - 深邃星空霓虹（完全对齐仪表盘） ========== */
+/* ========== 深灰色主题 - 与左侧导航栏完全统一 ========== */
 .knowledge-manage {
   height: calc(100vh - 60px);
   overflow-y: auto;
   padding: 24px;
   box-sizing: border-box;
-  background: radial-gradient(
-    circle at 30% 10%,
-    rgba(0, 30, 60, 0.9) 0%,
-    rgba(5, 10, 30, 0.95) 60%,
-    #020617 100%
-  );
-  position: relative;
+  background: #1e1e1e;
   color: #ffffff;
 }
 
-/* 动态星空光点效果 */
-.knowledge-manage::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image:
-    radial-gradient(2px 2px at 20% 30%, #00f0ff, rgba(0, 0, 0, 0)),
-    radial-gradient(2px 2px at 80% 70%, #ff00ff, rgba(0, 0, 0, 0)),
-    radial-gradient(1px 1px at 40% 90%, #ffffff, rgba(0, 0, 0, 0)),
-    radial-gradient(3px 3px at 90% 20%, #00f0ff, rgba(0, 0, 0, 0));
-  background-size:
-    200px 200px,
-    300px 300px,
-    250px 250px,
-    400px 400px;
-  background-repeat: no-repeat;
-  opacity: 0.3;
-  pointer-events: none;
-  animation: starMove 20s linear infinite;
-  z-index: 0;
-}
-
-@keyframes starMove {
-  0% {
-    background-position:
-      0% 0%,
-      0% 0%,
-      0% 0%,
-      0% 0%;
-  }
-  100% {
-    background-position:
-      100% 100%,
-      80% 60%,
-      50% 80%,
-      70% 30%;
-  }
-}
-
-/* 滚动条 - 霓虹光效 */
+/* 滚动条 */
 .knowledge-manage::-webkit-scrollbar {
   width: 8px;
 }
 .knowledge-manage::-webkit-scrollbar-track {
-  background: rgba(10, 20, 40, 0.6);
-  border-radius: 4px;
+  background: #2b2b2b;
 }
 .knowledge-manage::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #00f0ff, #ff00ff);
+  background: #444;
   border-radius: 4px;
-  box-shadow: 0 0 8px #00f0ff;
 }
 
-/* 页面标题霓虹闪烁 */
+/* 页面标题 */
 .page-header {
   margin-bottom: 24px;
-  position: relative;
-  z-index: 2;
 }
 .page-header h2 {
   margin: 0 0 8px 0;
-  color: #ffffff;
-  font-size: 28px;
-  font-weight: 700;
-  text-shadow:
-    0 0 10px #00f0ff,
-    0 0 20px #00f0ff,
-    0 0 30px #ff00ff;
-  letter-spacing: 1px;
-  animation: titleGlow 2s ease-in-out infinite alternate;
-}
-@keyframes titleGlow {
-  from {
-    text-shadow:
-      0 0 5px #00f0ff,
-      0 0 10px #ff00ff;
-  }
-  to {
-    text-shadow:
-      0 0 15px #00f0ff,
-      0 0 25px #ff00ff,
-      0 0 35px #00f0ff;
-  }
+  color: #fff;
+  font-size: 24px;
+  font-weight: 600;
 }
 .page-header p {
   margin: 0;
-  color: #cfe6ff;
+  color: #aaa;
   font-size: 14px;
-  letter-spacing: 1px;
 }
 
-/* 卡片容器 - 完全对齐仪表盘的 .neon-border */
+/* 卡片容器 */
 .neon-border {
   position: relative;
-  border-radius: 16px;
+  border-radius: 6px;
   overflow: hidden;
   margin-bottom: 24px;
-  transition:
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.neon-border:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+  background: #252525;
 }
 
-/* 卡片内部透明（与仪表盘一致） */
+/* 卡片 */
 :deep(.el-card) {
   background: transparent !important;
   border: none !important;
-  box-shadow: none !important;
-  position: relative;
-  z-index: 2;
+  color: #fff !important;
 }
 :deep(.el-card__header) {
   background: transparent !important;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2) !important;
-  color: #ffffff !important;
+  border-bottom: 1px solid #333 !important;
+  color: #fff !important;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #ffffff;
+  color: #fff;
   font-size: 16px;
-  font-weight: 600;
-  text-shadow: 0 0 6px #00f0ff;
+  font-weight: 500;
 }
 
-/* 上传组件样式 */
+/* 上传拖拽区 */
 :deep(.el-upload-dragger) {
-  background: rgba(10, 20, 45, 0.4) !important;
-  border: 2px dashed rgba(0, 240, 255, 0.4) !important;
-  color: #cfe6ff !important;
+  background: #2b2b2b !important;
+  border: 2px dashed #444 !important;
+  color: #fff !important;
 }
 :deep(.el-upload__tip) {
-  color: #90a0c0 !important;
+  color: #aaa !important;
 }
 
-/* 输入框样式 */
+/* 输入框 */
 :deep(.el-input__wrapper) {
-  background: rgba(10, 20, 45, 0.6) !important;
-  border: 1px solid rgba(0, 240, 255, 0.3) !important;
+  background: #2b2b2b !important;
+  border: 1px solid #444 !important;
   color: #fff !important;
 }
 :deep(.el-input__inner) {
   color: #fff !important;
 }
 
-/* 表格样式 - 与仪表盘完全一致 */
+/* 表格 */
 :deep(.el-table) {
   background: transparent !important;
-  color: #eef5ff !important;
-  font-size: 14px;
+  color: #fff !important;
 }
 :deep(.el-table th) {
-  background: rgba(15, 25, 55, 0.7) !important;
-  color: #00f0ff !important;
-  border-bottom: 2px solid #00f0ff !important;
-  text-shadow: 0 0 6px #00f0ff;
-  font-weight: 600;
+  background: #2b2b2b !important;
+  color: #fff !important;
+  border-bottom: 1px solid #333 !important;
 }
 :deep(.el-table td) {
-  color: #cfe6ff !important;
-  border-bottom: 1px solid rgba(0, 240, 255, 0.2) !important;
-  background-color: rgba(10, 18, 45, 0.95) !important;
+  color: #ddd !important;
+  border-bottom: 1px solid #333 !important;
+  background: #252525 !important;
 }
-:deep(.el-table__row:hover) {
-  background: transparent !important;
-}
+
 .title-cell {
   display: flex;
   align-items: center;
 }
 
-/* 按钮霓虹效果（与仪表盘一致） */
-:deep(.el-button--link) {
-  color: #00f0ff !important;
-  text-shadow: 0 0 6px #00f0ff;
-  font-weight: 500;
-}
-:deep(.el-button--link:hover) {
-  color: #ffffff !important;
-  text-shadow: 0 0 12px #ff00ff;
-}
+/* 按钮 */
 :deep(.el-button--primary) {
-  background: linear-gradient(90deg, #00f0ff, #ff00ff) !important;
+  background: #165dff !important;
   border: none !important;
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
 }
 :deep(.el-button--danger) {
-  background: rgba(255, 68, 102, 0.8) !important;
-  border: 1px solid #ff4466 !important;
-}
-:deep(.el-button--danger:hover) {
-  background: #ff4466 !important;
-  box-shadow: 0 0 12px #ff4466;
+  background: #f53f3f !important;
+  border: none !important;
 }
 
-/* 分页组件 */
+/* 分页 */
 .pagination-wrapper {
   display: flex;
   justify-content: center;
   margin-top: 20px;
 }
 :deep(.el-pagination) {
-  --el-pagination-text-color: #cfe6ff;
+  --el-pagination-text-color: #ccc;
   --el-pagination-bg-color: transparent;
-  --el-pagination-hover-text-color: #00f0ff;
 }
 :deep(.el-pagination__total) {
-  color: #cfe6ff !important;
+  color: #ccc !important;
 }
 
-/* 弹窗内文件信息 */
+/* 弹窗文件信息 */
 .dialog-file-info {
   margin: 0 0 0 100px;
   padding: 8px 12px;
-  background: rgba(10, 20, 45, 0.6);
+  background: #2b2b2b;
   border-radius: 6px;
   font-size: 13px;
-  color: #cfe6ff;
+  color: #fff;
   display: inline-flex;
   align-items: center;
-}
-</style>
-
-<!-- 全局流动边框动画（与仪表盘完全一致） -->
-<style>
-.knowledge-manage .neon-border::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  background: linear-gradient(90deg, #00f0ff, #ff00ff, #00f0ff, #ff00ff);
-  background-size: 400% 400%;
-  z-index: 0;
-  border-radius: 18px;
-  animation: adminBorderRotate 3s linear infinite;
-  filter: blur(1px);
-}
-.knowledge-manage .neon-border::after {
-  content: '';
-  position: absolute;
-  inset: 2px;
-  background: rgba(10, 18, 45, 0.95);
-  border-radius: 14px;
-  z-index: 1;
-}
-@keyframes adminBorderRotate {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
 </style>

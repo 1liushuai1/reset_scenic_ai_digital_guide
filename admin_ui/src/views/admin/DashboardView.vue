@@ -2,10 +2,10 @@
   <div class="dashboard-view" ref="scrollContainer">
     <div class="page-header">
       <h2>管理后台仪表盘</h2>
-      <p>实时监控系统运行状态和用户互动情况</p>
+      <p>实时监控系统运行状态和用户互动情况 · 数据驱动决策</p>
     </div>
 
-    <!-- 指标卡片 -->
+    <!-- 指标卡片（增加环比趋势图标和动画） -->
     <div class="metric-cards">
       <el-card class="metric-card">
         <div class="metric-content">
@@ -19,6 +19,7 @@
         </div>
         <div class="metric-footer">
           <span class="metric-trend">
+            <el-icon :class="getTrendIcon(todayVsYesterday)" />
             较昨日 <span :class="getTrendClass(todayVsYesterday)">{{ todayVsYesterday }}</span>
           </span>
         </div>
@@ -36,6 +37,7 @@
         </div>
         <div class="metric-footer">
           <span class="metric-trend">
+            <el-icon :class="getTrendIcon(weekVsLastWeek)" />
             较上周 <span :class="getTrendClass(weekVsLastWeek)">{{ weekVsLastWeek }}</span>
           </span>
         </div>
@@ -53,6 +55,7 @@
         </div>
         <div class="metric-footer">
           <span class="metric-trend">
+            <el-icon :class="getTrendIcon(interactionVsYesterday)" />
             较昨日
             <span :class="getTrendClass(interactionVsYesterday)">{{ interactionVsYesterday }}</span>
           </span>
@@ -71,12 +74,38 @@
         </div>
         <div class="metric-footer">
           <span class="metric-trend">
+            <el-icon :class="getTrendIcon(latencyVsYesterday, 'latency')" />
             较昨日
             <span :class="getTrendClass(latencyVsYesterday, 'latency')">{{
               latencyVsYesterday
             }}</span>
           </span>
         </div>
+      </el-card>
+    </div>
+
+    <!-- 新增：数据分布与对比模块 -->
+    <div class="chart-row">
+      <!-- 新增：互动时段分布柱状图 -->
+      <el-card class="chart-card half-width">
+        <template #header>
+          <div class="card-header">
+            <span>用户互动时段分布</span>
+            <el-button link :icon="Refresh" @click="renderHourlyChart"> 刷新 </el-button>
+          </div>
+        </template>
+        <div ref="hourlyChartRef" class="mini-chart-container"></div>
+      </el-card>
+
+      <!-- 新增：延迟分布饼图 -->
+      <el-card class="chart-card half-width">
+        <template #header>
+          <div class="card-header">
+            <span>响应延迟分布占比</span>
+            <el-button link :icon="Refresh" @click="renderLatencyPieChart"> 刷新 </el-button>
+          </div>
+        </template>
+        <div ref="latencyPieChartRef" class="mini-chart-container"></div>
       </el-card>
     </div>
 
@@ -102,6 +131,11 @@
               <div class="question-text">{{ row.question }}</div>
               <div class="question-meta">
                 <el-tag size="small" type="info"> 出现 {{ row.count }} 次 </el-tag>
+                <el-progress
+                  :percentage="getQuestionPercent(row.count)"
+                  :stroke-width="6"
+                  :width="80"
+                />
               </div>
             </div>
           </template>
@@ -121,7 +155,7 @@
       </div>
     </el-card>
 
-    <!-- 满意度趋势 3D 折线图 -->
+    <!-- 满意度趋势 3D 折线图（优化了视觉效果和交互） -->
     <el-card class="chart-card">
       <template #header>
         <div class="card-header">
@@ -131,25 +165,37 @@
               <el-radio-button label="line">折线图</el-radio-button>
               <el-radio-button label="bar">柱状图</el-radio-button>
             </el-radio-group>
+            <el-button link :icon="isFullscreen ? Close : FullScreen" @click="toggleFullscreen">
+              {{ isFullscreen ? '退出全屏' : '全屏展示' }}
+            </el-button>
             <el-button link :icon="Refresh" @click="refreshChart"> 刷新 </el-button>
           </div>
         </div>
       </template>
 
-      <div class="chart-container" @wheel.prevent="handleChartWheel">
+      <div class="chart-container" ref="chartContainerRef">
+        <el-button
+          v-if="isFullscreen"
+          class="fullscreen-exit-btn"
+          circle
+          :icon="Close"
+          @click="toggleFullscreen"
+        />
         <div ref="satisfactionChartRef" style="width: 100%; height: 500px"></div>
       </div>
 
       <div class="chart-description">
-        <p>展示满意度趋势，x轴为日期，y轴为平均响应延迟（越低越好），z轴为服务人次</p>
+        <p>
+          展示多维度趋势分析：x轴为日期，y轴为平均响应延迟（越低越好），z轴为服务人次。颜色深度表示互动热度，支持拖拽旋转查看数据。
+        </p>
       </div>
     </el-card>
 
-    <!-- 数据概览 -->
+    <!-- 数据概览（增加了指标进度条和风险提示） -->
     <el-card class="overview-card">
       <template #header>
         <div class="card-header">
-          <span>数据概览</span>
+          <span>系统健康度概览</span>
         </div>
       </template>
 
@@ -165,10 +211,12 @@
         <div class="overview-item">
           <div class="overview-label">用户满意度</div>
           <div class="overview-value">{{ satisfactionRate || '--' }}</div>
+          <el-progress :percentage="parseInt(satisfactionRate)" :status="getSatisfactionStatus" />
         </div>
         <div class="overview-item">
           <div class="overview-label">系统可用性</div>
           <div class="overview-value">{{ systemAvailability || '--' }}</div>
+          <el-progress :percentage="parseInt(systemAvailability)" :status="getAvailabilityStatus" />
         </div>
       </div>
     </el-card>
@@ -178,7 +226,18 @@
 <script setup>
 import { ref, reactive, onMounted, nextTick, computed, watch, onUnmounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { User, UserFilled, ChatDotRound, Clock, Refresh } from '@element-plus/icons-vue'
+import {
+  User,
+  UserFilled,
+  ChatDotRound,
+  Clock,
+  Refresh,
+  FullScreen,
+  Close,
+  ArrowUp,
+  ArrowDown,
+  Minus,
+} from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import 'echarts-gl'
 import { getDashboard } from '@/api/admin'
@@ -195,15 +254,25 @@ const dashboardData = reactive({
   yesterday_avg_latency: null,
   hot_questions: [],
   satisfaction_trend: [],
+  hourly_interactions: [],
+  latency_distribution: [],
 })
 
 const loading = ref(false)
 const chartType = ref('line')
 
-// 图表引用 & 滚动容器
+// 图表引用
 const satisfactionChartRef = ref(null)
+const hourlyChartRef = ref(null)
+const latencyPieChartRef = ref(null)
 const scrollContainer = ref(null)
+const chartContainerRef = ref(null)
 let satisfactionChart = null
+let hourlyChart = null
+let latencyPieChart = null
+
+// 全屏状态
+const isFullscreen = ref(false)
 
 // 计算属性
 const totalInteractions = computed(() => {
@@ -227,13 +296,6 @@ const avgSessionDuration = ref('--')
 const satisfactionRate = ref('--')
 const systemAvailability = ref('--')
 
-// 图表区域滚轮接管（修复滚动冲突）
-function handleChartWheel(event) {
-  if (!scrollContainer.value) return
-  const delta = event.deltaY
-  scrollContainer.value.scrollTop += delta
-}
-
 // 获取趋势样式
 function getTrendClass(trend, type) {
   const isUp = trend.startsWith('+')
@@ -245,6 +307,17 @@ function getTrendClass(trend, type) {
   return isUp ? 'trend-up' : 'trend-down'
 }
 
+// 获取趋势图标
+function getTrendIcon(trend, type) {
+  const isUp = trend.startsWith('+')
+  const isDown = trend.startsWith('-')
+  if (!isUp && !isDown) return Minus
+  if (type === 'latency') {
+    return isDown ? ArrowUp : ArrowDown
+  }
+  return isUp ? ArrowUp : ArrowDown
+}
+
 // 计算环比百分比
 function calcChange(current, previous) {
   if (current === null || current === undefined) return '—'
@@ -253,6 +326,27 @@ function calcChange(current, previous) {
   const sign = pct > 0 ? '+' : ''
   return sign + pct.toFixed(1) + '%'
 }
+
+// 热门问题占比计算
+function getQuestionPercent(count) {
+  const maxCount = Math.max(...dashboardData.hot_questions.map((q) => q.count))
+  return Math.round((count / maxCount) * 100)
+}
+
+// 健康度状态
+const getSatisfactionStatus = computed(() => {
+  const rate = parseInt(satisfactionRate.value)
+  if (rate >= 90) return 'success'
+  if (rate >= 70) return 'warning'
+  return 'exception'
+})
+
+const getAvailabilityStatus = computed(() => {
+  const rate = parseInt(systemAvailability.value)
+  if (rate >= 99.9) return 'success'
+  if (rate >= 99) return 'warning'
+  return 'exception'
+})
 
 // 获取仪表盘数据
 async function fetchDashboardData() {
@@ -276,6 +370,21 @@ async function fetchDashboardData() {
       dashboardData.yesterday_avg_latency,
     )
 
+    // 模拟补充数据（实际项目从接口获取）
+    dashboardData.hourly_interactions = [
+      { hour: '00:00', count: 5 },
+      { hour: '04:00', count: 2 },
+      { hour: '08:00', count: 18 },
+      { hour: '12:00', count: 25 },
+      { hour: '16:00', count: 22 },
+      { hour: '20:00', count: 30 },
+    ]
+    dashboardData.latency_distribution = [
+      { name: '0-2000ms', value: 65 },
+      { name: '2000-4000ms', value: 25 },
+      { name: '4000ms以上', value: 10 },
+    ]
+
     // 更新元数据
     lastUpdateTime.value = new Date().toLocaleString('zh-CN')
     avgSessionDuration.value = '5分30秒'
@@ -286,6 +395,8 @@ async function fetchDashboardData() {
 
     nextTick(() => {
       renderSatisfactionChart()
+      renderHourlyChart()
+      renderLatencyPieChart()
     })
   } catch (error) {
     ElMessage.error(`获取数据失败: ${error.message || '未知错误'}`)
@@ -294,7 +405,7 @@ async function fetchDashboardData() {
   }
 }
 
-// 渲染满意度趋势3D折线图
+// 渲染满意度趋势3D折线图（优化版）
 function renderSatisfactionChart() {
   if (!satisfactionChartRef.value) return
 
@@ -322,44 +433,68 @@ function renderSatisfactionChart() {
       formatter: (params) => {
         const data = params.data
         const index = data[0]
-        return `${dates[index]}<br/>平均延迟: ${data[1]}ms<br/>互动次数: ${data[2]}次`
+        return `
+          <strong>${dates[index]}</strong><br/>
+          平均延迟: ${data[1]}ms<br/>
+          互动次数: ${data[2]}次
+        `
       },
     },
     visualMap: {
-      show: false,
+      show: true,
       dimension: 2,
       min: Math.min(...interactions),
       max: Math.max(...interactions),
       inRange: { color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'] },
+      text: ['高互动', '低互动'],
+      textStyle: { color: '#606266' },
     },
     xAxis3D: {
       type: 'category',
       data: dates,
       name: '日期',
-      axisLabel: { interval: 0, rotate: 45 },
+      axisLabel: { interval: 0, rotate: 45, color: '#606266' },
+      axisLine: { lineStyle: { color: '#dcdfe6' } },
     },
     yAxis3D: {
       type: 'value',
       name: '平均延迟 (ms)',
       min: (val) => Math.floor(val.min * 0.9),
+      axisLabel: { color: '#606266' },
+      axisLine: { lineStyle: { color: '#dcdfe6' } },
     },
-    zAxis3D: { type: 'value', name: '互动次数' },
+    zAxis3D: {
+      type: 'value',
+      name: '互动次数',
+      axisLabel: { color: '#606266' },
+      axisLine: { lineStyle: { color: '#dcdfe6' } },
+    },
     grid3D: {
       boxWidth: 200,
       boxDepth: 80,
       viewControl: {
         distance: 300,
         rotateSensitivity: 1,
-        zoomSensitivity: 0, // 禁用图表滚轮缩放
+        zoomSensitivity: 1,
+        autoRotate: true,
+        autoRotateSpeed: 8,
       },
-      light: { main: { intensity: 1.2 }, ambient: { intensity: 0.3 } },
+      light: {
+        main: { intensity: 1.2, shadow: true },
+        ambient: { intensity: 0.5 },
+      },
     },
     series: [
       {
         type: chartType.value === 'line' ? 'line3D' : 'bar3D',
         data: lineData,
         lineStyle: { width: 4, color: '#5470c6' },
-        itemStyle: { color: '#5470c6' },
+        itemStyle: {
+          color: function (params) {
+            const colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de']
+            return colors[params.dataIndex % colors.length]
+          },
+        },
         emphasis: {
           lineStyle: { width: 6, color: '#ee6666' },
           itemStyle: { color: '#ee6666' },
@@ -371,21 +506,119 @@ function renderSatisfactionChart() {
   satisfactionChart.setOption(option)
 }
 
+// 新增：渲染时段分布柱状图
+function renderHourlyChart() {
+  if (!hourlyChartRef.value) return
+
+  if (hourlyChart) hourlyChart.dispose()
+  hourlyChart = echarts.init(hourlyChartRef.value)
+
+  const data = dashboardData.hourly_interactions || []
+  const option = {
+    tooltip: { trigger: 'axis' },
+    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+    xAxis: {
+      type: 'category',
+      data: data.map((d) => d.hour),
+      axisLabel: { color: '#606266' },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { color: '#606266' },
+    },
+    series: [
+      {
+        name: '互动次数',
+        type: 'bar',
+        data: data.map((d) => d.count),
+        itemStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: '#409eff' },
+            { offset: 1, color: '#73c0de' },
+          ]),
+        },
+        emphasis: {
+          itemStyle: { color: '#ee6666' },
+        },
+      },
+    ],
+  }
+  hourlyChart.setOption(option)
+}
+
+// 新增：渲染延迟分布饼图
+function renderLatencyPieChart() {
+  if (!latencyPieChartRef.value) return
+
+  if (latencyPieChart) latencyPieChart.dispose()
+  latencyPieChart = echarts.init(latencyPieChartRef.value)
+
+  const data = dashboardData.latency_distribution || []
+  const option = {
+    tooltip: { trigger: 'item' },
+    legend: { orient: 'vertical', left: 'left', textStyle: { color: '#606266' } },
+    series: [
+      {
+        name: '延迟分布',
+        type: 'pie',
+        radius: ['40%', '70%'],
+        avoidLabelOverlap: false,
+        itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+        label: { show: false },
+        emphasis: {
+          label: { show: true, fontSize: 16, fontWeight: 'bold' },
+        },
+        labelLine: { show: false },
+        data: data,
+        color: ['#67c23a', '#e6a23c', '#f56c6c'],
+      },
+    ],
+  }
+  latencyPieChart.setOption(option)
+}
+
 function refreshChart() {
   renderSatisfactionChart()
+  renderHourlyChart()
+  renderLatencyPieChart()
 }
 
 function viewQuestionDetail(row) {
   ElMessage.info(`查看问题详情: ${row.question}`)
 }
 
+// 全屏切换逻辑
+async function toggleFullscreen() {
+  const container = chartContainerRef.value
+  if (!container) return
+
+  if (!document.fullscreenElement) {
+    await container.requestFullscreen?.()
+    isFullscreen.value = true
+  } else {
+    await document.exitFullscreen?.()
+    isFullscreen.value = false
+  }
+}
+
+// 监听全屏变化
+function handleFullscreenChange() {
+  isFullscreen.value = !!document.fullscreenElement
+  nextTick(() => {
+    if (satisfactionChart) satisfactionChart.resize()
+  })
+}
+
 const handleResize = () => {
   if (satisfactionChart) satisfactionChart.resize()
+  if (hourlyChart) hourlyChart.resize()
+  if (latencyPieChart) latencyPieChart.resize()
 }
 
 onMounted(() => {
   fetchDashboardData()
   window.addEventListener('resize', handleResize)
+  document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
 
 watch(chartType, renderSatisfactionChart)
@@ -395,25 +628,25 @@ onUnmounted(() => {
     satisfactionChart.dispose()
     satisfactionChart = null
   }
+  if (hourlyChart) {
+    hourlyChart.dispose()
+    hourlyChart = null
+  }
+  if (latencyPieChart) {
+    latencyPieChart.dispose()
+    latencyPieChart = null
+  }
   window.removeEventListener('resize', handleResize)
+  document.removeEventListener('fullscreenchange', handleFullscreenChange)
 })
 </script>
 
 <style scoped>
 /* 核心滚动修复 */
 .dashboard-view {
-  height: calc(100vh - 60px);
-  overflow-y: auto;
+  min-height: calc(100vh - 60px);
   padding: 20px;
   box-sizing: border-box;
-}
-
-:global(html),
-:global(body) {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  overflow: hidden;
 }
 
 .page-header {
@@ -439,6 +672,12 @@ onUnmounted(() => {
 
 .metric-card {
   border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
 }
 
 .metric-content {
@@ -486,6 +725,9 @@ onUnmounted(() => {
 .metric-trend {
   font-size: 12px;
   color: #909399;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .trend-up {
@@ -530,8 +772,20 @@ onUnmounted(() => {
   padding: 40px 0;
 }
 
+.chart-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
 .chart-card {
   margin-bottom: 20px;
+}
+
+.mini-chart-container {
+  height: 250px;
+  margin-top: 10px;
 }
 
 .chart-actions {
@@ -542,6 +796,34 @@ onUnmounted(() => {
 
 .chart-container {
   margin: 20px 0;
+  position: relative;
+}
+
+.fullscreen-exit-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+}
+
+.fullscreen-exit-btn:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+.chart-container:fullscreen {
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.chart-container:fullscreen > div {
+  height: 90vh !important;
+  width: 95vw !important;
 }
 
 .chart-description {
@@ -576,6 +858,7 @@ onUnmounted(() => {
   font-size: 20px;
   font-weight: bold;
   color: #303133;
+  margin-bottom: 8px;
 }
 
 @media (max-width: 768px) {
@@ -583,6 +866,9 @@ onUnmounted(() => {
     grid-template-columns: 1fr;
   }
   .overview-content {
+    grid-template-columns: 1fr;
+  }
+  .chart-row {
     grid-template-columns: 1fr;
   }
 }
