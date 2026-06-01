@@ -49,53 +49,31 @@ except ImportError as e:
 
 
 # ═══════════════════════════════════════════════════════════════
-# 会话超时判断
+# 会话获取（永不过期，手动结束后可复活）
 # ═══════════════════════════════════════════════════════════════
-
-SESSION_TIMEOUT_MINUTES = 30
 
 
 def _get_active_session(session_id):
     """
-    获取可用会话，自动处理超时与复活。
+    获取可用会话（永不过期，手动结束后自动复活）。
     返回: (session, error_type)
       - session: Session对象 或 None
-      - error_type: None(成功) | 'not_found' | 'expired'
+      - error_type: None(成功) | 'not_found'
     """
-    from datetime import timedelta
     with transaction.atomic():
         try:
             session = Session.objects.select_for_update().get(id=session_id)
         except Session.DoesNotExist:
             return None, 'not_found'
 
-        now = timezone.now()
+        # 如果已手动结束，自动复活
+        if session.status != 'active':
+            session.status = 'active'
+            session.end_time = None
+            session.last_active = timezone.now()
+            session.save(update_fields=['status', 'last_active', 'end_time'])
+            print(f"[会话] 复活: {session_id}")
 
-        if session.status == 'active':
-            idle_time = now - session.last_active
-            if idle_time < timedelta(minutes=SESSION_TIMEOUT_MINUTES):
-                # 活跃中，直接返回
-                return session, None
-            # 超时：检查 24h 复活窗口
-            if idle_time > timedelta(hours=24):
-                session.end_session()
-                return None, 'expired'
-            # 30分钟~24小时之间：静默复活
-            session.last_active = now
-            session.save(update_fields=['last_active'])
-            return session, None
-
-        # 已结束的会话：24小时内可复活
-        ended_at = session.end_time or now
-        if now > ended_at + timedelta(hours=24):
-            return None, 'expired'
-
-        # 复活会话
-        session.status = 'active'
-        session.last_active = now
-        session.end_time = None
-        session.save(update_fields=['status', 'last_active', 'end_time'])
-        print(f"[会话] 复活: {session_id} (结束于 {ended_at.isoformat()})")
         return session, None
 
 
@@ -169,12 +147,10 @@ def stream_chat(request):
     if not session_id:
         return JsonResponse({"error": "缺少 session_id"}, status=400)
 
-    # 验证会话是否存在（自动处理超时）
+    # 验证会话是否存在（手动结束后自动复活）
     session, err = _get_active_session(session_id)
     if not session:
-        if err == 'expired':
-            return JsonResponse({"error": "会话已过期，请开新对话"}, status=404)
-        return JsonResponse({"error": "会话不存在、已过期或已结束"}, status=404)
+        return JsonResponse({"error": "会话不存在"}, status=404)
 
     cache_key = cache_service.make_key_md5("qa", question.strip())
 

@@ -1202,6 +1202,7 @@
         let thinkingMessageDiv = null;
         let recordingTimeout = null;
         let currentStream = null;
+        let currentAbortController = null;   // SSE 流式中断控制器
         let silenceCheckInterval = null;
         let silenceAudioContext = null;
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
@@ -1325,6 +1326,10 @@
             // 清理上一个会话的残留状态
             document.getElementById("textInput").innerText = "";
             stopSpeaking();
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
 
             await initSession();
             container.scrollTop = container.scrollHeight;
@@ -1364,7 +1369,7 @@
                     item.innerHTML = `
                         <div class="session-time">${timeStr} · ${s.interaction_count}条消息</div>
                         <div class="session-preview">${escapeHtml(s.last_question || '(空会话)')}</div>
-                        <div class="session-meta">${s.status === 'active' ? '🟢 活跃' : '⚫ 已结束'}</div>`;
+                        <div class="session-meta">${s.status === 'active' ? '🟢 进行中' : '⚫ 已归档'}</div>`;
                     item.addEventListener("click", () => loadSessionHistory(s.id));
                     list.appendChild(item);
                 });
@@ -1382,8 +1387,12 @@
             // 清空输入框，避免上个会话的未发送内容串到新会话
             document.getElementById("textInput").innerText = "";
 
-            // 停止正在播放的语音
+            // 停止正在播放的语音、中断当前流式请求
             stopSpeaking();
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
 
             // 切换到目标会话
             sessionId = sessionIdToLoad;
@@ -1561,27 +1570,39 @@
         }
 
         function speak(audioUrl) {
-            // Live2D 处理音频播放 + 口型
+            // 守卫标志：保证 _playNextAfterEnd 只触发一次
+            let finished = false;
+            const next = () => {
+                if (finished) return;
+                finished = true;
+                _playNextAfterEnd();
+            };
+
             if (currentModel) {
-                currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
+                const promise = currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
+                // speak() 返回 Promise → 精确切句；否则靠 tracker 兜底
+                if (promise && typeof promise.then === 'function') {
+                    promise.then(next).catch(next);
+                }
             } else {
                 const a = new Audio(audioUrl);
                 a.volume = 1;
-                a.onended = () => _playNextAfterEnd();
-                a.onerror = () => _playNextAfterEnd();
-                a.play().catch(() => _playNextAfterEnd());
+                a.onended = next;
+                a.onerror = next;
+                a.play().catch(next);
             }
-            // 预加载 metadata 获取时长，到时间自动播下一句
+
+            // tracker 估算时长作为兜底
             const tracker = new Audio();
             tracker.preload = "metadata";
             tracker.src = audioUrl;
             tracker.onloadedmetadata = () => {
                 const dur = tracker.duration || 3;
-                _speakTimers.push(setTimeout(() => _playNextAfterEnd(), dur * 1000 + 300));
+                _speakTimers.push(setTimeout(next, dur * 1000 + 300));
             };
-            tracker.onerror = () => _playNextAfterEnd();
-            // 兜底：5s 后强行下一句
-            _speakTimers.push(setTimeout(() => _playNextAfterEnd(), 5000));
+            tracker.onerror = () => next();
+            // 5s 超时兜底
+            _speakTimers.push(setTimeout(next, 5000));
         }
 
         function addMessage(text, isUser, interactionId, feedbackState) {
@@ -1681,21 +1702,27 @@
             const text = inputEl.innerText.trim();
             if (!text) return;
 
-            // 打断之前所有回复、语音
+            // 打断之前所有回复、语音、流式请求
             _audioQueue = [];
             _audioPlaying = false;
             _speakTimers.forEach(t => clearTimeout(t));
             _speakTimers = [];
             stopSpeaking();
             removeThinking();
+            if (currentAbortController) {
+                currentAbortController.abort();
+                currentAbortController = null;
+            }
 
             inputEl.innerText = "";
             adjustInterestPosition();
 
-            addMessage(text, true);
             updateStatus("思考中...");
             setInputEnabled(false);
             showThinking();
+
+            let sseController = null;
+            let sseTimeout = null;
 
             try {
                 if (!sessionId) {
@@ -1703,9 +1730,16 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                // SSE 流式请求（60s 超时保护）
-                const sseController = new AbortController();
-                const sseTimeout = setTimeout(() => sseController.abort(), 60000);
+                // 会话验证通过后才渲染用户消息
+                addMessage(text, true);
+
+                // SSE 流式请求（60s 超时保护 + 新消息中断旧请求）
+                sseController = new AbortController();
+                currentAbortController = sseController;
+                sseTimeout = setTimeout(() => {
+                    sseController.abort();
+                    currentAbortController = null;
+                }, 60000);
                 const resp = await fetch(DJANGO_BASE_URL + "/api/chat/stream/", {
                     method: "POST",
                     headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
@@ -1719,6 +1753,7 @@
                     throw new Error(err.error || `HTTP ${resp.status}`);
                 }
 
+                // 流式接收...
                 let answerText = "";
                 let answerMsgEl = null;
                 let interactionId = null;
@@ -1759,28 +1794,24 @@
                     answerMsgEl = addMessageStreaming();
                     updateMessageStreaming(answerMsgEl, answerText);
                 }
-                removeThinking();  // 兜底：没有 token 时也清除思考动画
+                removeThinking();
 
-                // 流式完成后挂载反馈按钮
+                // 反馈按钮
                 if (answerMsgEl && interactionId) {
-                    const likeBtn = document.createElement("button");
-                    likeBtn.className = "feedback-btn like-btn";
-                    likeBtn.setAttribute("data-id", interactionId);
-                    likeBtn.setAttribute("data-fb", "like");
-                    likeBtn.textContent = "👍";
-                    const dislikeBtn = document.createElement("button");
-                    dislikeBtn.className = "feedback-btn dislike-btn";
-                    dislikeBtn.setAttribute("data-id", interactionId);
-                    dislikeBtn.setAttribute("data-fb", "dislike");
-                    dislikeBtn.textContent = "👎";
                     const fbContainer = document.createElement("div");
                     fbContainer.className = "feedback-btns";
-                    fbContainer.appendChild(likeBtn);
-                    fbContainer.appendChild(dislikeBtn);
+                    ["👍", "👎"].forEach((emoji, i) => {
+                        const btn = document.createElement("button");
+                        btn.className = `feedback-btn ${i === 0 ? 'like-btn' : 'dislike-btn'}`;
+                        btn.setAttribute("data-id", interactionId);
+                        btn.setAttribute("data-fb", i === 0 ? 'like' : 'dislike');
+                        btn.textContent = emoji;
+                        fbContainer.appendChild(btn);
+                    });
                     answerMsgEl.appendChild(fbContainer);
                 }
 
-                // 全文接收完毕，一次性调 TTS 整块播放
+                // TTS
                 if (answerText) {
                     try {
                         updateStatus("语音合成中...");
@@ -1799,12 +1830,44 @@
 
                 updateStatus("导游在线");
             } catch (e) {
+                if (e.name === 'AbortError') return;
                 console.error("请求失败:", e);
                 removeThinking();
+
+                const errMsg = e.message || '';
+                if (errMsg.includes('过期') || errMsg.includes('expired')) {
+                    updateStatus("会话已过期，正在重新创建...");
+                    sessionId = null;
+                    localStorage.removeItem("chatSessionId");
+                    await initSession();
+                    if (sessionId) {
+                        // 移除本次已渲染的用户消息，避免重试时重复
+                        const dup = document.getElementById("chatContainer").querySelector(".user-message:last-of-type");
+                        if (dup) dup.remove();
+                        updateStatus("新会话已创建，正在重新发送...");
+                        setInputEnabled(true);
+                        inputEl.innerText = text;
+                        adjustInterestPosition();
+                        setTimeout(() => sendMessage(), 300);
+                        return;
+                    }
+                    addMessage("会话已过期，请点击「+ 新对话」按钮重新开始。", false);
+                    updateStatus("导游在线");
+                    setInputEnabled(true);
+                    return;
+                }
+
                 addMessage("网络连接失败，请检查后端服务。", false);
                 updateStatus("连接失败");
             } finally {
-                setInputEnabled(true);
+                if (currentAbortController === sseController) {
+                    currentAbortController = null;
+                }
+                clearTimeout(sseTimeout);
+                // 只有当前请求仍是活跃请求时才恢复输入（被中断的旧请求不能解锁输入框）
+                if (!currentAbortController || currentAbortController === sseController) {
+                    setInputEnabled(true);
+                }
             }
         }
 
