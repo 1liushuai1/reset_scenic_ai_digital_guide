@@ -304,8 +304,6 @@
     margin: 0;
     padding: 12px 18px;
     border-radius: 0 0 0 0;
-    /* 磨砂毛玻璃效果核心代码 */
-    background: rgba(255, 255, 255, 0.65);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -1195,6 +1193,7 @@
         // ========== 核心功能 ==========
         let currentModel = null;
         let currentApp = null;
+        let currentModelKey = "March7th";
         let isRecording = false;
         let mediaRecorder = null;
         let audioChunks = [];
@@ -1206,6 +1205,25 @@
         let silenceCheckInterval = null;
         let silenceAudioContext = null;
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
+
+        // ========== 动作播放 ==========
+        const modelMotionMap = {
+            "haru_greeter_pro_jp": { thinking: 27, introduction: 28, introduction_end: 29, hello: 30 }
+        };
+
+        function playModelMotion(motionName) {
+            if (!currentModel || typeof currentModel.motion !== 'function') return;
+            const cfg = modelMotionMap[currentModelKey];
+            if (!cfg || cfg[motionName] === undefined) return;
+            currentModel.motion("", cfg[motionName], 3);
+        }
+
+        // ========== 多语言问候检测 ==========
+        const GREETING_RE = /^(你好|您好|嗨|哈[喽啰]|hello|hi|hey|howdy|こんにちは|もしもし|안녕하세요|안녕|ciao|bonjour|hola)[！!。.]*$/i;
+        function isGreeting(text) { return GREETING_RE.test(text.trim()); }
+
+        // ========== 估算语音时长 ==========
+        function estimateSpeechDuration(text) { return Math.max(3000, text.length * 250); }
 
         const modelMap = {
             "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
@@ -1462,6 +1480,7 @@
 
         async function switchModel(modelUrl) {
             let modelKey = Object.keys(modelMap).find(key => modelMap[key] === modelUrl) || "March7th";
+            currentModelKey = modelKey;
             const container = document.querySelector('.character-area');
             const containerWidth = container.offsetWidth;
             const containerHeight = container.offsetHeight;
@@ -1554,6 +1573,7 @@
             _audioPlaying = false;
             _speakTimers.forEach(t => clearTimeout(t));
             _speakTimers = [];
+            if (_endTimer) { clearTimeout(_endTimer); _endTimer = null; }
             if (currentModel && typeof currentModel.stopSpeaking === 'function') {
                 try {
                     currentModel.stopSpeaking();
@@ -1681,6 +1701,7 @@
         let _audioQueue = [];
         let _audioPlaying = false;
         let _speakTimers = [];
+        let _endTimer = null;
 
         function _playNext() {
             if (_audioQueue.length === 0) {
@@ -1720,6 +1741,9 @@
             updateStatus("思考中...");
             setInputEnabled(false);
             showThinking();
+
+            const greeting = isGreeting(text);
+            if (!greeting) playModelMotion("thinking");
 
             let sseController = null;
             let sseTimeout = null;
@@ -1821,7 +1845,33 @@
                         }, { timeout: 30000 });
                         if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
                             stopSpeaking();
-                            speak(FLASK_BASE_URL + ttsResp.data.audio_url);
+                            const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
+                            if (greeting) {
+                                playModelMotion("hello");
+                                speak(audioUrl);
+                            } else {
+                                playModelMotion("introduction");
+                                speak(audioUrl);
+                                let _endFired = false;
+                                const tracker = new Audio();
+                                tracker.preload = "metadata";
+                                tracker.src = audioUrl;
+                                const fireEnd = () => {
+                                    if (_endFired) return;
+                                    _endFired = true;
+                                    playModelMotion("introduction_end");
+                                };
+                                tracker.onloadedmetadata = () => {
+                                    const realDur = tracker.duration;
+                                    const ms = (realDur && isFinite(realDur) && realDur > 0.5)
+                                        ? realDur * 1000 + 300
+                                        : estimateSpeechDuration(answerText);
+                                    _endTimer = setTimeout(fireEnd, ms);
+                                };
+                                tracker.onerror = () => {
+                                    _endTimer = setTimeout(fireEnd, estimateSpeechDuration(answerText));
+                                };
+                            }
                         }
                     } catch (e) {
                         console.warn("TTS 合成失败:", e);
