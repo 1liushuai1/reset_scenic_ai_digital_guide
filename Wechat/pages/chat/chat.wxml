@@ -1,0 +1,95 @@
+<!-- ═══════════════════════════════════════════════════════
+   聊天页 · 微信风格布局
+   AI：🤖头像左 → 气泡右
+   用户：气泡左 ← 👤头像右
+   ═══════════════════════════════════════════════════════ -->
+<view class="chat-container">
+  <!-- 顶部 -->
+  <view class="top-bar">
+    <image class="top-avatar" src="/images/icons/guide-avatar.png" mode="aspectFill" />
+    <view class="top-info">
+      <text class="top-name">灵山AI导游</text>
+      <text class="top-status">在线 · 有问必答</text>
+    </view>
+    <view class="top-new" bindtap="newSession">新对话</view>
+  </view>
+
+  <!-- 消息区 -->
+  <scroll-view id="msgScroll" scroll-y scroll-with-animation
+    scroll-into-view="{{scrollToView}}" enhanced show-scrollbar="{{false}}"
+    class="msg-area">
+
+    <!-- 欢迎 -->
+    <view class="welcome" wx:if="{{messages.length === 0}}">
+      <image class="welcome-pic" src="/images/hero-bg.png" mode="aspectFill" />
+      <text class="welcome-title">您好，我是灵山AI导游</text>
+      <text class="welcome-sub">历史文化 · 景点讲解 · 路线推荐 · 票务信息</text>
+      <view class="welcome-chips">
+        <view class="chip" wx:for="{{quickQuestions}}" wx:key="*this"
+          bindtap="sendQuick" data-q="{{item}}">{{item}}</view>
+      </view>
+    </view>
+
+    <!-- 消息 -->
+    <block wx:for="{{messages}}" wx:key="id">
+      <!-- AI 消息：头像左 + 气泡右 -->
+      <view class="msg-row msg-ai fade-in" wx:if="{{item.role === 'assistant'}}" id="msg-{{item.id}}">
+        <image class="msg-avatar" src="/images/icons/guide-avatar.png" mode="aspectFill" />
+        <view class="msg-main">
+          <view class="bubble bubble-ai">
+            <text wx:if="{{!item.typing}}" class="bubble-text">{{item.content}}</text>
+            <view wx:if="{{item.typing}}" class="typing-dots">
+              <view class="dot"></view><view class="dot"></view><view class="dot"></view>
+            </view>
+          </view>
+          <!-- 操作栏 -->
+          <view class="msg-tools" wx:if="{{!item.typing && item.content}}">
+            <view class="tool" bindtap="playTTS" data-id="{{item.id}}" data-text="{{item.content}}">
+              <text>{{item.isPlaying ? '⏸' : '🔊'}}</text>
+            </view>
+            <view class="tool" bindtap="copyText" data-text="{{item.content}}">📋</view>
+            <view class="tool {{item.feedback==='like'?'on':''}}" bindtap="sendFeedback" data-id="{{item.interactionId}}" data-feedback="like">👍</view>
+            <view class="tool {{item.feedback==='dislike'?'on':''}}" bindtap="sendFeedback" data-id="{{item.interactionId}}" data-feedback="dislike">👎</view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 用户消息：气泡左 + 头像右 -->
+      <view class="msg-row msg-me fade-in" wx:if="{{item.role === 'user'}}" id="msg-{{item.id}}">
+        <view class="msg-main">
+          <view class="bubble bubble-me">
+            <text class="bubble-text">{{item.content}}</text>
+          </view>
+        </view>
+        <image class="msg-avatar" src="/images/icons/user-avatar.png" mode="aspectFill" />
+      </view>
+    </block>
+  </scroll-view>
+
+  <!-- 输入区 -->
+  <view class="input-bar safe-bottom">
+    <!-- 语音 -->
+    <view class="voice-row" wx:if="{{inputMode === 'voice'}}">
+      <text class="voice-cancel" bindtap="switchInputMode" data-mode="text">键盘</text>
+      <view class="hold-btn {{isRecording?'recording':''}}"
+        bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="cancelRecord">
+        {{isRecording ? '松开 发送' : '按住 说话'}}
+      </view>
+      <text class="voice-cancel" bindtap="cancelVoice">取消</text>
+    </view>
+    <!-- 键盘 -->
+    <view class="text-row" wx:else>
+      <view class="mic-icon" bindtap="switchInputMode" data-mode="voice">🎤</view>
+      <input class="text-input" value="{{inputText}}" placeholder="输入您的问题…"
+        confirm-type="send" bindinput="onInput" bindconfirm="sendText"
+        adjust-position="{{true}}" cursor-spacing="16" />
+      <view class="send {{inputText?'on':''}}" bindtap="sendText">发送</view>
+    </view>
+  </view>
+
+  <!-- 录音浮层 -->
+  <view class="recording-mask" wx:if="{{showRecordOverlay}}">
+    <view class="rec-wave"><view class="wbar" wx:for="{{7}}" wx:key="*this" style="animation-delay:{{item*0.1}}s;height:{{recordWaveHeight}}rpx;"></view></view>
+    <text class="rec-tip">正在聆听…</text>
+  </view>
+</view>

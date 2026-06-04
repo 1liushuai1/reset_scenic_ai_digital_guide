@@ -1,0 +1,26 @@
+/* ═══════════════════════════════════════════════════════
+   聊天记录列表样式
+   ═══════════════════════════════════════════════════════ */
+
+.page-container { min-height: 100vh; background: var(--bg); padding: 16rpx 24rpx; }
+
+.session-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 24rpx; margin-bottom: 12rpx;
+}
+.session-item:active { background: var(--bg); }
+.session-left { display: flex; align-items: flex-start; gap: 16rpx; flex: 1; min-width: 0; }
+.session-icon {
+  width: 72rpx; height: 72rpx; border-radius: var(--radius);
+  background: var(--primary-bg); display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 36rpx;
+}
+.session-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8rpx; }
+.session-text { font-size: 28rpx; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-meta { display: flex; align-items: center; gap: 16rpx; }
+.session-time { font-size: 22rpx; color: var(--text-hint); }
+.session-count{ font-size: 22rpx; color: var(--text-hint); }
+.session-badge { font-size: 20rpx; padding: 2rpx 10rpx; border-radius: var(--radius-full); }
+.session-badge.active { background: #EAF5EF; color: var(--success); }
+.session-badge.ended  { background: var(--bg); color: var(--text-hint); }
+.session-arrow { font-size: 32rpx; color: var(--border); }

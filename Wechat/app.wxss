@@ -1,0 +1,174 @@
+/* ═══════════════════════════════════════════════════════
+   灵山胜境 · AI 数字人导游 — 全局样式
+   设计基调：禅意东方 · 山水自然 · 沉稳雅致
+   ═══════════════════════════════════════════════════════ */
+
+page {
+  /* === 主色调：灵山梵宫金顶 + 太湖蓝 === */
+  --primary: #1B4758;
+  --primary-dark: #0D2E3B;
+  --primary-light: #3A7188;
+  --primary-bg: #EDF3F6;
+
+  /* === 强调色：梵宫金 === */
+  --gold: #B8955A;
+  --gold-light: #F6F0E4;
+  --gold-dark: #9A7A3E;
+
+  /* === 中性色 === */
+  --white: #FFFFFF;
+  --bg: #F7F5F2;
+  --bg-warm: #FAF8F5;
+  --card: #FFFFFF;
+  --border: #E8E3DA;
+  --border-light: #F0EDE6;
+
+  /* === 文字色 === */
+  --text: #2C2416;
+  --text-secondary: #6B6152;
+  --text-hint: #A0998C;
+
+  /* === 功能色 === */
+  --success: #4A9C6C;
+  --danger: #C45C4A;
+  --warning: #C4944A;
+
+  /* === 阴影 === */
+  --shadow-card: 0 2rpx 12rpx rgba(44,36,22,0.06);
+  --shadow-elevated: 0 8rpx 30rpx rgba(44,36,22,0.10);
+
+  /* === 圆角 === */
+  --radius: 10rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 24rpx;
+  --radius-full: 999rpx;
+
+  /* === 基础 === */
+  font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 28rpx;
+  color: var(--text);
+  background: var(--bg);
+  box-sizing: border-box;
+  line-height: 1.65;
+}
+
+/* ========== 布局工具 ========== */
+.flex        { display: flex; }
+.flex-center { display: flex; align-items: center; justify-content: center; }
+.flex-between{ display: flex; align-items: center; justify-content: space-between; }
+.flex-col    { display: flex; flex-direction: column; }
+.flex-1      { flex: 1; }
+.gap-8        { gap: 8rpx; }
+.gap-12       { gap: 12rpx; }
+.gap-16       { gap: 16rpx; }
+.gap-20       { gap: 20rpx; }
+.gap-24       { gap: 24rpx; }
+
+/* ========== 间距 ========== */
+.mt-8  { margin-top: 8rpx; }
+.mt-12 { margin-top: 12rpx; }
+.mt-16 { margin-top: 16rpx; }
+.mt-20 { margin-top: 20rpx; }
+.mt-24 { margin-top: 24rpx; }
+.mt-32 { margin-top: 32rpx; }
+.mb-8  { margin-bottom: 8rpx; }
+.mb-12 { margin-bottom: 12rpx; }
+.mb-16 { margin-bottom: 16rpx; }
+.mb-24 { margin-bottom: 24rpx; }
+.p-16  { padding: 16rpx; }
+.p-20  { padding: 20rpx; }
+.p-24  { padding: 24rpx; }
+.p-32  { padding: 32rpx; }
+.px-24 { padding-left: 24rpx; padding-right: 24rpx; }
+.px-32 { padding-left: 32rpx; padding-right: 32rpx; }
+.py-12 { padding-top: 12rpx; padding-bottom: 12rpx; }
+.py-16 { padding-top: 16rpx; padding-bottom: 16rpx; }
+.py-24 { padding-top: 24rpx; padding-bottom: 24rpx; }
+
+/* ========== 文字 ========== */
+.text-xs    { font-size: 22rpx; }
+.text-sm    { font-size: 24rpx; }
+.text-base  { font-size: 28rpx; }
+.text-lg    { font-size: 32rpx; }
+.text-xl    { font-size: 36rpx; }
+.text-2xl   { font-size: 44rpx; }
+.font-medium{ font-weight: 500; }
+.font-bold  { font-weight: 700; }
+.text-primary { color: var(--primary); }
+.text-gold    { color: var(--gold); }
+.text-hint    { color: var(--text-hint); }
+.text-secondary { color: var(--text-secondary); }
+.text-center  { text-align: center; }
+
+/* ========== 卡片 ========== */
+.card           { background: var(--card); border-radius: var(--radius-md); box-shadow: var(--shadow-card); overflow: hidden; }
+.card-flat       { background: var(--card); border-radius: var(--radius-md); border: 1rpx solid var(--border); }
+
+/* ========== 按钮 ========== */
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius); font-weight: 500; font-size: 28rpx;
+  padding: 18rpx 36rpx; border: none; outline: none;
+  transition: opacity 0.2s;
+}
+.btn::after { border: none; }
+.btn:active { opacity: 0.8; }
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  box-shadow: 0 4rpx 16rpx rgba(27,71,88,0.25);
+}
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: var(--white);
+}
+.btn-outline {
+  background: var(--white);
+  color: var(--primary);
+  border: 2rpx solid var(--primary);
+}
+.btn-outline:active { background: var(--primary-bg); }
+.btn-sm  { padding: 10rpx 22rpx; font-size: 24rpx; }
+.btn-lg  { padding: 24rpx 60rpx; font-size: 32rpx; }
+.btn-block { width: 100%; }
+.btn-disabled { opacity: 0.4; pointer-events: none; }
+
+/* ========== 输入框 ========== */
+.input {
+  width: 100%; height: 92rpx; padding: 0 24rpx;
+  background: var(--bg); border: 2rpx solid var(--border);
+  border-radius: var(--radius); font-size: 28rpx; color: var(--text);
+  box-sizing: border-box;
+}
+.input:focus { border-color: var(--primary-light); background: var(--white); }
+.input-placeholder { color: var(--text-hint); }
+
+/* ========== 空状态 ========== */
+.empty-state { display: flex; flex-direction: column; align-items: center; padding: 120rpx 40rpx; }
+.empty-icon  { width: 120rpx; height: 120rpx; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; margin-bottom: 24rpx; }
+.empty-icon image { width: 60rpx; height: 60rpx; }
+.empty-text  { font-size: 28rpx; color: var(--text-hint); }
+
+/* ========== 动画 ========== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in { animation: fadeUp 0.4s ease-out; }
+
+/* ========== 安全区 ========== */
+.safe-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ========== 标签 ========== */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 4rpx 14rpx; border-radius: var(--radius-full);
+  font-size: 20rpx; font-weight: 500;
+}
+.tag-gold  { background: var(--gold-light); color: var(--gold-dark); }
+.tag-blue  { background: var(--primary-bg); color: var(--primary); }
+.tag-green { background: #EAF5EF; color: var(--success); }

@@ -1,0 +1,47 @@
+/* ═══════════════════════════════════════════════════════
+   个人中心样式
+   ═══════════════════════════════════════════════════════ */
+
+.page-container { min-height: 100vh; background: var(--bg); }
+
+/* ===== 自定义导航 ===== */
+.profile-nav {
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+.nav-top { display: flex; align-items: center; justify-content: center; height: 88rpx; padding: 0 24rpx; }
+.nav-title{ font-size: 34rpx; font-weight: 600; color: #fff; }
+
+/* ===== 用户卡片 ===== */
+.user-card {
+  margin: -20rpx 24rpx 24rpx; border-radius: var(--radius-lg); background: var(--white);
+  box-shadow: var(--shadow-elevated); overflow: hidden;
+}
+.user-main { display: flex; align-items: center; padding: 36rpx 28rpx; gap: 20rpx; }
+.user-photo {
+  width: 100rpx; height: 100rpx; border-radius: 50%; background: var(--primary-bg);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.user-initial { font-size: 40rpx; color: var(--primary); font-weight: 700; }
+.user-info { flex: 1; }
+.user-name { font-size: 32rpx; font-weight: 600; color: var(--text); display: block; }
+.user-tag  { font-size: 24rpx; color: var(--text-hint); display: block; margin-top: 4rpx; }
+.user-arrow{ font-size: 36rpx; color: var(--text-hint); }
+
+/* ===== 菜单区域 ===== */
+.menu-section { padding: 0 24rpx; }
+.menu-group { margin-bottom: 16rpx; border-radius: var(--radius-md); overflow: hidden; background: var(--white); box-shadow: var(--shadow-card); }
+.menu-row {
+  display: flex; align-items: center; padding: 26rpx 24rpx; gap: 16rpx;
+}
+.menu-row:active { background: var(--bg); }
+.menu-icon { font-size: 36rpx; width: 48rpx; text-align: center; }
+.menu-text { flex: 1; font-size: 28rpx; color: var(--text); }
+.menu-hint { font-size: 24rpx; color: var(--text-hint); }
+.menu-arr  { font-size: 28rpx; color: var(--border); }
+.menu-split{ height: 1rpx; background: var(--border-light); margin-left: 80rpx; }
+.menu-row.logout .menu-text { color: var(--danger); }
+
+/* ===== 底部 ===== */
+.footer { display: flex; flex-direction: column; align-items: center; padding: 60rpx 0 40rpx; gap: 4rpx; }
+.footer-ver  { font-size: 22rpx; color: var(--text-hint); }
+.footer-tech { font-size: 20rpx; color: var(--border); }

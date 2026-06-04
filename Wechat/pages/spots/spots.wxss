@@ -1,0 +1,35 @@
+/* ═══════════════════════════════════════════════════════
+   景点导览样式
+   ═══════════════════════════════════════════════════════ */
+
+.page-container { min-height: 100vh; background: var(--bg); }
+
+/* ===== 搜索 ===== */
+.search-row  { padding: 16rpx 24rpx; background: var(--white); }
+.search-box  { display: flex; align-items: center; height: 72rpx; background: var(--bg); border-radius: var(--radius-full); padding: 0 24rpx; gap: 12rpx; }
+.search-icon { font-size: 28rpx; color: var(--text-hint); }
+.search-input{ flex: 1; font-size: 26rpx; }
+
+/* ===== 分类标签 ===== */
+.tab-row   { white-space: nowrap; padding: 16rpx 24rpx; background: var(--white); border-bottom: 1rpx solid var(--border-light); }
+.tab-item  {
+  display: inline-block; padding: 12rpx 28rpx; margin-right: 12rpx;
+  border-radius: var(--radius-full); font-size: 24rpx; color: var(--text-secondary);
+  background: var(--bg); transition: all 0.2s;
+}
+.tab-item.on { background: var(--primary); color: #fff; }
+
+/* ===== 卡片列表 ===== */
+.list-scroll { padding: 16rpx 24rpx; flex: 1; height: calc(100vh - 230rpx); }
+
+.spot-card { margin-bottom: 20rpx; overflow: hidden; }
+.spot-card:active { opacity: 0.95; }
+.spot-photo { width: 100%; height: 360rpx; }
+.spot-body  { padding: 20rpx 24rpx 24rpx; }
+.spot-top   { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10rpx; }
+.spot-name  { font-size: 30rpx; font-weight: 700; color: var(--text); }
+.spot-rating{ font-size: 24rpx; color: var(--gold); }
+.spot-desc  { font-size: 24rpx; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14rpx; }
+.spot-tags  { display: flex; flex-wrap: wrap; gap: 8rpx; }
+
+.bottom-spacer { height: 100rpx; }

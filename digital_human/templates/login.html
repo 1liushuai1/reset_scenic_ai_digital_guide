@@ -67,25 +67,21 @@
     }
 
     .brand-logo-square {
-      width: 60px;
-      height: 90px;
-      background: #dd0000;
+      width: 56px;
+      height: 92px;
+      background: transparent;
       border-radius: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid #fff;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+      border: none; /* 移除容器额外白边框，使用图片自带白边 */
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
     }
-
-    .brand-logo-text {
-      color: #fff;
-      font-size: 32px;
-      font-weight: normal;
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      font-family: "KaiTi", "STKaiti", serif;
-      letter-spacing: 2px;
+    .brand-logo-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain; /* 保留原图自带白边，完整显示印章 */
     }
 
     .brand-text-group {
@@ -311,7 +307,7 @@
     <div class="brand-panel">
       <div class="brand-content">
         <div class="brand-logo-square">
-          <span class="brand-logo-text">山川</span>
+          <img src="/static/篆书灵山.png" alt="灵山篆书印章">
         </div>
         <div class="brand-text-group">
           <span>旅 智</span>
@@ -386,8 +382,6 @@
         <label class="remember-me"><input type="checkbox"> 记住我</label>
         <div class="form-links">
           <a href="/register">注册账号</a>
-          <span>|</span>
-          <a href="#">忘记密码</a>
         </div>
       </div>
     </div>

@@ -1,0 +1,55 @@
+<!-- ═══════════════════════════════════════════════════════
+   个人中心
+   ═══════════════════════════════════════════════════════ -->
+<view class="page-container">
+  <!-- 导航 -->
+  <view class="profile-nav" style="padding-top: {{statusBarHeight}}px;">
+    <view class="nav-top"><text class="nav-title">我的</text></view>
+  </view>
+
+  <!-- 用户卡片 -->
+  <view class="user-card" bindtap="{{isLoggedIn ? '' : 'goToLogin'}}">
+    <view class="user-main">
+      <view class="user-photo">
+        <text class="user-initial">{{isLoggedIn ? userInitial : '游'}}</text>
+      </view>
+      <view class="user-info">
+        <text class="user-name">{{isLoggedIn ? userPhone : '登录/注册'}}</text>
+        <text class="user-tag">{{isLoggedIn ? '灵山胜境游客' : '登录后享受完整服务'}}</text>
+      </view>
+      <text class="user-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 菜单 -->
+  <view class="menu-section">
+    <view class="menu-group">
+      <view class="menu-row" bindtap="goToHistory">
+        <text class="menu-icon">💬</text><text class="menu-text">聊天记录</text><text class="menu-arr">›</text>
+      </view>
+      <view class="menu-split"></view>
+      <view class="menu-row" bindtap="goToSpots">
+        <text class="menu-icon">🏞️</text><text class="menu-text">景点导览</text><text class="menu-arr">›</text>
+      </view>
+    </view>
+    <view class="menu-group">
+      <view class="menu-row" bindtap="goToAbout">
+        <text class="menu-icon">ℹ️</text><text class="menu-text">关于灵山</text><text class="menu-arr">›</text>
+      </view>
+      <view class="menu-split"></view>
+      <view class="menu-row" bindtap="clearCache">
+        <text class="menu-icon">🧹</text><text class="menu-text">清除缓存</text><text class="menu-hint">{{cacheSize}}</text><text class="menu-arr">›</text>
+      </view>
+    </view>
+    <view class="menu-group" wx:if="{{isLoggedIn}}">
+      <view class="menu-row logout" bindtap="handleLogout">
+        <text class="menu-icon">🚪</text><text class="menu-text">退出登录</text><text class="menu-arr">›</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer">
+    <text class="footer-ver">灵山胜境 AI 导游 v1.0</text>
+    <text class="footer-tech">DeepSeek · FunASR · Edge-TTS</text>
+  </view>
+</view>

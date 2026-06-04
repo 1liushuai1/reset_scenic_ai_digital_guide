@@ -427,5 +427,6 @@ if __name__ == '__main__':
     print(f"FunASR 状态: {'✓ 可用' if FUNASR_AVAILABLE else '✗ 不可用'}")
     print(f"ffmpeg 状态: {'✓ 可用' if FFMPEG_PATH and os.path.exists(FFMPEG_PATH) else '✗ 不可用'}")
     print(f"访问地址: http://127.0.0.1:5000")
+    print(f"局域网地址: http://0.0.0.0:5000")
     print("=" * 60)
-    app.run(debug=True, host='127.0.0.1', port=5000)
+    app.run(debug=True, host='0.0.0.0', port=5000)

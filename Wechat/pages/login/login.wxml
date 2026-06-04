@@ -1,0 +1,75 @@
+<!-- ═══════════════════════════════════════════════════════
+  登录页面
+  ═══════════════════════════════════════════════════════ -->
+<view class="page-container">
+  <!-- Logo 区域 -->
+  <view class="logo-section">
+    <view class="logo-circle">
+      <text class="logo-emoji">🏯</text>
+    </view>
+    <text class="app-name">灵山AI导游</text>
+    <text class="app-slogan">智慧导览 · 随行伴游</text>
+  </view>
+
+  <!-- 登录表单 -->
+  <view class="form-section">
+    <view class="form-card card">
+      <view class="input-group">
+        <view class="input-label">手机号</view>
+        <input
+          class="input phone-input"
+          type="number"
+          maxlength="11"
+          placeholder="请输入手机号"
+          placeholder-class="input-placeholder"
+          value="{{telephone}}"
+          bindinput="onPhoneInput"
+        />
+      </view>
+      <view class="input-group">
+        <view class="input-label">密码</view>
+        <input
+          class="input"
+          type="password"
+          password="{{showPassword ? false : true}}"
+          maxlength="20"
+          placeholder="请输入密码"
+          placeholder-class="input-placeholder"
+          value="{{password}}"
+          bindinput="onPasswordInput"
+        />
+        <view class="pwd-toggle" bindtap="togglePassword">
+          <text>{{showPassword ? '🙈' : '👁️'}}</text>
+        </view>
+      </view>
+
+      <button
+        class="btn btn-primary btn-block btn-lg login-btn {{canSubmit ? '' : 'btn-disabled'}}"
+        bindtap="handleLogin"
+        loading="{{isLoading}}"
+        disabled="{{!canSubmit || isLoading}}"
+      >
+        {{isLoading ? '登录中...' : '登 录'}}
+      </button>
+    </view>
+
+    <!-- 底部链接 -->
+    <view class="form-footer">
+      <text class="footer-link" bindtap="goToRegister">还没有账号？立即注册</text>
+    </view>
+  </view>
+
+  <!-- 游客模式 -->
+  <view class="guest-section">
+    <view class="guest-divider">
+      <view class="divider-line"></view>
+      <text class="divider-text">游客模式</text>
+      <view class="divider-line"></view>
+    </view>
+    <view class="guest-btn" bindtap="goAsGuest">
+      <text class="guest-icon">🚶</text>
+      <text>以游客身份进入</text>
+      <text class="guest-desc">部分功能受限</text>
+    </view>
+  </view>
+</view>

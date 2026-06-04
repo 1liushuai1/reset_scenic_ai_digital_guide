@@ -1,0 +1,135 @@
+/* ═══════════════════════════════════════════════════════
+   聊天页样式 · 微信风格
+   ═══════════════════════════════════════════════════════ */
+
+   .chat-container { display:flex; flex-direction:column; height:100vh; background:#EDEDED; }
+
+   /* ===== 顶部栏 ===== */
+   .top-bar {
+     display:flex; align-items:center; gap:16rpx; flex-shrink:0;
+     padding:16rpx 24rpx; background:#EDEDED;
+     border-bottom:1rpx solid #D9D9D9;
+   }
+   .top-avatar { width:72rpx; height:72rpx; border-radius:8rpx; flex-shrink:0; }
+   .top-info   { flex:1; display:flex; flex-direction:column; }
+   .top-name   { font-size:30rpx; font-weight:600; color:#191919; }
+   .top-status { font-size:22rpx; color:#999; margin-top:2rpx; }
+   .top-new {
+     font-size:24rpx; color:#576B95; padding:10rpx 18rpx;
+     background:#fff; border-radius:8rpx; border:1rpx solid #E5E5E5;
+   }
+   .top-new:active { background:#E5E5E5; }
+   
+   /* ===== 消息区（flex:1 自动撑满剩余空间，不会遮挡输入框） ===== */
+   .msg-area { flex:1; padding:16rpx 24rpx; overflow:hidden; }
+   
+   /* 欢迎 */
+   .welcome { display:flex; flex-direction:column; align-items:center; padding:80rpx 32rpx 20rpx; }
+   .welcome-pic { width:120rpx; height:120rpx; border-radius:16rpx; margin-bottom:24rpx; }
+   .welcome-title{ font-size:36rpx; font-weight:700; color:#191919; margin-bottom:8rpx; }
+   .welcome-sub  { font-size:26rpx; color:#999; margin-bottom:32rpx; }
+   .welcome-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:14rpx; }
+   .chip {
+     padding:14rpx 24rpx; background:#fff; border:1rpx solid #E5E5E5;
+     border-radius:8rpx; font-size:24rpx; color:#576B95;
+   }
+   .chip:active { background:#E5E5E5; }
+   
+   /* ===== 消息行 ===== */
+   .msg-row   { display:flex; align-items:flex-start; margin-bottom:24rpx; }
+   .msg-ai    { flex-direction:row; }                        /* AI：头像左，气泡右 */
+   .msg-me    { flex-direction:row; justify-content:flex-end; } /* 用户：整行靠右 */
+   
+   .msg-avatar {
+     width:68rpx; height:68rpx; border-radius:8rpx; flex-shrink:0;
+   }
+   .msg-ai  .msg-avatar { margin-right:14rpx; }
+   /* 修复：用户头像太靠右 → 把 margin-left 从8rpx改成4rpx */
+   .msg-me  .msg-avatar { margin-left:4rpx; order:1; }
+   
+   .msg-main  { max-width:72%; display:flex; flex-direction:column; }
+   /* 修复：去掉右边多余 padding，整体再往左收一点 */
+   .msg-me .msg-main { align-items:flex-end; padding-right:0; }
+   
+   /* ===== 气泡 ===== */
+   .bubble {
+     padding:18rpx 22rpx; border-radius:8rpx; font-size:28rpx;
+     line-height:1.65; word-break:break-all; position:relative;
+   }
+   /* AI 气泡：白底 + 左下小三角 */
+   .bubble-ai {
+     background:#fff; color:#191919;
+     border-bottom-left-radius:2rpx;
+   }
+   /* 用户气泡：绿色（微信绿）+ 右下小三角 */
+   .bubble-me {
+     background:#95EC69; color:#191919;
+     border-bottom-right-radius:2rpx;
+   }
+   .bubble-text { white-space:pre-wrap; }
+   
+   /* 打字动画 */
+   .typing-dots { display:flex; align-items:center; gap:8rpx; padding:6rpx 0; }
+   .typing-dots .dot {
+     width:12rpx; height:12rpx; border-radius:50%; background:#B0B0B0;
+     animation:dotBounce 1.4s infinite ease-in-out both;
+   }
+   .typing-dots .dot:nth-child(1) { animation-delay:-0.32s; }
+   .typing-dots .dot:nth-child(2) { animation-delay:-0.16s; }
+   @keyframes dotBounce {
+     0%,80%,100% { transform:scale(0.4); opacity:0.3; }
+     40% { transform:scale(1); opacity:1; }
+   }
+   
+   /* ===== 消息操作 ===== */
+   .msg-tools { display:flex; align-items:center; gap:6rpx; margin-top:8rpx; padding:0 4rpx; }
+   .tool {
+     padding:6rpx 12rpx; border-radius:6rpx; background:transparent;
+     font-size:22rpx; color:#999;
+   }
+   .tool:active { background:rgba(0,0,0,0.05); }
+   .tool.on { color:#576B95; }
+   
+   /* ===== 输入区 ===== */
+   .input-bar { background:#F7F7F7; border-top:1rpx solid #D9D9D9; }
+   .text-row { display:flex; align-items:center; padding:14rpx 20rpx; gap:14rpx; }
+   .mic-icon {
+     width:64rpx; height:64rpx; border-radius:50%; background:#fff;
+     display:flex; align-items:center; justify-content:center; flex-shrink:0;
+     font-size:32rpx;
+   }
+   .text-input {
+     flex:1; height:68rpx; padding:0 18rpx; background:#fff;
+     border-radius:8rpx; font-size:28rpx;
+   }
+   .send {
+     padding:0 28rpx; height:64rpx; display:flex; align-items:center; justify-content:center;
+     border-radius:8rpx; background:#E5E5E5; color:#999; font-size:26rpx; font-weight:500;
+     flex-shrink:0; transition:all .2s;
+   }
+   .send.on { background:#576B95; color:#fff; }
+   
+   /* 语音 */
+   .voice-row { display:flex; align-items:center; padding:14rpx 20rpx; gap:16rpx; }
+   .voice-cancel { font-size:26rpx; color:#999; flex-shrink:0; }
+   .hold-btn {
+     flex:1; height:80rpx; border-radius:8rpx; background:#fff;
+     border:2rpx solid #E5E5E5; display:flex; align-items:center;
+     justify-content:center; font-size:28rpx; color:#191919;
+   }
+   .hold-btn.recording { background:#F35C5C; border-color:#F35C5C; color:#fff; }
+   
+   /* 录音浮层 */
+   .recording-mask {
+     position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+     z-index:999; background:rgba(0,0,0,0.75); border-radius:24rpx;
+     padding:48rpx 64rpx; backdrop-filter:blur(12rpx);
+     display:flex; flex-direction:column; align-items:center;
+   }
+   .rec-wave { display:flex; align-items:center; gap:6rpx; height:80rpx; }
+   .wbar {
+     width:6rpx; border-radius:3rpx; background:#95EC69;
+     animation:waveAnim 0.7s ease-in-out infinite alternate;
+   }
+   @keyframes waveAnim { from{height:16rpx;} to{height:80rpx;} }
+   .rec-tip { font-size:26rpx; color:rgba(255,255,255,0.85); margin-top:24rpx; }

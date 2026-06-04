@@ -1,0 +1,28 @@
+/* ═══════════════════════════════════════════════════════
+   聊天详情样式 · 微信风格
+   ═══════════════════════════════════════════════════════ */
+
+.page-container { min-height:100vh; background:#EDEDED; }
+.msg-scroll { height:100vh; padding:16rpx 24rpx; box-sizing:border-box; }
+
+/* 消息行 */
+.msg-row { display:flex; align-items:flex-start; margin-bottom:24rpx; }
+.msg-ai  { flex-direction:row; }
+.msg-me  { flex-direction:row; justify-content:flex-end; }
+
+.msg-avatar { width:68rpx; height:68rpx; border-radius:8rpx; flex-shrink:0; }
+.msg-ai .msg-avatar { margin-right:14rpx; }
+.msg-me .msg-avatar { margin-left:14rpx; order:1; }
+
+.msg-main { max-width:72%; display:flex; flex-direction:column; }
+.msg-me .msg-main { align-items:flex-end; padding-right:4rpx; }
+
+/* 气泡 */
+.bubble { padding:18rpx 22rpx; border-radius:8rpx; font-size:27rpx; line-height:1.65; word-break:break-all; }
+.bubble-ai  { background:#fff; color:#191919; border-bottom-left-radius:2rpx; }
+.bubble-me  { background:#95EC69; color:#191919; border-bottom-right-radius:2rpx; }
+.bubble-text { white-space:pre-wrap; }
+
+.msg-time { font-size:20rpx; color:#B0B0B0; margin-top:6rpx; padding:0 4rpx; }
+
+.bottom-spacer { height:60rpx; }

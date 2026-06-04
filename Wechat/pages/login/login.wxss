@@ -1,0 +1,33 @@
+/* ═══════════════════════════════════════════════════════
+   登录页样式
+   ═══════════════════════════════════════════════════════ */
+
+.page-container { min-height: 100vh; background: var(--bg-warm); padding: 0 40rpx; }
+
+/* Logo */
+.logo-section { display:flex; flex-direction:column; align-items:center; padding:120rpx 0 56rpx; }
+.logo-circle { width:140rpx; height:140rpx; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; margin-bottom:24rpx; box-shadow:var(--shadow-elevated); }
+.logo-emoji  { font-size:68rpx; }
+.app-name    { font-size:42rpx; font-weight:700; color:var(--text); letter-spacing:6rpx; }
+.app-slogan  { font-size:26rpx; color:var(--text-hint); margin-top:8rpx; }
+
+/* 表单 */
+.form-section { margin-bottom:32rpx; }
+.form-card { padding:36rpx 28rpx 32rpx; }
+.input-group { margin-bottom:24rpx; }
+.input-label { font-size:26rpx; font-weight:500; color:var(--text); margin-bottom:10rpx; display:block; }
+.pwd-toggle { position:absolute; right:20rpx; bottom:22rpx; font-size:36rpx; z-index:1; }
+.login-btn { height:96rpx; margin-top:12rpx; }
+
+.form-footer { display:flex; justify-content:center; margin-top:28rpx; font-size:26rpx; color:var(--text-hint); }
+.footer-link { color:var(--primary); }
+
+/* 游客 */
+.guest-section { margin-top:60rpx; }
+.guest-divider { display:flex; align-items:center; gap:16rpx; margin-bottom:20rpx; }
+.divider-line { flex:1; height:1rpx; background:var(--border); }
+.divider-text { font-size:24rpx; color:var(--text-hint); }
+.guest-btn { display:flex; flex-direction:column; align-items:center; padding:28rpx; border:2rpx dashed var(--border); border-radius:var(--radius-md); gap:4rpx; }
+.guest-btn:active { background:var(--bg); }
+.guest-icon { font-size:40rpx; }
+.guest-desc { font-size:22rpx; color:var(--text-hint); }

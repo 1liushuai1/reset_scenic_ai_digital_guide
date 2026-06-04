@@ -12,20 +12,29 @@
       margin: 0;
       padding: 0;
       box-sizing: border-box;
-      font-family: "Microsoft YaHei", sans-serif;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
     }
 
     :root {
-      --primary-color: #00f0ff;
-      --primary-dark: #0096c7;
-      --nav-solid-bg: rgba(17, 24, 39, 0.95);
-      --text-light: #ffffff;
-      --text-dark: #333333;
+      --primary: #1a5c7a;
+      --primary-light: #2d8ab5;
+      --primary-dark: #0f3d54;
+      --accent: #4facfe;
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --text: #2c3e50;
+      --text-muted: #6b7a90;
+      --border: #e6ebf2;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      --transition: 0.3s ease;
     }
 
     body {
-      background: #f0f2f5;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
+      line-height: 1.6;
     }
 
     /* 导航栏 */
@@ -34,13 +43,13 @@
       top: 0;
       left: 0;
       width: 100%;
-      background: var(--nav-solid-bg);
-      backdrop-filter: blur(12px);
+      background: var(--primary);
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 1rem 8%;
       z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
     }
 
     .nav-left {
@@ -50,243 +59,261 @@
     }
 
     .logo {
-      color: var(--text-light);
-      font-size: 1.5rem;
-      font-weight: bold;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 600;
     }
 
     .back-link {
-      color: var(--primary-color);
+      color: rgba(255,255,255,0.85);
       text-decoration: none;
       font-size: 0.95rem;
-      transition: opacity 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
     }
 
     .back-link:hover {
-      opacity: 0.8;
+      color: #fff;
     }
 
     .nav-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      color: var(--text-light);
+      gap: 16px;
+      color: rgba(255,255,255,0.9);
     }
 
     .nav-right .user-name {
-      color: var(--primary-color);
+      color: var(--accent);
       font-weight: 600;
     }
 
     .logout-btn {
-      padding: 0.5rem 1.4rem;
-      background: rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 1.3rem;
+      background: rgba(255,255,255,0.15);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 50px;
       cursor: pointer;
-      font-size: 0.95rem;
-      transition: all 0.3s ease;
+      font-size: 0.9rem;
+      transition: var(--transition);
     }
 
     .logout-btn:hover {
-      background: rgba(255, 80, 80, 0.7);
-      border-color: transparent;
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.4);
     }
 
     /* 主容器 */
-    .main-container {
+    .container {
       max-width: 900px;
-      margin: 100px auto 40px;
-      padding: 0 1.5rem;
+      margin: 110px auto 50px;
+      padding: 0 20px;
     }
 
     .page-title {
-      font-size: 1.8rem;
-      color: var(--text-dark);
-      margin-bottom: 2rem;
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
-    .page-title i {
-      color: #667eea;
+    .page-title svg {
+      color: var(--primary-light);
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
     }
 
     /* 卡片 */
     .card {
-      background: #fff;
-      border-radius: 14px;
-      padding: 2rem 2.5rem;
-      margin-bottom: 1.5rem;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
     }
 
-    .card-header {
-      font-size: 1.2rem;
+    .card:hover {
+      box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+    }
+
+    .card-title {
+      font-size: 18px;
       font-weight: 600;
-      color: var(--text-dark);
-      margin-bottom: 1.5rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid #eee;
+      margin-bottom: 20px;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .card-header i {
-      color: #667eea;
+    .card-title svg {
+      color: var(--primary-light);
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
     }
 
-    /* 头像 */
-    .avatar-section {
+    /* 头像区域 */
+    .avatar-box {
       text-align: center;
-      padding: 0.5rem 0 1rem;
+      margin-bottom: 20px;
     }
 
-    .avatar-preview {
-      width: 80px;
-      height: 80px;
+    .avatar {
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
       object-fit: cover;
-      border: 2px solid #e0e0e0;
+      border: 3px solid #e6ebf2;
     }
 
     .avatar-placeholder {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: #f0f4f8;
+      color: #b0b7c3;
+      font-size: 36px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: #f0f0f0;
-      color: #bbb;
-      font-size: 2rem;
-      border: 2px solid #e0e0e0;
+      border: 3px solid #e6ebf2;
+    }
+    .avatar-placeholder svg {
+      width: 52px;
+      height: 52px;
+      fill: currentColor;
     }
 
-    /* 信息展示行 */
-    .info-row {
+    /* 信息行 */
+    .info-item {
       display: flex;
-      align-items: center;
-      padding: 0.8rem 0;
-      border-bottom: 1px solid #f5f5f5;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
     }
 
-    .info-row:last-child {
+    .info-item:last-child {
       border-bottom: none;
     }
 
     .info-label {
       width: 100px;
-      color: #888;
-      font-size: 0.95rem;
-      flex-shrink: 0;
+      color: var(--text-muted);
+      font-weight: 500;
     }
 
     .info-value {
-      color: var(--text-dark);
-      font-size: 0.95rem;
+      color: var(--text);
       flex: 1;
     }
 
-    .info-badge {
+    .badge {
       display: inline-block;
-      padding: 2px 10px;
-      border-radius: 12px;
-      font-size: 0.8rem;
-      background: #e8f5e9;
-      color: #2e7d32;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 500;
     }
 
-    .info-badge.admin {
-      background: #fce4ec;
-      color: #c62828;
+    .badge-user {
+      background: #e6f7ff;
+      color: #1890ff;
+    }
+
+    .badge-admin {
+      background: #fff2e8;
+      color: #fa8c16;
     }
 
     /* 表单 */
     .form-group {
-      margin-bottom: 1.2rem;
+      margin-bottom: 20px;
     }
 
     .form-group label {
       display: block;
-      font-size: 0.9rem;
-      color: #666;
-      margin-bottom: 0.4rem;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-weight: 500;
+      font-size: 14px;
     }
 
-    .form-group input {
+    .form-control {
       width: 100%;
-      padding: 10px 14px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      color: #333;
+      padding: 12px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      transition: var(--transition);
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    .form-group input:focus {
-      border-color: #667eea;
-    }
-
-    .form-group input:disabled {
-      background: #f5f5f5;
-      color: #999;
+    .form-control:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(45, 138, 181, 0.1);
     }
 
     .form-hint {
-      font-size: 0.8rem;
-      color: #aaa;
-      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
     }
 
+    /* 按钮 */
     .btn {
-      padding: 10px 28px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: all 0.2s;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 15px;
       font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, #667eea, #764ba2);
+      background: var(--primary-light);
       color: #fff;
     }
 
     .btn-primary:hover {
-      opacity: 0.9;
-      transform: translateY(-1px);
+      background: var(--primary);
     }
 
     .btn-primary:disabled {
-      opacity: 0.5;
+      opacity: 0.6;
       cursor: not-allowed;
-      transform: none;
     }
 
     .btn-outline {
-      background: #fff;
-      color: #667eea;
-      border: 1px solid #667eea;
+      background: transparent;
+      color: var(--primary-light);
+      border: 1px solid var(--primary-light);
       margin-left: 10px;
     }
 
     .btn-outline:hover {
-      background: #f5f0ff;
+      background: rgba(45, 138, 181, 0.06);
     }
 
     .form-actions {
-      margin-top: 1.5rem;
+      margin-top: 24px;
       display: flex;
-      align-items: center;
+      gap: 10px;
     }
 
-    /* Toast */
+    /* 提示框 */
     .toast {
       position: fixed;
       top: 24px;
@@ -294,8 +321,8 @@
       transform: translateX(-50%);
       background: #333;
       color: #fff;
-      padding: 12px 28px;
-      border-radius: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
       font-size: 14px;
       z-index: 9999;
       opacity: 0;
@@ -308,361 +335,319 @@
     }
 
     .toast.error {
-      background: #e53935;
+      background: #f53f3f;
     }
 
     @media (max-width: 768px) {
+      .container {
+        margin-top: 90px;
+      }
+      .card {
+        padding: 22px 24px;
+      }
       .navbar {
         padding: 1rem 5%;
-      }
-
-      .card {
-        padding: 1.5rem;
-      }
-
-      .main-container {
-        margin-top: 80px;
       }
     }
   </style>
 </head>
 
 <body>
-  <!-- 导航栏 -->
+
   <nav class="navbar">
     <div class="nav-left">
-      <div class="logo">灵山景区</div>
-      <a href="/navigate" class="back-link"><i class="fa-solid fa-arrow-left"></i> 返回导航</a>
+      <div class="logo">灵山胜境</div>
+      <a href="/navigate" class="back-link"><i class="fa-solid fa-arrow-left"></i> 返回首页</a>
     </div>
     <div class="nav-right">
-      <span>欢迎，<span class="user-name" id="navUsername">用户</span></span>
+      <span><span class="user-name" id="navUsername">用户</span></span>
       <button class="logout-btn" onclick="logout()">退出登录</button>
     </div>
   </nav>
 
-  <!-- 主容器 -->
-  <div class="main-container">
-    <h2 class="page-title"><i class="fa-solid fa-id-card"></i> 个人中心</h2>
+  <div class="container">
+    <h2 class="page-title">
+      <svg t="1780561057031" class="icon" viewBox="0 0 1131 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="9847">
+        <path d="M1130.10105 436.659501l1.853743 1.467547q-0.913998-0.772393-1.853743-1.467547zM0 438.770708l3.347036-2.651882a32.183041 32.183041 0 0 0-3.347036 2.651882z" p-id="9848"></path>
+        <path d="M117.725564 995.678924c-0.296084 1.982475-0.605041 3.952077-0.875379 5.947426a29.685637 29.685637 0 0 0 0.875379-5.947426zM88.0528 1024zM58.418656 992.087296q0.32183-2.227066 0.669407-4.454132a29.608398 29.608398 0 0 0-0.669407 4.454132z" p-id="9849"></path>
+        <path d="M1074.334276 985.174379c0.373323 2.330052 0.708027 4.672978 1.042731 7.015903a30.715494 30.715494 0 0 0-1.042731-7.015903zM1014.769904 1000.480634c-0.257464-1.84087-0.527802-3.668867-0.811013-5.496864a30.715494 30.715494 0 0 0 0.811013 5.496864z" p-id="9850"></path>
+        <path d="M1074.334276 985.174379C1043.515796 791.239374 897.095833 650.226161 710.253969 593.918713c99.612949-53.114891 184.26722-166.21897 184.26722-286.712276C894.521189 133.057565 741.535885 0 566.897831 0s-327.623358 133.057565-327.623357 307.206437c0 120.493306 84.705764 233.636005 184.318712 286.712276C235.914564 650.445006 89.056911 792.436583 59.049444 987.633164q-0.347577 2.227066-0.669408 4.454132c0 0.7209-0.090113 1.454673-0.090112 2.188447a29.711383 29.711383 0 0 0 29.608398 29.711384h0.180225a29.724257 29.724257 0 0 0 28.771638-22.322157c0.270338-1.995349 0.579295-3.964951 0.875379-5.947426 32.852448-216.270036 221.277717-360.81051 449.172267-360.81051 227.637086 0 414.067006 144.257263 447.06106 360.102483 0.283211 1.827997 0.553548 3.668867 0.811013 5.496863a30.754114 30.754114 0 0 0 60.632849-7.234748c0.012873-0.386196-0.656534-5.767201-1.068477-8.097253z m-773.680307-677.980816c0-141.489522 124.342397-245.749701 266.243862-245.749701s266.243862 104.273053 266.243862 245.749701-124.355271 266.243862-266.243862 266.243862-266.243862-124.741467-266.243862-266.230988z" p-id="9851"></path>
+      </svg>
+      个人中心
+    </h2>
 
-    <!-- 基本信息卡片 -->
-    <div class="card" id="infoCard">
-      <div class="card-header"><i class="fa-solid fa-circle-user"></i> 基本信息</div>
-      <div class="avatar-section">
-        <img id="avatarImg" src="" alt="头像" class="avatar-preview" onerror="this.style.display='none';document.getElementById('avatarPlaceholder').style.display='';" onload="this.style.display='';document.getElementById('avatarPlaceholder').style.display='none';" style="display:none">
-        <span class="avatar-placeholder" id="avatarPlaceholder"><i class="fa-solid fa-user"></i></span>
+    <!-- 基本信息 -->
+    <div class="card">
+      <div class="card-title">
+        <svg t="1780561260732" class="icon" viewBox="0 0 1324 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="15156">
+          <path d="M301.438003 976.001636H75.100889a27.516304 27.516304 0 0 1-27.309414-27.309414V75.204747a27.516304 27.516304 0 0 1 27.309414-27.309414H926.864965a23.999182 23.999182 0 1 0 0-47.791474H75.100889A75.307778 75.307778 0 0 0 0 67.136057v889.624855a75.514668 75.514668 0 0 0 74.68711 67.239088h226.750893a23.999182 23.999182 0 0 0 0-47.998364zM1324.092808 67.136057A75.307778 75.307778 0 0 0 1248.991919 0.103859H1022.654804a23.999182 23.999182 0 1 0 0 47.791474h226.337115a27.516304 27.516304 0 0 1 27.309414 27.309414v873.487475a27.516304 27.516304 0 0 1-27.309414 27.309414H397.227842a23.999182 23.999182 0 1 0 0 47.998364h851.764077A75.514668 75.514668 0 0 0 1324.092808 956.760912v-889.624855z" p-id="15157"></path>
+          <path d="M635.564548 255.405503m9.723806 0l239.164264 0q9.723807 0 9.723806 9.723807l0 28.343861q0 9.723807-9.723806 9.723807l-239.164264 0q-9.723807 0-9.723806-9.723807l0-28.343861q0-9.723807 9.723806-9.723807Z" p-id="15158"></path>
+          <path d="M635.564548 356.988248m9.723806 0l496.741693 0q9.723807 0 9.723806 9.723807l0 28.343861q0 9.723807-9.723806 9.723807l-496.741693 0q-9.723807 0-9.723806-9.723807l0-28.343861q0-9.723807 9.723806-9.723807Z" p-id="15159"></path>
+          <path d="M635.564548 458.570993m9.723806 0l513.499742 0q9.723807 0 9.723807 9.723807l0 28.343861q0 9.723807-9.723807 9.723807l-513.499742 0q-9.723807 0-9.723806-9.723807l0-28.343861q0-9.723807 9.723806-9.723807Z" p-id="15160"></path>
+          <path d="M635.564548 560.153738m9.723806 0l431.5715 0q9.723807 0 9.723806 9.723807l0 28.343862q0 9.723807-9.723806 9.723806l-431.5715 0q-9.723807 0-9.723806-9.723806l0-28.343862q0-9.723807 9.723806-9.723807Z" p-id="15161"></path>
+          <path d="M635.564548 661.736483m9.723806 0l461.363588 0q9.723807 0 9.723807 9.723807l0 28.343862q0 9.723807-9.723807 9.723806l-461.363588 0q-9.723807 0-9.723806-9.723806l0-28.343862q0-9.723807 9.723806-9.723807Z" p-id="15162"></path>
+          <path d="M635.564548 763.319228m9.723806 0l73.652663 0q9.723807 0 9.723806 9.723807l0 28.343862q0 9.723807-9.723806 9.723806l-73.652663 0q-9.723807 0-9.723806-9.723806l0-28.343862q0-9.723807 9.723806-9.723807Z" p-id="15163"></path>
+          <path d="M362.263517 322.437701m-147.719104 0a147.719104 147.719104 0 1 0 295.438207 0 147.719104 147.719104 0 1 0-295.438207 0Z" p-id="15164"></path>
+          <path d="M558.601653 724.217113s-20.68895-121.857916-28.136972-142.133088a32.895431 32.895431 0 0 0-26.274967-22.550955H210.613512a32.895431 32.895431 0 0 0-26.274966 22.550955c-6.206685 20.68895-27.930083 142.133087-27.930083 142.133088a41.3779 41.3779 0 0 0 7.654911 33.10232c12.206481 17.792497 130.340386 91.858939 193.027905 91.858938s180.821424-73.859552 193.234794-91.652049A41.3779 41.3779 0 0 0 558.601653 724.217113z" p-id="15165"></path>
+        </svg>
+        基本信息
       </div>
-      <div class="info-row">
-        <span class="info-label">姓名</span>
-        <span class="info-value" id="infoRealname">--</span>
+      <div class="avatar-box">
+        <img id="avatarImg" class="avatar" style="display:none;">
+        <div class="avatar-placeholder" id="avatarPlaceholder">
+          <svg t="1780561057031" class="icon" viewBox="0 0 1131 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="9847">
+            <path d="M1130.10105 436.659501l1.853743 1.467547q-0.913998-0.772393-1.853743-1.467547zM0 438.770708l3.347036-2.651882a32.183041 32.183041 0 0 0-3.347036 2.651882z" p-id="9848"></path>
+            <path d="M117.725564 995.678924c-0.296084 1.982475-0.605041 3.952077-0.875379 5.947426a29.685637 29.685637 0 0 0 0.875379-5.947426zM88.0528 1024zM58.418656 992.087296q0.32183-2.227066 0.669407-4.454132a29.608398 29.608398 0 0 0-0.669407 4.454132z" p-id="9849"></path>
+            <path d="M1074.334276 985.174379c0.373323 2.330052 0.708027 4.672978 1.042731 7.015903a30.715494 30.715494 0 0 0-1.042731-7.015903zM1014.769904 1000.480634c-0.257464-1.84087-0.527802-3.668867-0.811013-5.496864a30.715494 30.715494 0 0 0 0.811013 5.496864z" p-id="9850"></path>
+            <path d="M1074.334276 985.174379C1043.515796 791.239374 897.095833 650.226161 710.253969 593.918713c99.612949-53.114891 184.26722-166.21897 184.26722-286.712276C894.521189 133.057565 741.535885 0 566.897831 0s-327.623358 133.057565-327.623357 307.206437c0 120.493306 84.705764 233.636005 184.318712 286.712276C235.914564 650.445006 89.056911 792.436583 59.049444 987.633164q-0.347577 2.227066-0.669408 4.454132c0 0.7209-0.090113 1.454673-0.090112 2.188447a29.711383 29.711383 0 0 0 29.608398 29.711384h0.180225a29.724257 29.724257 0 0 0 28.771638-22.322157c0.270338-1.995349 0.579295-3.964951 0.875379-5.947426 32.852448-216.270036 221.277717-360.81051 449.172267-360.81051 227.637086 0 414.067006 144.257263 447.06106 360.102483 0.283211 1.827997 0.553548 3.668867 0.811013 5.496863a30.754114 30.754114 0 0 0 60.632849-7.234748c0.012873-0.386196-0.656534-5.767201-1.068477-8.097253z m-773.680307-677.980816c0-141.489522 124.342397-245.749701 266.243862-245.749701s266.243862 104.273053 266.243862 245.749701-124.355271 266.243862-266.243862 266.243862-266.243862-124.741467-266.243862-266.230988z" p-id="9851"></path>
+          </svg>
+        </div>
       </div>
-      <div class="info-row">
-        <span class="info-label">手机号</span>
-        <span class="info-value" id="infoTelephone">--</span>
+
+      <div class="info-item">
+        <div class="info-label">姓名</div>
+        <div class="info-value" id="infoRealname">--</div>
       </div>
-      <div class="info-row">
-        <span class="info-label">邮箱</span>
-        <span class="info-value" id="infoEmail">未设置</span>
+      <div class="info-item">
+        <div class="info-label">手机号</div>
+        <div class="info-value" id="infoTelephone">--</div>
       </div>
-      <div class="info-row">
-        <span class="info-label">身份</span>
-        <span class="info-value" id="infoRole">--</span>
+      <div class="info-item">
+        <div class="info-label">邮箱</div>
+        <div class="info-value" id="infoEmail">未设置</div>
+      </div>
+      <div class="info-item">
+        <div class="info-label">身份</div>
+        <div class="info-value" id="infoRole">--</div>
       </div>
     </div>
 
-    <!-- 编辑资料卡片 -->
+    <!-- 编辑资料 -->
     <div class="card">
-      <div class="card-header"><i class="fa-solid fa-pen-to-square"></i> 编辑资料</div>
+      <div class="card-title"><i class="fa-solid fa-pen-to-square"></i> 编辑资料</div>
       <div class="form-group">
-        <label>头像</label>
-        <input type="file" id="editAvatar" accept="image/*" style="padding:8px 0;">
-        <div class="form-hint">支持 JPG、PNG，正方形最佳</div>
+        <label>头像上传</label>
+        <input type="file" id="editAvatar" accept="image/*" class="form-control">
+        <div class="form-hint">支持 JPG / PNG，建议正方形</div>
       </div>
       <div class="form-group">
         <label>姓名</label>
-        <input type="text" id="editRealname" placeholder="请输入姓名" maxlength="150">
+        <input type="text" id="editRealname" class="form-control" placeholder="请输入您的姓名">
       </div>
       <div class="form-group">
         <label>邮箱</label>
-        <input type="email" id="editEmail" placeholder="请输入邮箱（选填）">
+        <input type="email" id="editEmail" class="form-control" placeholder="请输入邮箱（选填）">
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()">保存修改</button>
-        <button class="btn btn-outline" onclick="resetProfileForm()">取消</button>
+        <button class="btn btn-primary" id="saveProfileBtn" onclick="saveProfile()">
+          <i class="fa-solid fa-save"></i> 保存修改
+        </button>
+
       </div>
     </div>
 
-    <!-- 修改密码卡片 -->
+    <!-- 修改密码 -->
     <div class="card">
-      <div class="card-header"><i class="fa-solid fa-lock"></i> 修改密码</div>
+      <div class="card-title">
+        <svg t="1780561318176" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="19848">
+          <path d="M819.2 1004.8H204.8c-64 0-108.8-57.6-108.8-121.6V576c0-70.4 44.8-128 108.8-128V358.4C204.8 172.8 339.2 19.2 512 19.2c172.8 0 307.2 153.6 307.2 339.2 0 19.2-12.8 32-25.6 32s-25.6-12.8-25.6-32c0-153.6-115.2-275.2-249.6-275.2-140.8 0-249.6 121.6-249.6 275.2V448h556.8c64 0 108.8 57.6 108.8 121.6v307.2c-6.4 76.8-51.2 128-115.2 128z m57.6-428.8c0-32-25.6-64-57.6-64H204.8c-32 0-57.6 25.6-57.6 64v307.2c0 32 25.6 64 57.6 64h614.4c32 0 57.6-25.6 57.6-64V576z m-339.2 179.2v96c0 19.2-12.8 32-25.6 32s-25.6-12.8-25.6-32v-96c-32-12.8-57.6-44.8-57.6-83.2C428.8 614.4 467.2 576 512 576c44.8 0 83.2 38.4 83.2 89.6 0 38.4-25.6 76.8-57.6 89.6zM512 633.6c-12.8 0-25.6 12.8-25.6 32s12.8 32 25.6 32 25.6-12.8 25.6-32-12.8-32-25.6-32z m0 0" p-id="19849"></path>
+        </svg>
+        修改密码
+      </div>
       <div class="form-group">
         <label>旧密码</label>
-        <input type="password" id="oldPwd" placeholder="请输入旧密码">
+        <input type="password" id="oldPwd" class="form-control" placeholder="请输入当前密码">
       </div>
       <div class="form-group">
         <label>新密码</label>
-        <input type="password" id="newPwd1" placeholder="请输入新密码（6-20位）">
+        <input type="password" id="newPwd1" class="form-control" placeholder="6-20位字母/数字">
       </div>
       <div class="form-group">
         <label>确认新密码</label>
-        <input type="password" id="newPwd2" placeholder="请再次输入新密码">
+        <input type="password" id="newPwd2" class="form-control" placeholder="再次输入新密码">
       </div>
       <div class="form-actions">
-        <button class="btn btn-primary" id="changePwdBtn" onclick="changePassword()">修改密码</button>
+        <button class="btn btn-primary" id="changePwdBtn" onclick="changePassword()">
+          <i class="fa-solid fa-key"></i> 修改密码
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
   <div class="toast" id="toast"></div>
 
   <script>
     const DJANGO_BASE = 'http://localhost:8000';
 
-    // ========== Cookie 工具 ==========
+    // Cookie 工具
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
       return match ? decodeURIComponent(match[2]) : null;
     }
-
     function delCookie(name) {
       document.cookie = name + '=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
     }
-
-    function getJWT() {
-      return getCookie('jwt');
-    }
-
+    function getJWT() { return getCookie('jwt'); }
     function getUserInfo() {
-      const infoStr = getCookie('user_info');
-      if (!infoStr) return null;
-      try {
-        return JSON.parse(infoStr);
-      } catch (e) {
-        return null;
-      }
+      const s = getCookie('user_info');
+      if (!s) return null;
+      try { return JSON.parse(s); } catch (e) { return null; }
     }
 
-    // ========== Toast ==========
+    // 提示框
     function toast(msg, isErr) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.className = 'toast show' + (isErr ? ' error' : '');
-      setTimeout(function () { t.classList.remove('show'); }, 2500);
+      setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    // ========== 鉴权 ==========
+    // 鉴权
     function checkAuth() {
-      const user = getUserInfo();
-      const jwt = getJWT();
-      if (!user || !jwt || user.is_guest) {
+      const u = getUserInfo();
+      if (!u || !getJWT() || u.is_guest) {
         window.location.href = '/login';
         return null;
       }
-      return user;
+      return u;
     }
 
-    // ========== 加载用户信息 ==========
-    function loadUserInfo() {
-      const user = checkAuth();
-      if (!user) return;
-
-      document.getElementById('navUsername').textContent = user.realname || user.telephone || '用户';
-
-      // 优先用本地 cookie 渲染基本信息
-      document.getElementById('infoRealname').textContent = user.realname || '--';
-      document.getElementById('infoTelephone').textContent = user.telephone || '--';
-      document.getElementById('infoEmail').textContent = user.email || '未设置';
-      document.getElementById('infoRole').innerHTML = user.is_superuser
-        ? '<span class="info-badge admin">管理员</span>'
-        : '<span class="info-badge">注册用户</span>';
-
-      // 填充编辑表单
-      document.getElementById('editRealname').value = user.realname || '';
-      document.getElementById('editEmail').value = user.email || '';
-
-      // 优先用 cookie 中的头像展示（避免白屏等待网络请求）
-      showAvatar(user.avatar ? DJANGO_BASE + user.avatar : null);
-
-      // 再从服务端拉最新数据
-      fetchProfileFromServer();
-    }
-
+    // 显示头像
     function showAvatar(src) {
       const img = document.getElementById('avatarImg');
-      const placeholder = document.getElementById('avatarPlaceholder');
+      const ph = document.getElementById('avatarPlaceholder');
       if (src) {
-        // 设置 src 后由 onload / onerror 接管 display 切换
         img.src = src;
+        img.style.display = 'block';
+        ph.style.display = 'none';
       } else {
         img.style.display = 'none';
-        placeholder.style.display = '';
+        ph.style.display = 'inline-flex';
       }
     }
 
-    async function fetchProfileFromServer() {
-      const jwt = getJWT();
-      if (!jwt) return;
+    // 加载信息
+    async function loadUserInfo() {
+      const u = checkAuth();
+      if (!u) return;
+
+      document.getElementById('navUsername').textContent = u.realname || u.telephone || '用户';
+      document.getElementById('infoRealname').textContent = u.realname || '--';
+      document.getElementById('infoTelephone').textContent = u.telephone || '--';
+      document.getElementById('infoEmail').textContent = u.email || '未设置';
+      document.getElementById('infoRole').innerHTML = u.is_superuser
+        ? '<span class="badge badge-admin">管理员</span>'
+        : '<span class="badge badge-user">普通用户</span>';
+
+      document.getElementById('editRealname').value = u.realname || '';
+      document.getElementById('editEmail').value = u.email || '';
+      showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
 
       try {
-        const resp = await axios.get(DJANGO_BASE + '/api/users/profile/', {
-          headers: { 'Authorization': 'JWT ' + jwt }
+        const res = await axios.get(DJANGO_BASE + '/api/users/profile/', {
+          headers: { Authorization: 'JWT ' + getJWT() }
         });
-        const u = resp.data;
-        document.getElementById('navUsername').textContent = u.realname || u.telephone || '用户';
-        document.getElementById('infoRealname').textContent = u.realname || '--';
-        document.getElementById('infoTelephone').textContent = u.telephone || '--';
-        document.getElementById('infoEmail').textContent = u.email || '未设置';
-        document.getElementById('infoRole').innerHTML = u.is_superuser
-          ? '<span class="info-badge admin">管理员</span>'
-          : '<span class="info-badge">注册用户</span>';
-        document.getElementById('editRealname').value = u.realname || '';
-        document.getElementById('editEmail').value = u.email || '';
-        showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
-
-        // 同步更新 cookie
-        const infoStr = getCookie('user_info');
-        if (infoStr) {
-          const info = JSON.parse(infoStr);
-          info.realname = u.realname;
-          info.email = u.email;
-          info.avatar = u.avatar;
-          const expires = new Date();
-          expires.setTime(expires.getTime() + 7 * 864e5);
-          document.cookie = 'user_info=' + encodeURIComponent(JSON.stringify(info)) + ';expires=' + expires.toUTCString() + ';path=/';
-        }
-      } catch (e) {
-        console.error('获取用户信息失败:', e);
-      }
+        const d = res.data;
+        document.getElementById('infoRealname').textContent = d.realname || '--';
+        document.getElementById('infoEmail').textContent = d.email || '未设置';
+        showAvatar(d.avatar ? DJANGO_BASE + d.avatar : null);
+      } catch (e) {}
     }
 
-    // 头像文件选择预览
-    document.addEventListener('DOMContentLoaded', function () {
-      document.getElementById('editAvatar').addEventListener('change', function () {
-        const file = this.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            document.getElementById('avatarImg').src = e.target.result;
-          };
-          reader.readAsDataURL(file);
-        }
-      });
+    // 头像预览
+    document.querySelector('#editAvatar').addEventListener('change', function () {
+      const f = this.files[0];
+      if (f) showAvatar(URL.createObjectURL(f));
     });
 
-    // ========== 保存资料 ==========
+    // 保存资料
     async function saveProfile() {
       const jwt = getJWT();
       if (!jwt) return;
-
-      const realname = document.getElementById('editRealname').value.trim();
-      const email = document.getElementById('editEmail').value.trim();
-      const avatarFile = document.getElementById('editAvatar').files[0];
-
-      if (!realname) {
-        toast('姓名不能为空', true);
-        return;
-      }
+      const rn = document.getElementById('editRealname').value.trim();
+      const em = document.getElementById('editEmail').value.trim();
+      const av = document.getElementById('editAvatar').files[0];
+      if (!rn) return toast('请输入姓名', true);
 
       const btn = document.getElementById('saveProfileBtn');
       btn.disabled = true;
-      btn.textContent = '保存中...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 保存中...';
 
       try {
-        const formData = new FormData();
-        formData.append('realname', realname);
-        formData.append('email', email);
-        if (avatarFile) {
-          formData.append('avatar', avatarFile);
-        }
+        const fd = new FormData();
+        fd.append('realname', rn);
+        fd.append('email', em);
+        if (av) fd.append('avatar', av);
 
-        const resp = await axios.put(DJANGO_BASE + '/api/users/profile/', formData, {
-          headers: {
-            'Authorization': 'JWT ' + jwt,
-            'Content-Type': 'multipart/form-data'
-          }
+        const res = await axios.put(DJANGO_BASE + '/api/users/profile/', fd, {
+          headers: { Authorization: 'JWT ' + jwt, 'Content-Type': 'multipart/form-data' }
         });
-        toast('资料修改成功');
-        document.getElementById('editAvatar').value = '';
-
-        // 直接用 PUT 响应的数据更新页面 + Cookie，不等二次请求
-        const u = resp.data;
-        document.getElementById('navUsername').textContent = u.realname || u.telephone || '用户';
-        document.getElementById('infoRealname').textContent = u.realname || '--';
-        document.getElementById('infoEmail').textContent = u.email || '未设置';
-        showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
-
-        const info = JSON.parse(getCookie('user_info') || '{}');
-        info.realname = u.realname;
-        info.email = u.email;
-        info.avatar = u.avatar;
-        const expires = new Date();
-        expires.setTime(expires.getTime() + 7 * 864e5);
-        document.cookie = 'user_info=' + encodeURIComponent(JSON.stringify(info)) + ';expires=' + expires.toUTCString() + ';path=/';
+        toast('保存成功');
+        const d = res.data;
+        document.getElementById('infoRealname').textContent = d.realname;
+        document.getElementById('infoEmail').textContent = d.email || '未设置';
+        showAvatar(d.avatar ? DJANGO_BASE + d.avatar : null);
       } catch (e) {
-        const msg = e.response?.data?.detail || '修改失败';
-        toast(msg, true);
+        toast(e.response?.data?.detail || '保存失败', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '保存修改';
+        btn.innerHTML = '<i class="fa-solid fa-save"></i> 保存修改';
       }
     }
 
+    // 重置表单
     function resetProfileForm() {
-      const user = getUserInfo();
-      if (user) {
-        document.getElementById('editRealname').value = user.realname || '';
-        document.getElementById('editEmail').value = user.email || '';
+      const u = getUserInfo();
+      if (u) {
+        document.getElementById('editRealname').value = u.realname || '';
+        document.getElementById('editEmail').value = u.email || '';
         document.getElementById('editAvatar').value = '';
-        // 恢复为 cookie 中的头像，清除本地预览残留
-        showAvatar(user.avatar ? DJANGO_BASE + user.avatar : null);
+        showAvatar(u.avatar ? DJANGO_BASE + u.avatar : null);
       }
     }
 
-    // ========== 修改密码 ==========
+    // 修改密码
     async function changePassword() {
       const jwt = getJWT();
       if (!jwt) return;
+      const old = document.getElementById('oldPwd').value;
+      const p1 = document.getElementById('newPwd1').value;
+      const p2 = document.getElementById('newPwd2').value;
 
-      const oldpwd = document.getElementById('oldPwd').value;
-      const pwd1 = document.getElementById('newPwd1').value;
-      const pwd2 = document.getElementById('newPwd2').value;
-
-      if (!oldpwd) { toast('请输入旧密码', true); return; }
-      if (pwd1.length < 6 || pwd1.length > 20) { toast('新密码需6-20位', true); return; }
-      if (pwd1 !== pwd2) { toast('两次密码不一致', true); return; }
+      if (!old) return toast('请输入旧密码', true);
+      if (p1.length < 6) return toast('密码至少6位', true);
+      if (p1 !== p2) return toast('两次密码不一致', true);
 
       const btn = document.getElementById('changePwdBtn');
       btn.disabled = true;
-      btn.textContent = '修改中...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 修改中...';
 
       try {
-        await axios.post(DJANGO_BASE + '/api/users/resetpwd/',
-          { oldpwd: oldpwd, pwd1: pwd1, pwd2: pwd2 },
-          { headers: { 'Authorization': 'JWT ' + jwt } }
-        );
-        toast('密码修改成功，请重新登录');
-        setTimeout(function () {
+        await axios.post(DJANGO_BASE + '/api/users/resetpwd/', { oldpwd: old, pwd1: p1, pwd2: p2 }, {
+          headers: { Authorization: 'JWT ' + jwt }
+        });
+        toast('修改成功，请重新登录');
+        setTimeout(() => {
           delCookie('jwt');
           delCookie('user_info');
           window.location.href = '/login';
         }, 1500);
       } catch (e) {
-        const msg = e.response?.data?.detail || '修改失败';
-        toast(msg, true);
+        toast(e.response?.data?.detail || '修改失败', true);
       } finally {
         btn.disabled = false;
-        btn.textContent = '修改密码';
+        btn.innerHTML = '<i class="fa-solid fa-key"></i> 修改密码';
       }
     }
 
-    // ========== 退出登录 ==========
+    // 退出
     function logout() {
       delCookie('jwt');
       delCookie('user_info');
       window.location.href = '/login';
     }
 
-    // ========== 初始化 ==========
+    // 启动
     loadUserInfo();
   </script>
 </body>

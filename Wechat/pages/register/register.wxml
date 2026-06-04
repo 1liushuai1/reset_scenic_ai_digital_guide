@@ -1,0 +1,98 @@
+<!-- ═══════════════════════════════════════════════════════
+  注册页面
+  ═══════════════════════════════════════════════════════ -->
+<view class="page-container">
+  <view class="page-header">
+    <text class="page-title">创建账号</text>
+    <text class="page-desc">注册后享受完整体验</text>
+  </view>
+
+  <view class="form-card card">
+    <view class="input-group">
+      <view class="input-label">真实姓名</view>
+      <input
+        class="input"
+        type="text"
+        maxlength="20"
+        placeholder="请输入您的姓名"
+        placeholder-class="input-placeholder"
+        value="{{realname}}"
+        bindinput="onFieldInput"
+        data-field="realname"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">手机号</view>
+      <input
+        class="input"
+        type="number"
+        maxlength="11"
+        placeholder="请输入手机号"
+        placeholder-class="input-placeholder"
+        value="{{telephone}}"
+        bindinput="onFieldInput"
+        data-field="telephone"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">设置密码</view>
+      <input
+        class="input"
+        type="password"
+        password="{{!showPassword}}"
+        maxlength="20"
+        placeholder="6-20位字母或数字组合"
+        placeholder-class="input-placeholder"
+        value="{{password}}"
+        bindinput="onFieldInput"
+        data-field="password"
+      />
+    </view>
+
+    <view class="input-group">
+      <view class="input-label">确认密码</view>
+      <input
+        class="input"
+        type="password"
+        password="{{!showPassword}}"
+        maxlength="20"
+        placeholder="请再次输入密码"
+        placeholder-class="input-placeholder"
+        value="{{password2}}"
+        bindinput="onFieldInput"
+        data-field="password2"
+      />
+      <view class="pwd-toggle" bindtap="togglePassword">
+        <text>{{showPassword ? '🙈' : '👁️'}}</text>
+      </view>
+    </view>
+
+    <!-- 密码策略提示 -->
+    <view class="pwd-rules" wx:if="{{password.length > 0}}">
+      <view class="rule-item {{password.length >= 6 ? 'passed' : ''}}">
+        <text class="rule-icon">{{password.length >= 6 ? '✅' : '⬜'}}</text>
+        <text class="rule-text">至少 6 个字符</text>
+      </view>
+      <view class="rule-item {{passwordsMatch ? 'passed' : ''}}">
+        <text class="rule-icon">{{passwordsMatch ? '✅' : '⬜'}}</text>
+        <text class="rule-text">两次密码一致</text>
+      </view>
+    </view>
+
+    <button
+      class="btn btn-primary btn-block btn-lg register-btn {{canSubmit ? '' : 'btn-disabled'}}"
+      bindtap="handleRegister"
+      loading="{{isLoading}}"
+      disabled="{{!canSubmit || isLoading}}"
+    >
+      {{isLoading ? '注册中...' : '注 册'}}
+    </button>
+  </view>
+
+  <view class="form-footer">
+    <text>已有账号？</text>
+    <text class="footer-link" bindtap="goToLogin">立即登录</text>
+  </view>
+</view>

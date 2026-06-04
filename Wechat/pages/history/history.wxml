@@ -1,0 +1,42 @@
+<!-- ═══════════════════════════════════════════════════════
+  聊天记录 - 会话列表
+  ═══════════════════════════════════════════════════════ -->
+<view class="page-container">
+  <!-- 会话列表 -->
+  <block wx:if="{{sessions.length > 0}}">
+    <view
+      class="session-item card fade-in"
+      wx:for="{{sessions}}"
+      wx:key="id"
+      bindtap="goToDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="session-left">
+        <view class="session-icon">
+          <text>💬</text>
+        </view>
+        <view class="session-info">
+          <text class="session-text">{{item.last_question || '新对话'}}</text>
+          <view class="session-meta">
+            <text class="session-time">{{item.timeText}}</text>
+            <text class="session-count">{{item.interaction_count}} 条对话</text>
+            <view class="session-badge {{item.status}}">
+              <text>{{item.status === 'active' ? '进行中' : '已结束'}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <text class="session-arrow">›</text>
+    </view>
+  </block>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <text class="empty-icon">📭</text>
+    <text class="empty-text">暂无聊天记录</text>
+    <text class="empty-sub">去和AI导游聊聊天吧</text>
+    <button class="btn btn-primary btn-sm" style="margin-top: 32rpx;" bindtap="goToChat">
+      开始对话
+    </button>
+  </view>
+</view>

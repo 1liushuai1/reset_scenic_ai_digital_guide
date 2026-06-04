@@ -359,7 +359,7 @@
 
     .attraction-hero-img {
       width: 100%;
-      height: 420px;
+      height: 520px;
       border-radius: var(--radius-xl);
       overflow: hidden;
       margin-bottom: 2rem;
@@ -544,6 +544,37 @@
       box-shadow: 0 8px 22px rgba(45, 138, 181, 0.4);
     }
 
+    /* ========== 一键返回顶部 ========== */
+    .back-to-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 16px rgba(45, 138, 181, 0.3);
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+      z-index: 999;
+    }
+    .back-to-top:hover {
+      background: var(--primary);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(45, 138, 181, 0.4);
+    }
+    .back-to-top.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
     /* ========== 响应式 ========== */
     @media (max-width: 768px) {
       .detail-hero-content h1 {
@@ -581,7 +612,9 @@
   <!-- ==================== 顶部导航 ==================== -->
   <div class="topbar" id="topbar">
     <a href="/navigate" class="logo">
-      <span class="logo-icon"><i class="fa-solid fa-mountain-sun"></i></span>
+      <span class="logo-icon">
+        <img src="/static/机器人1.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+      </span>
       灵山胜境
     </a>
     <a href="/navigate" class="back-btn">
@@ -661,7 +694,7 @@
     <div class="attraction-section fade-in" id="grand-buddha">
       <h2><span class="num">1</span>灵山大佛</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山.jpg" alt="灵山大佛">
+        <img src="/static/灵山大佛2.jpg" alt="灵山大佛">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -708,7 +741,7 @@
     <div class="attraction-section fade-in" id="brahma-palace">
       <h2><span class="num">2</span>灵山梵宫</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山2.jpg" alt="灵山梵宫">
+        <img src="/static/灵山4.jpg" alt="灵山梵宫">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -755,7 +788,7 @@
     <div class="attraction-section fade-in" id="nine-dragons">
       <h2><span class="num">3</span>九龙灌浴</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山3.jpg" alt="九龙灌浴">
+        <img src="/static/九龙灌浴.jpg" alt="九龙灌浴">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -802,7 +835,7 @@
     <div class="attraction-section fade-in" id="five-mudras">
       <h2><span class="num">4</span>五印坛城</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山4.jpg" alt="五印坛城">
+        <img src="/static/灵山6.jpg" alt="五印坛城">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -842,7 +875,7 @@
     <div class="attraction-section fade-in" id="giant-hand">
       <h2><span class="num">5</span>天下第一掌</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山5.jpg" alt="天下第一掌">
+        <img src="/static/天下第一掌.jpg" alt="天下第一掌">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -882,7 +915,7 @@
     <div class="attraction-section fade-in" id="ashoka-pillar">
       <h2><span class="num">6</span>阿育王柱</h2>
       <div class="attraction-hero-img">
-        <img src="/static/灵山6.jpg" alt="阿育王柱">
+        <img src="/static/阿育王柱.jpg" alt="阿育王柱">
       </div>
       <div class="attraction-info-grid">
         <div class="attraction-desc">
@@ -994,6 +1027,11 @@
 
   </div>
 
+  <!-- 一键返回顶部按钮 -->
+  <div class="back-to-top" id="backToTop">
+    <i class="fa-solid fa-arrow-up"></i>
+  </div>
+
   <!-- ==================== 脚本 ==================== -->
   <script>
     // 平滑滚动
@@ -1034,6 +1072,19 @@
         if (target) target.scrollIntoView({ behavior: 'smooth' });
       }, 300);
     }
+
+    // 一键返回顶部
+    const backToTopBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.add('show');
+      } else {
+        backToTopBtn.classList.remove('show');
+      }
+    });
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   </script>
 </body>
 
