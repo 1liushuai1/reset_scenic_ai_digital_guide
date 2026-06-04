@@ -151,6 +151,41 @@
       gap: 1.2rem;
     }
 
+    /* 用户头像样式 */
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .navbar.scrolled .nav-avatar {
+      border-color: rgba(26, 92, 122, 0.2);
+    }
+    .nav-avatar:hover {
+      transform: scale(1.08);
+    }
+    .nav-avatar-placeholder {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+    }
+    .navbar.scrolled .nav-avatar-placeholder {
+      background: rgba(26, 92, 122, 0.1);
+      color: var(--primary);
+      border-color: rgba(26, 92, 122, 0.25);
+    }
+
     .nav-user {
       display: flex;
       align-items: center;
@@ -638,71 +673,6 @@
       gap: 0.35rem;
     }
 
-    .experience-section {
-      background: linear-gradient(180deg, var(--cream) 0%, var(--white) 100%);
-    }
-
-    .experience-steps {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 2rem;
-      max-width: 1100px;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    .experience-steps::before {
-      content: '';
-      position: absolute;
-      top: 36px;
-      left: 12%;
-      right: 12%;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--primary-light), transparent);
-      z-index: 0;
-    }
-
-    .step-item {
-      text-align: center;
-      position: relative;
-      z-index: 1;
-    }
-
-    .step-number {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto 1.5rem;
-      background: var(--white);
-      border: 2px solid var(--primary-light);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--primary-light);
-      transition: all var(--transition);
-    }
-
-    .step-item:hover .step-number {
-      background: var(--primary-light);
-      color: var(--white);
-      box-shadow: 0 8px 28px rgba(45, 138, 181, 0.35);
-    }
-
-    .step-item h4 {
-      font-size: 1.1rem;
-      color: var(--text-dark);
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-    }
-
-    .step-item p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
     .admin-system-section {
       background: var(--white);
     }
@@ -795,63 +765,43 @@
     }
 
     .achievements-section {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: var(--white);
+      background: var(--white);
+      color: var(--text-body);
     }
 
     .achievements-section .section-tag {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--accent-light);
+      background: rgba(26, 92, 122, 0.06);
+      color: var(--primary);
     }
 
     .achievements-section .section-title {
-      color: var(--white);
+      color: var(--text-dark);
     }
 
     .achievements-section .section-desc {
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--text-muted);
     }
 
     .achievements-container {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 2rem;
-      max-width: 1000px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
-    .achievement-item {
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .map-iframe-wrapper {
+      background: var(--white);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      transition: all var(--transition);
+      overflow: hidden;
+      padding: 0.5rem;
+      box-shadow: var(--shadow-md);
     }
 
-    .achievement-item:hover {
-      background: rgba(255, 255, 255, 0.12);
-      transform: translateY(-4px);
-    }
-
-    .achievement-icon {
-      font-size: 2rem;
-      color: var(--accent-light);
-      margin-bottom: 1rem;
-    }
-
-    .achievement-number {
-      font-size: 3.2rem;
-      font-weight: 700;
-      color: var(--white);
-      margin-bottom: 0.4rem;
-      letter-spacing: 0.02em;
-    }
-
-    .achievement-text {
-      font-size: 1.05rem;
-      color: rgba(255, 255, 255, 0.75);
-      font-weight: 500;
+    .map-iframe-wrapper iframe {
+      display: block;
+      width: 100%;
+      height: 560px;
+      border: none;
+      border-radius: calc(var(--radius-lg) - 4px);
     }
 
     .site-footer {
@@ -925,21 +875,49 @@
       transform: translateY(0);
     }
 
+    /* ========== 一键返回顶部按钮（新增） ========== */
+    .back-to-top {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-size: 1rem;
+      cursor: pointer;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.35s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(26, 92, 122, 0.25);
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .back-to-top:hover {
+      background: var(--primary-light);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 22px rgba(26, 92, 122, 0.35);
+    }
+
     @media (max-width: 1024px) {
       .guide-features,
-      .experience-steps,
-      .admin-cards-container,
-      .achievements-container {
+      .admin-cards-container {
         grid-template-columns: repeat(2, 1fr);
       }
 
       .scenic-grid {
         grid-template-columns: 1fr;
         max-width: 500px;
-      }
-
-      .experience-steps::before {
-        display: none;
       }
 
       .footer-grid {
@@ -973,9 +951,7 @@
       }
 
       .guide-features,
-      .experience-steps,
-      .admin-cards-container,
-      .achievements-container {
+      .admin-cards-container {
         grid-template-columns: 1fr;
       }
 
@@ -991,33 +967,35 @@
         padding: 0.5rem 1rem;
         font-size: 0.85rem;
       }
-
-      .achievement-number {
-        font-size: 2.4rem;
-      }
     }
   </style>
 </head>
 
 <body>
   <nav class="navbar">
-    <div class="logo">
-      <span class="logo-icon"><i class="fa-solid fa-mountain-sun"></i></span>
-      灵山胜境
-    </div>
+<div class="logo">
+  <span class="logo-icon">
+    <img src="/static/机器人1.png" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
+  </span>
+  灵山胜境导游
+</div>
 
     <ul class="nav-links nav-center-links">
       <li><a href="#home" class="active">首页</a></li>
       <li><a href="#guide-section">AI 数字导游</a></li>
       <li><a href="#scenic-intro">景区介绍</a></li>
-      <li><a href="#experience">智慧体验</a></li>
-      <li><a href="#admin-system">后台管理</a></li>
+      <li id="adminNavLink" style="display:none;"><a href="#admin-system">后台管理</a></li>
     </ul>
 
     <div class="nav-right-actions">
-      <a href="/guide" class="quick-start-btn">快速开始</a>
+
       <div class="nav-user">
-        <span>欢迎，<a href="/profile" class="user-name" id="navUsername">用户</a></span>
+        <!-- 导航栏用户头像 -->
+        <img id="navAvatar" src="" class="nav-avatar" onclick="window.location.href='/profile'" style="display:none;">
+        <div id="navAvatarPlaceholder" class="nav-avatar-placeholder" onclick="window.location.href='/profile'">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <span><a href="/profile" class="user-name" id="navUsername">用户</a></span>
         <button class="logout-btn" onclick="logout()">退出登录</button>
       </div>
     </div>
@@ -1067,28 +1045,46 @@
       </p>
     </div>
 
-    <div class="guide-features">
-      <div class="feature-card fade-up">
-        <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
-        <h4>全天候在线</h4>
-        <p>24 小时不间断服务，无论何时抵达都能即刻开启导览</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon"><i class="fa-solid fa-map-marked-alt"></i></div>
-        <h4>智能路线规划</h4>
-        <p>基于实时客流数据，推荐最优游览路线，避开拥堵</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon"><i class="fa-solid fa-book-open"></i></div>
-        <h4>深度文化讲解</h4>
-        <p>佛教文化、建筑艺术、历史典故，娓娓道来如数家珍</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon"><i class="fa-solid fa-comments"></i></div>
-        <h4>实时语音互动</h4>
-        <p>自然语音对话，问路、问景、问历史，有问必答</p>
-      </div>
+<div class="guide-features">
+  <div class="feature-card fade-up">
+    <div class="feature-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="#2d8ab5" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M12 6V12L16 14" stroke="#2d8ab5" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
     </div>
+    <h4>全天候在线</h4>
+    <p>24 小时不间断服务，无论何时抵达都能即刻开启导览</p>
+  </div>
+  <div class="feature-card fade-up">
+    <div class="feature-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 20L12 17L15 20M12 17V13M19 9C19 12.866 12 20 12 20C12 20 5 12.866 5 9C5 5.13401 8.13401 2 12 2C15.866 2 19 5.13401 19 9Z" stroke="#2d8ab5" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h4>智能路线规划</h4>
+    <p>基于实时客流数据，推荐最优游览路线，避开拥堵</p>
+  </div>
+  <div class="feature-card fade-up">
+    <div class="feature-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M4 19.5C4 18.837 4.26339 18.2011 4.73223 17.7322C5.20107 17.2634 5.83696 17 6.5 17H20" stroke="#2d8ab5" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M6.5 2H20V22H6.5C5.83696 22 5.20107 21.7366 4.73223 21.2678C4.26339 20.7989 4 20.163 4 19.5V4.5C4 3.83696 4.26339 3.20107 4.73223 2.73223C5.20107 2.26339 5.83696 2 6.5 2Z" stroke="#2d8ab5" stroke-width="1.8"/>
+      </svg>
+    </div>
+    <h4>深度文化讲解</h4>
+    <p>佛教文化、建筑艺术、历史典故，娓娓道来如数家珍</p>
+  </div>
+  <div class="feature-card fade-up">
+    <div class="feature-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M21 11.5C21 16.1944 16.9706 20 12 20C9.64295 20 7.59735 19.0929 6.15418 17.6121L3 19L4.38789 15.8458C2.90705 14.4026 2 12.3571 2 10C2 5.58172 6.47715 2 12 2C17.5228 2 21 5.80558 21 11.5Z" stroke="#2d8ab5" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <h4>实时语音互动</h4>
+    <p>自然语音对话，问路、问景、问历史，有问必答</p>
+  </div>
+</div>
 
     <a href="/guide" class="guide-btn">立即开启导览</a>
   </section>
@@ -1105,7 +1101,7 @@
     <div class="scenic-grid">
       <a href="/scenic-detail#grand-buddha" class="scenic-card fade-up">
         <div class="scenic-card-img-wrap">
-          <img src="/static/灵山.jpg" alt="灵山大佛">
+          <img src="/static/灵山大佛.jpg" alt="灵山大佛">
           <span class="scenic-card-tag">标志景点</span>
         </div>
         <div class="scenic-card-body">
@@ -1121,7 +1117,7 @@
 
       <a href="/scenic-detail#brahma-palace" class="scenic-card fade-up">
         <div class="scenic-card-img-wrap">
-          <img src="/static/灵山2.jpg" alt="灵山梵宫">
+          <img src="/static/灵山4.jpg" alt="灵山梵宫">
           <span class="scenic-card-tag">建筑奇观</span>
         </div>
         <div class="scenic-card-body">
@@ -1137,7 +1133,7 @@
 
       <a href="/scenic-detail#nine-dragons" class="scenic-card fade-up">
         <div class="scenic-card-img-wrap">
-          <img src="/static/灵山3.jpg" alt="九龙灌浴">
+          <img src="/static/九龙灌浴.jpg" alt="九龙灌浴">
           <span class="scenic-card-tag">动态表演</span>
         </div>
         <div class="scenic-card-body">
@@ -1157,40 +1153,7 @@
     </div>
   </section>
 
-  <section class="section experience-section" id="experience">
-    <div class="section-header">
-      <span class="section-tag">智慧体验</span>
-      <h2 class="section-title">四步开启智慧导览</h2>
-      <p class="section-desc">
-        简单四步，即可享受 AI 数字人带来的全新游览方式
-      </p>
-    </div>
-
-    <div class="experience-steps">
-      <div class="step-item fade-up">
-        <div class="step-number">1</div>
-        <h4>扫码进入</h4>
-        <p>手机扫码或点击「快速开始」，无需下载安装，即开即用</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-number">2</div>
-        <h4>唤醒导游</h4>
-        <p>点击麦克风按钮，用语音唤醒 AI 数字人导游</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-number">3</div>
-        <h4>语音提问</h4>
-        <p>说出你想了解的景点或问题，数字人即时语音回复</p>
-      </div>
-      <div class="step-item fade-up">
-        <div class="step-number">4</div>
-        <h4>深度游览</h4>
-        <p>跟随 AI 导游的讲解与路线推荐，开启沉浸式文化之旅</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section admin-system-section" id="admin-system">
+  <section class="section admin-system-section" id="admin-system" style="display:none;">
     <div class="section-header">
       <span class="section-tag">后台管理</span>
       <h2 class="section-title">景区运营管理中心</h2>
@@ -1252,33 +1215,16 @@
 
   <section class="section achievements-section" id="achievements">
     <div class="section-header">
-      <span class="section-tag">发展成就</span>
-      <h2 class="section-title">灵山胜境 · 荣誉数据</h2>
+      <span class="section-tag">景区导览</span>
+      <h2 class="section-title">灵山胜境 · 景区导览图</h2>
       <p class="section-desc">
-        二十余载深耕，铸就中国文旅标杆景区
+        高清卫星地图，轻松浏览灵山胜境全貌与各景点位置
       </p>
     </div>
 
     <div class="achievements-container">
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-calendar-check"></i></div>
-        <div class="achievement-number counter" data-target="27">0</div>
-        <div class="achievement-text">运营年限</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-users"></i></div>
-        <div class="achievement-number counter" data-target="380">0</div>
-        <div class="achievement-text">年接待游客（万）</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-heart"></i></div>
-        <div class="achievement-number counter" data-target="1568">0</div>
-        <div class="achievement-text">好评数量</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-trophy"></i></div>
-        <div class="achievement-number">5A</div>
-        <div class="achievement-text">国家 5A 级景区</div>
+      <div class="map-iframe-wrapper fade-up">
+        <iframe src="/map-viewer" title="灵山胜境导览地图"></iframe>
       </div>
     </div>
   </section>
@@ -1286,7 +1232,7 @@
   <footer class="site-footer">
     <div class="footer-grid">
       <div class="footer-col footer-brand">
-        <h4>🏯 灵山胜境</h4>
+        <h4>灵山胜境</h4>
         <p>无锡灵山胜境，国家 5A 级旅游景区，世界佛教论坛永久会址。以 AI 数字人技术打造智慧导览新体验，让每一次旅行都充满温度与深度。</p>
       </div>
       <div class="footer-col">
@@ -1323,7 +1269,14 @@
     </div>
   </footer>
 
+  <!-- ========== 一键返回顶部按钮（新增） ========== -->
+  <button class="back-to-top" id="backToTop" title="返回顶部">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
   <script>
+    const DJANGO_BASE = 'http://localhost:8000';
+
     function getCookie(name) {
       const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
       return match ? decodeURIComponent(match[2]) : null;
@@ -1339,10 +1292,26 @@
       try { return JSON.parse(infoStr); } catch (e) { return null; }
     }
 
-    function renderUsername() {
+    // 渲染头像 + 用户名
+    function renderUserInfo() {
       const user = getUserInfo();
-      const displayName = user ? (user.realname || user.nickname || user.telephone || '用户') : '用户';
+      if (!user) return;
+
+      // 渲染用户名
+      const displayName = user.realname || user.nickname || user.telephone || '用户';
       document.getElementById('navUsername').textContent = displayName;
+
+      // 渲染头像
+      const avatarImg = document.getElementById('navAvatar');
+      const avatarPlaceholder = document.getElementById('navAvatarPlaceholder');
+      if (user.avatar) {
+        avatarImg.src = DJANGO_BASE + user.avatar;
+        avatarImg.style.display = 'block';
+        avatarPlaceholder.style.display = 'none';
+      } else {
+        avatarImg.style.display = 'none';
+        avatarPlaceholder.style.display = 'flex';
+      }
     }
 
     function logout() {
@@ -1355,6 +1324,13 @@
       const user = getUserInfo();
       if (!user) { window.location.href = '/login'; return; }
       if (user.is_guest) { window.location.href = '/guide'; return; }
+      // 管理员显示后台管理入口
+      if (user.is_superuser) {
+        var navLink = document.getElementById('adminNavLink');
+        var section = document.getElementById('admin-system');
+        if (navLink) navLink.style.display = '';
+        if (section) section.style.display = '';
+      }
     }
 
     const carouselBgs = document.querySelectorAll('.carousel-bg');
@@ -1462,8 +1438,21 @@
 
     document.querySelectorAll('.counter').forEach(c => counterObserver.observe(c));
 
+    // ========== 一键返回顶部逻辑（新增） ==========
+    const backToTopBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 500) {
+        backToTopBtn.classList.add('visible');
+      } else {
+        backToTopBtn.classList.remove('visible');
+      }
+    });
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     checkAuth();
-    renderUsername();
+    renderUserInfo();
   </script>
 </body>
 

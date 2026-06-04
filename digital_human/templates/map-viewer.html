@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>灵山胜境地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body,#map { width:100%; height:100%; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const bounds = L.latLngBounds(
+    [31.415, 120.09],  // 西南角
+    [31.435, 120.11]   // 东北角
+  );
+  const map = L.map('map', {
+    center: [31.427, 120.102],
+    zoom: 16,
+    minZoom: 16,
+    maxZoom: 18,
+    maxBounds: bounds,
+    maxBoundsViscosity: 1.0,
+    zoomControl: true,
+    attributionControl: false,
+  });
+  L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+    subdomains: '1234',
+    maxZoom: 18,
+  }).addTo(map);
+</script>
+</body>
+</html>
