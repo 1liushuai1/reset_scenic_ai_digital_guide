@@ -243,6 +243,12 @@ def scenic_detail():
     return render_template('scenic_detail.html')
 
 
+@app.route('/map-viewer')
+def map_viewer():
+    """景区地图查看器（navigate 页面 iframe 嵌入使用）"""
+    return render_template('map-viewer.html')
+
+
 @app.route('/preview')
 def preview():
     """数字人模型预览（管理后台 iframe 嵌入使用）"""

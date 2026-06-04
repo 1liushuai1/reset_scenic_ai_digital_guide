@@ -765,63 +765,43 @@
     }
 
     .achievements-section {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: var(--white);
+      background: var(--white);
+      color: var(--text-body);
     }
 
     .achievements-section .section-tag {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--accent-light);
+      background: rgba(26, 92, 122, 0.06);
+      color: var(--primary);
     }
 
     .achievements-section .section-title {
-      color: var(--white);
+      color: var(--text-dark);
     }
 
     .achievements-section .section-desc {
-      color: rgba(255, 255, 255, 0.7);
+      color: var(--text-muted);
     }
 
     .achievements-container {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 2rem;
-      max-width: 1000px;
+      max-width: 1100px;
       margin: 0 auto;
     }
 
-    .achievement-item {
-      text-align: center;
-      padding: 2.5rem 1.5rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+    .map-iframe-wrapper {
+      background: var(--white);
+      border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      transition: all var(--transition);
+      overflow: hidden;
+      padding: 0.5rem;
+      box-shadow: var(--shadow-md);
     }
 
-    .achievement-item:hover {
-      background: rgba(255, 255, 255, 0.12);
-      transform: translateY(-4px);
-    }
-
-    .achievement-icon {
-      font-size: 2rem;
-      color: var(--accent-light);
-      margin-bottom: 1rem;
-    }
-
-    .achievement-number {
-      font-size: 3.2rem;
-      font-weight: 700;
-      color: var(--white);
-      margin-bottom: 0.4rem;
-      letter-spacing: 0.02em;
-    }
-
-    .achievement-text {
-      font-size: 1.05rem;
-      color: rgba(255, 255, 255, 0.75);
-      font-weight: 500;
+    .map-iframe-wrapper iframe {
+      display: block;
+      width: 100%;
+      height: 560px;
+      border: none;
+      border-radius: calc(var(--radius-lg) - 4px);
     }
 
     .site-footer {
@@ -931,8 +911,7 @@
 
     @media (max-width: 1024px) {
       .guide-features,
-      .admin-cards-container,
-      .achievements-container {
+      .admin-cards-container {
         grid-template-columns: repeat(2, 1fr);
       }
 
@@ -972,8 +951,7 @@
       }
 
       .guide-features,
-      .admin-cards-container,
-      .achievements-container {
+      .admin-cards-container {
         grid-template-columns: 1fr;
       }
 
@@ -988,10 +966,6 @@
       .quick-start-btn {
         padding: 0.5rem 1rem;
         font-size: 0.85rem;
-      }
-
-      .achievement-number {
-        font-size: 2.4rem;
       }
     }
   </style>
@@ -1241,33 +1215,16 @@
 
   <section class="section achievements-section" id="achievements">
     <div class="section-header">
-      <span class="section-tag">发展成就</span>
-      <h2 class="section-title">灵山胜境 · 荣誉数据</h2>
+      <span class="section-tag">景区导览</span>
+      <h2 class="section-title">灵山胜境 · 景区导览图</h2>
       <p class="section-desc">
-        二十余载深耕，铸就中国文旅标杆景区
+        高清卫星地图，轻松浏览灵山胜境全貌与各景点位置
       </p>
     </div>
 
     <div class="achievements-container">
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-calendar-check"></i></div>
-        <div class="achievement-number counter" data-target="27">0</div>
-        <div class="achievement-text">运营年限</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-users"></i></div>
-        <div class="achievement-number counter" data-target="380">0</div>
-        <div class="achievement-text">年接待游客（万）</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-heart"></i></div>
-        <div class="achievement-number counter" data-target="1568">0</div>
-        <div class="achievement-text">好评数量</div>
-      </div>
-      <div class="achievement-item fade-up">
-        <div class="achievement-icon"><i class="fa-solid fa-trophy"></i></div>
-        <div class="achievement-number">5A</div>
-        <div class="achievement-text">国家 5A 级景区</div>
+      <div class="map-iframe-wrapper fade-up">
+        <iframe src="/map-viewer" title="灵山胜境导览地图"></iframe>
       </div>
     </div>
   </section>
