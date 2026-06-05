@@ -307,15 +307,24 @@ def tts():
 
         print(f"[性能] 缓存未命中，开始合成音频...")
         tts_start = time.time()
+        tmp_path = filepath + ".tmp"
         try:
             async def generate():
                 communicate = edge_tts.Communicate(text_cleaned, voice_id)
-                await communicate.save(filepath)
+                await communicate.save(tmp_path)
 
             run_async(generate())
+            # 原子重命名：只有完全写入成功才替换为正式缓存文件
+            os.replace(tmp_path, filepath)
             tts_end = time.time()
             print(f"[性能] 调用 Edge‑TTS 生成音频耗时: {tts_end - tts_start:.2f}s")
         except Exception as e:
+            # 清理可能残留的临时文件
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except Exception:
+                    pass
             print("=" * 50)
             print("Edge-TTS 调用失败，详细错误信息：")
             print(f"异常类型: {type(e).__name__}")

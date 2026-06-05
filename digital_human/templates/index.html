@@ -13,34 +13,12 @@
     <script src="/static/js/cubism4.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
-    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-        }
-
-        :root {
-            --primary: #1a5c7a;
-            --primary-light: #2d8ab5;
-            --primary-soft: rgba(45, 138, 181, 0.08);
-            --primary-border: rgba(45, 138, 181, 0.2);
-            --text-dark: #1e293b;
-            --text-body: #334155;
-            --text-muted: #64748b;
-            --white: #ffffff;
-            --bg-soft: #f1f5f9;
-            --border-light: #e2e8f0;
-            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
-            --shadow-md: 0 8px 24px rgba(0,0,0,0.1);
-            --shadow-lg: 0 16px 40px rgba(0,0,0,0.14);
-            --radius-sm: 10px;
-            --radius-md: 16px;
-            --radius-lg: 20px;
-            --radius-full: 50px;
-            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         body {
@@ -71,193 +49,6 @@
             width: 100vw;
             height: 100vh;
             background: transparent !important;
-        }
-
-        /* ========== 侧边栏切换按钮 ========== */
-        .sidebar-trigger {
-            position: fixed;
-            top: 18px;
-            left: 18px;
-            z-index: 110;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(0, 240, 255, 0.5);
-            box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 18px;
-            color: var(--primary);
-            transition: all 0.3s ease;
-        }
-
-        .sidebar-trigger:hover {
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.55);
-            transform: scale(1.05);
-        }
-
-        .sidebar-trigger.active {
-            left: 268px;
-        }
-
-        /* ========== 左侧导航侧边栏（悬浮叠加） ========== */
-        .main-sidebar {
-            position: fixed;
-            top: 0;
-            left: -272px;
-            width: 260px;
-            height: 100vh;
-            background: rgba(255, 255, 255, 0.96);
-            backdrop-filter: blur(20px);
-            border-right: 1px solid var(--border-light);
-            display: flex;
-            flex-direction: column;
-            padding: 16px 12px;
-            gap: 4px;
-            z-index: 100;
-            transition: left 0.3s ease;
-            box-shadow: 4px 0 28px rgba(0, 0, 0, 0.12);
-            overflow-y: auto;
-        }
-
-        .main-sidebar.open {
-            left: 0;
-        }
-
-        .main-sidebar .sidebar-title-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        .main-sidebar .sidebar-title-row .sidebar-close-btn {
-            margin-left: auto;
-            background: none;
-            border: none;
-            font-size: 20px;
-            color: var(--text-muted);
-            cursor: pointer;
-            padding: 4px;
-            border-radius: 6px;
-        }
-
-        .main-sidebar .sidebar-close-btn:hover {
-            background: #f1f5f9;
-            color: var(--text-dark);
-        }
-
-        .sidebar-nav-item {
-            width: 100%;
-            height: 40px;
-            border-radius: var(--radius-sm);
-            border: none;
-            background: transparent;
-            color: var(--text-body);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            padding: 0 12px;
-            gap: 10px;
-            flex-shrink: 0;
-            transition: all var(--transition);
-            white-space: nowrap;
-        }
-
-        .sidebar-nav-item:hover {
-            background: var(--primary-soft);
-            color: var(--primary);
-        }
-
-        .sidebar-nav-item .nav-icon {
-            font-size: 17px;
-            flex-shrink: 0;
-            width: 22px;
-            text-align: center;
-        }
-
-        .sidebar-divider {
-            width: 100%;
-            height: 1px;
-            background: var(--border-light);
-            margin: 6px 0;
-            flex-shrink: 0;
-        }
-
-        .sidebar-section-title {
-            font-size: 11px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            padding: 4px 12px;
-            margin-top: 4px;
-        }
-
-        .sidebar-select {
-            width: 100%;
-            padding: 8px 10px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-light);
-            font-size: 13px;
-            background: var(--white);
-            color: var(--text-dark);
-            outline: none;
-            cursor: pointer;
-            margin-bottom: 4px;
-        }
-
-        .sidebar-select:focus {
-            border-color: var(--primary-light);
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            width: 100%;
-        }
-
-        .sidebar-settings-btn {
-            width: 100%;
-            padding: 8px 12px;
-            border-radius: var(--radius-sm);
-            border: 1px solid var(--border-light);
-            background: var(--white);
-            color: var(--text-body);
-            font-size: 13px;
-            cursor: pointer;
-            transition: all var(--transition);
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        .sidebar-settings-btn:hover {
-            background: var(--primary-soft);
-            border-color: var(--primary-border);
-            color: var(--primary);
-        }
-
-        .sidebar-settings-btn.danger {
-            color: #ef4444;
-            border-color: rgba(239, 68, 68, 0.2);
-            background: rgba(239, 68, 68, 0.04);
-        }
-
-        .sidebar-settings-btn.danger:hover {
-            background: #ef4444;
-            color: #fff;
-            border-color: #ef4444;
         }
 
         /* 数字人区域完全透明 */
@@ -296,20 +87,24 @@
             position: relative;
         }
 
-.chat-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    margin: 0;
-    padding: 12px 18px;
-    border-radius: 0 0 0 0;
-    /* 磨砂毛玻璃效果核心代码 */
-    background: rgba(255, 255, 255, 0.65);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
+        /* 聊天头部：纯白背景，居中，无空隙 */
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin: 0;
+            padding: 12px 18px;
+            border-radius: 0 0 0 0;
+            background: transparent;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
         .chat-title {
             font-size: 20px;
@@ -334,7 +129,7 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            background: #ffffff;
+            background: transparent;
             padding: 6px 12px;
             border-radius: 20px;
             font-size: 13px;
@@ -342,48 +137,26 @@
             color: #334155;
             border: 1px solid rgba(148, 184, 184, 0.3);
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-            margin-left: auto;
             white-space: nowrap;
         }
 
-        .new-chat-btn {
-            display: none;
-            align-items: center;
-            gap: 4px;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+        .nav-back-btn {
+            margin-left: 10px;
+            padding: 6px 14px;
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
             border-radius: 16px;
-            padding: 5px 12px;
-            font-size: 12px;
-            color: #10b981;
-            cursor: pointer;
-            transition: all 0.2s ease;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            transition: all 0.2s;
             white-space: nowrap;
-            margin-right: 8px;
-        }
-        .new-chat-btn:hover {
-            background: #10b981;
-            color: #fff;
         }
 
-        .history-sidebar-btn {
-            display: none;
-            align-items: center;
-            gap: 4px;
-            background: rgba(139, 92, 246, 0.1);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 16px;
-            padding: 5px 12px;
-            font-size: 12px;
-            color: #8b5cf6;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-            margin-right: 8px;
-        }
-        .history-sidebar-btn:hover {
-            background: #8b5cf6;
-            color: #fff;
+        .nav-back-btn:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: #3b82f6;
         }
 
         .status-dot {
@@ -407,56 +180,58 @@
         }
 
         /* ========== 微信式聊天气泡样式 ========== */
-.chat-container {
-    flex: 1;
-    overflow-y: auto;
-    padding: 15px 20px;
-    padding-bottom: 100px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px 20px;
+            /* 关键修复：增加底部内边距，确保最后一条消息完全不被输入框遮挡 */
+            padding-bottom: 100px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
 
-.chat-container::-webkit-scrollbar {
-    width: 6px;
-}
+        .chat-container::-webkit-scrollbar {
+            width: 6px;
+        }
 
-.chat-container::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.5);
-    border-radius: 4px;
-}
+        .chat-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 4px;
+        }
 
-.chat-container::-webkit-scrollbar-thumb {
-    background: #3b82f6;
-    border-radius: 4px;
-}
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 4px;
+        }
 
 .message {
     display: flex;
     align-items: flex-start;
-    max-width: 75%;
+    max-width: 100%;
     animation: fadeInUp 0.3s ease;
 }
 
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
 
-.user-message {
-    align-self: flex-end;
-    flex-direction: row-reverse;
-}
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-.ai-message {
-    align-self: flex-start;
-}
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+        }
 
 .message-bubble {
     padding: 10px 14px;
@@ -464,53 +239,35 @@
     line-height: 1.6;
     font-size: 15px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    /* 核心修复：同时支持中英文和纯字母超长文本 */
+    max-width: 70%;
     word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    word-break: break-all; /* 强制打断连续无空格字符 */
 }
 
-/* 数字人回答：白色气泡 */
-.ai-message .message-bubble {
-    background: #ffffff;
-    color: #1e293b;
-    border: 1px solid #e5e7eb;
-    border-bottom-left-radius: 6px;
-}
+        .user-message .message-bubble {
+            background: linear-gradient(135deg, #3b82f6, #1e4a8a);
+            color: white;
+            border-bottom-right-radius: 6px;
+        }
 
-/* 用户消息：绿色气泡（和你给的图二一致） */
-.user-message .message-bubble {
-    background: linear-gradient(135deg, #2ecc71, #27ae60);
-    color: white;
-    border-bottom-right-radius: 6px;
-    /* 可选：去掉渐变，直接用纯色 */
-    /* background: #25d366; */
-}
+        .ai-message .message-bubble {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e5e7eb;
+            border-bottom-left-radius: 6px;
+        }
 
-.message-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    margin: 0 8px;
-    flex-shrink: 0;
-}
-
-.user-avatar {
-    border: 2px solid rgba(46, 204, 113, 0.3);
-}
-
-.user-avatar-placeholder {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    margin: 0 8px;
-    flex-shrink: 0;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 15px;
-    font-weight: 600;
-}
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 8px;
+            flex-shrink: 0;
+        }
 
         .thinking-message {
             align-self: flex-start;
@@ -658,11 +415,12 @@
             z-index: 5;
         }
 
-        /* ========== 多行输入框 ========== */
+        /* ========== 豆包风格多行输入框 已修复长文本自动换行 ========== */
         .input-box {
             flex: 1;
-            max-height: 72px;
+            max-height: 120px;
             min-height: 24px;
+            min-width: 0;
             overflow-y: auto;
             padding: 8px 12px;
             border-radius: 18px;
@@ -672,7 +430,8 @@
             color: #1e293b;
             line-height: 1.5;
             white-space: pre-wrap;
-            word-wrap: break-word;
+            word-break: break-all;
+            overflow-wrap: break-word;
         }
 
         .input-box:empty:before {
@@ -701,9 +460,9 @@
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            position: relative;
         }
 
+        /* 语音按钮 - 空闲状态 */
         .btn-voice {
             background: #e2e8f0;
             color: #334155;
@@ -715,26 +474,10 @@
             transform: scale(1.05);
         }
 
+        /* 语音按钮 - 录音状态 */
         .btn-voice.recording {
             background: #007bff;
-            color: transparent;
-        }
-
-        .btn-voice.recording .recording-dots {
-            display: flex;
-            gap: 4px;
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .btn-voice.recording .recording-dots span {
-            width: 4px;
-            height: 12px;
-            background: #ffffff;
-            border-radius: 2px;
-            animation: recording-bounce 1s infinite ease-in-out;
+            color: white;
         }
 
         .btn-send {
@@ -748,135 +491,111 @@
             transform: scale(1.05);
         }
 
-        @keyframes recording-bounce {
-            0%, 100% { transform: scaleY(0.4); opacity: 0.5; }
-            50% { transform: scaleY(1); opacity: 1; }
-        }
-
-        /* ========== 历史侧边栏样式 ========== */
-        .sidebar-backdrop {
+        /* ========== 合并后的悬浮设置面板样式 ========== */
+        .settings-fab {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.3);
-            z-index: 200;
-            opacity: 0;
-            visibility: hidden;
+            top: 18px;
+            left: 18px;
+            z-index: 100;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 240, 255, 0.6);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
             transition: all 0.3s ease;
         }
-        .sidebar-backdrop.active {
+
+        .settings-fab:hover {
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            transform: scale(1.05);
+        }
+
+        .settings-fab-icon {
+            font-size: 20px;
+            color: #3b82f6;
+            transition: transform 0.3s ease;
+        }
+
+        .settings-panel {
+            position: fixed;
+            top: 18px;
+            left: 70px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 16px;
+            z-index: 99;
+            width: 320px;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 240, 255, 0.6);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .settings-panel.active {
             opacity: 1;
             visibility: visible;
+            transform: scale(1);
         }
 
-        .history-sidebar {
-            position: fixed;
-            top: 0; left: -300px;
-            width: 280px;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(16px);
-            z-index: 201;
-            transition: left 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.15);
-        }
-        .history-sidebar.open {
-            left: 0;
+        .settings-group {
+            margin-bottom: 14px;
         }
 
-        .sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 18px;
-            border-bottom: 1px solid #e5e7eb;
-            font-size: 16px;
-            font-weight: 600;
-            color: #1e293b;
+        .settings-group:last-child {
+            margin-bottom: 0;
         }
-        .sidebar-close {
-            background: none;
-            border: none;
-            font-size: 18px;
-            color: #64748b;
-            cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 8px;
-            transition: all 0.2s;
-        }
-        .sidebar-close:hover { background: #f1f5f9; color: #1e293b; }
 
-        .sidebar-list {
-            flex: 1;
-            overflow-y: auto;
-            padding: 8px 12px;
-        }
-        .sidebar-list::-webkit-scrollbar { width: 4px; }
-        .sidebar-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-
-        .session-item {
-            padding: 12px;
-            margin-bottom: 6px;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            border: 1px solid transparent;
-        }
-        .session-item:hover { background: #f1f5f9; border-color: #e2e8f0; }
-        .session-item.active { background: rgba(139, 92, 246, 0.08); border-color: rgba(139, 92, 246, 0.3); }
-
-        .session-item .session-time {
+        .settings-label {
             font-size: 12px;
             color: #64748b;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
-        .session-item .session-preview {
-            font-size: 13px;
-            color: #334155;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .session-item .session-meta {
-            font-size: 11px;
-            color: #94a3b8;
-            margin-top: 4px;
-        }
-        .sidebar-empty {
-            text-align: center;
-            color: #94a3b8;
-            padding: 40px 20px;
+
+        .settings-label i {
             font-size: 14px;
         }
 
-        /* ========== 反馈按钮样式 ========== */
-        .feedback-btns {
-            display: flex;
-            gap: 6px;
-            margin-top: 6px;
-            opacity: 0;
-            transition: opacity 0.2s;
-        }
-        .ai-message:hover .feedback-btns { opacity: 1; }
-        .feedback-btn {
-            background: none;
-            border: 1px solid #e5e7eb;
+        .settings-select {
+            width: 100%;
+            background: rgba(241, 245, 249, 0.9);
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            padding: 8px 12px;
             border-radius: 12px;
-            padding: 2px 8px;
-            font-size: 12px;
             cursor: pointer;
-            transition: all 0.15s;
-            color: #94a3b8;
+            font-size: 13px;
+            outline: none;
         }
-        .feedback-btn:hover { background: #f1f5f9; }
-        .feedback-btn.like-btn.active { background: #dcfce7; border-color: #86efac; color: #16a34a; }
-        .feedback-btn.dislike-btn.active { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
 
-        /* ========== 增强波形动画 ========== */
-        .btn-voice.recording .recording-dots span {
-            transition: transform 0.08s ease, opacity 0.08s ease;
+        .settings-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 50;
+            font-size: 13px;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+
+        .settings-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-1px);
         }
 
         @media (max-width: 768px) {
@@ -895,20 +614,17 @@
                 padding: 0;
             }
 
-            .sidebar-trigger {
+            .settings-fab {
                 top: 12px;
                 left: 12px;
-                width: 38px;
-                height: 38px;
+                width: 40px;
+                height: 40px;
             }
 
-            .sidebar-trigger.active {
-                left: 220px;
-            }
-
-            .main-sidebar {
-                width: 210px;
-                left: -220px;
+            .settings-panel {
+                top: 12px;
+                left: 60px;
+                width: calc(100% - 72px);
             }
 
             .chat-container,
@@ -930,84 +646,64 @@
 </head>
 
 <body>
-    <!-- ========== 侧边栏触发按钮 ========== -->
-    <div class="sidebar-trigger" id="sidebarTrigger" title="菜单">
-        <i class="fa-solid fa-bars"></i>
-    </div>
-
     <div class="layout-container">
-        <!-- ========== 左侧导航侧边栏（悬浮叠加） ========== -->
-        <div class="main-sidebar" id="mainSidebar">
-            <div class="sidebar-title-row">
-                <i class="fa-solid fa-sliders"></i> 菜单
-                <button class="sidebar-close-btn" id="sidebarCloseBtn"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-
-            <button class="sidebar-nav-item" id="sidebarNewChat" title="新建对话">
-                <span class="nav-icon"><i class="fa-solid fa-pen-to-square"></i></span>
-                <span class="nav-label">新对话</span>
-            </button>
-            <button class="sidebar-nav-item" id="sidebarHistory" title="历史会话">
-                <span class="nav-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
-                <span class="nav-label">历史会话</span>
-            </button>
-
-            <div class="sidebar-divider"></div>
-            <div class="sidebar-section-title">设置</div>
-
-            <select id="modelSelect" class="sidebar-select" title="选择模型">
-                <option value="kei_vowels_pro">kei_vowels_pro</option>
-                <option value="Hiyori">Hiyori</option>
-                <option value="March7th" selected>March7th</option>
-                <option value="pachan">pachan</option>
-                <option value="tsumiki">tsumiki</option>
-                <option value="haru_greeter_pro_jp">haru_greeter_pro_jp</option>
-                <option value="miara_pro_en">miara_pro_en</option>
-                <option value="natori_pro_zh">natori_pro_zh</option>
-            </select>
-
-            <select id="voiceSelect" class="sidebar-select" title="选择音色">
-                <optgroup label="女声">
-                    <option value="zh-CN-XiaoxiaoNeural">晓晓 - 标准女声</option>
-                    <option value="zh-CN-XiaoyiNeural">晓伊 - 活泼女声</option>
-                </optgroup>
-                <optgroup label="男声">
-                    <option value="zh-CN-YunxiNeural">云希 - 年轻男声</option>
-                    <option value="zh-CN-YunjianNeural">云健 - 新闻男声</option>
-                    <option value="zh-CN-YunyangNeural">云扬 - 深沉男声</option>
-                </optgroup>
-            </select>
-
-            <button id="sidebarSwitchModel" class="sidebar-settings-btn">
-                <i class="fa-solid fa-rotate"></i> 切换模型
-            </button>
-            <button id="sidebarSwitchBg" class="sidebar-settings-btn">
-                <i class="fa-solid fa-image"></i> 切换背景
-            </button>
-
-            <div class="sidebar-bottom">
-                <button id="sidebarBackToNav" class="sidebar-settings-btn">
-                    <i class="fa-solid fa-house"></i> 返回导航页
-                </button>
-                <button id="sidebarLogout" class="sidebar-settings-btn danger">
-                    <i class="fa-solid fa-right-from-bracket"></i> 退出登录
-                </button>
-            </div>
-        </div>
-
-        <!-- ========== Live2D 数字人区域 ========== -->
         <div class="character-area">
             <canvas id="canvas"></canvas>
+            <!-- 合并后的设置悬浮按钮和面板 -->
+            <div class="settings-fab" id="settingsFab">
+                <span class="settings-fab-icon">⚙️</span>
+            </div>
+            <div class="settings-panel" id="settingsPanel">
+                <div class="settings-group">
+                    <div class="settings-label">
+                        <span>🎨</span> 选择模型
+                    </div>
+                    <select id="modelSelect" class="settings-select">
+                        <option value="kei_vowels_pro">kei_vowels_pro</option>
+                        <option value="Hiyori">Hiyori</option>
+                        <option value="March7th" selected>March7th</option>
+                        <option value="pachan">pachan</option>
+                        <option value="tsumiki">tsumiki</option>
+                        <option value="haru_greeter_pro_jp">haru_greeter_pro_jp</option>
+                        <option value="miara_pro_en">miara_pro_en</option>
+                        <option value="natori_pro_zh">natori_pro_zh</option>
+                    </select>
+                </div>
+                <div class="settings-group">
+                    <div class="settings-label">
+                        <span>🎵</span> 选择音色
+                    </div>
+                    <select id="voiceSelect" class="settings-select">
+                        <optgroup label="👩 女声">
+                            <option value="zh-CN-XiaoxiaoNeural">晓晓 - 标准女声</option>
+                            <option value="zh-CN-XiaoyiNeural">晓伊 - 活泼女声</option>
+                        </optgroup>
+                        <optgroup label="👨 男声">
+                            <option value="zh-CN-YunxiNeural">云希 - 年轻男声</option>
+                            <option value="zh-CN-YunjianNeural">云健 - 新闻男声</option>
+                            <option value="zh-CN-YunyangNeural">云扬 - 深沉男声</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="settings-group">
+                    <button id="switchModelBtn" class="settings-btn">切换模型</button>
+                    <button id="switchBgBtn" class="settings-btn">🖼️ 切换背景</button>
+                </div>
+            </div>
         </div>
 
-        <!-- ========== 聊天区域 ========== -->
         <div class="chat-area">
             <div class="chat-header">
                 <div class="chat-title">
                     <img src="/static/机器人1.png" alt="AI导游头像">
                     AI数字人导游
                 </div>
-                <div class="status-indicator"><span class="status-dot"></span><span id="statusText">导游在线</span></div>
+                <div class="header-right">
+                    <div class="status-indicator">
+                        <span class="status-dot"></span><span id="statusText">导游在线</span>
+                    </div>
+                    <a href="/home" class="nav-back-btn" title="返回导航页">← 返回</a>
+                </div>
             </div>
             <div class="chat-container" id="chatContainer">
                 <div class="ai-message message">
@@ -1034,31 +730,9 @@
 
             <div class="input-area" id="inputArea">
                 <div class="input-box" id="textInput" contenteditable="true" placeholder="输入您的问题... (点击麦克风开始语音输入，识别后请点击发送)"></div>
-                <button class="input-btn btn-voice" id="voiceBtn">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                        <line x1="12" y1="19" x2="12" y2="23"></line>
-                        <line x1="8" y1="23" x2="16" y2="23"></line>
-                    </svg>
-                    <div class="recording-dots">
-                        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                </button>
+                <button class="input-btn btn-voice" id="voiceBtn">🎤</button>
                 <button class="input-btn btn-send" id="sendBtn">➤</button>
             </div>
-        </div>
-    </div>
-
-    <!-- 历史侧边栏 -->
-    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-    <div class="history-sidebar" id="historySidebar">
-        <div class="sidebar-header">
-            <span>历史会话</span>
-            <button class="sidebar-close" id="sidebarClose">✕</button>
-        </div>
-        <div class="sidebar-list" id="sessionList">
-            <div class="sidebar-empty">加载中...</div>
         </div>
     </div>
 
@@ -1088,48 +762,30 @@
             }
         });
 
-        // ========== 左侧导航侧边栏展开/收起逻辑 ==========
+        // ========== 设置面板展开/收起逻辑 ==========
         document.addEventListener('DOMContentLoaded', () => {
-            const sidebar = document.getElementById('mainSidebar');
-            const trigger = document.getElementById('sidebarTrigger');
-            const closeBtn = document.getElementById('sidebarCloseBtn');
+            const fab = document.getElementById('settingsFab');
+            const panel = document.getElementById('settingsPanel');
+            const icon = document.querySelector('.settings-fab-icon');
 
-            function openSidebar() {
-                sidebar.classList.add('open');
-                trigger.classList.add('active');
-            }
-
-            function closeSidebar() {
-                sidebar.classList.remove('open');
-                trigger.classList.remove('active');
-            }
-
-            if (trigger) {
-                trigger.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    if (sidebar.classList.contains('open')) {
-                        closeSidebar();
-                    } else {
-                        openSidebar();
-                    }
-                });
-            }
-
-            if (closeBtn) {
-                closeBtn.addEventListener('click', closeSidebar);
-            }
-
-            // 点击侧边栏外部区域收起
-            document.addEventListener('click', (e) => {
-                if (sidebar.classList.contains('open')) {
-                    if (!sidebar.contains(e.target) && !trigger.contains(e.target)) {
-                        closeSidebar();
-                    }
+            fab.addEventListener('click', (e) => {
+                e.stopPropagation();
+                panel.classList.toggle('active');
+                if (panel.classList.contains('active')) {
+                    icon.style.transform = 'rotate(45deg)';
+                } else {
+                    icon.style.transform = 'rotate(0deg)';
                 }
             });
 
-            // 点击侧边栏内部不收起
-            sidebar.addEventListener('click', (e) => {
+            document.addEventListener('click', (e) => {
+                if (!panel.contains(e.target) && !fab.contains(e.target)) {
+                    panel.classList.remove('active');
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            });
+
+            panel.addEventListener('click', (e) => {
                 e.stopPropagation();
             });
         });
@@ -1202,10 +858,6 @@
         let thinkingMessageDiv = null;
         let recordingTimeout = null;
         let currentStream = null;
-        let currentAbortController = null;   // SSE 流式中断控制器
-        let silenceCheckInterval = null;
-        let silenceAudioContext = null;
-        const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
 
         const modelMap = {
             "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
@@ -1230,7 +882,7 @@
         };
 
         let sessionId = null;
-        const DJANGO_BASE_URL = "http://127.0.0.1:8000";
+        const DJANGO_BASE_URL = "http://localhost:8000";
         const FLASK_BASE_URL = "";
         let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
         const CONFIG_RETRY_MAX = 2;
@@ -1242,49 +894,36 @@
             return match ? decodeURIComponent(match[2]) : null;
         }
 
-        function getUserAvatar() {
-            try {
-                const raw = getCookie('user_info');
-                if (!raw) return null;
-                const user = JSON.parse(raw);
-                if (user.avatar) return DJANGO_BASE_URL + user.avatar;
-                return null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function renderUserAvatar() {
-            const avatarUrl = getUserAvatar();
-            if (avatarUrl) {
-                return `<img src="${avatarUrl}" class="message-avatar user-avatar" alt="用户头像" onerror="this.style.display='none';">`;
-            }
-            return `<span class="user-avatar-placeholder">👤</span>`;
-        }
-
         function getAuthHeader() {
             const jwt = getCookie('jwt');
-            if (jwt) return { "Authorization": "JWT " + jwt, "Content-Type": "application/json" };
-            return { "Authorization": "JWT dummy", "Content-Type": "application/json" };
+            return jwt ? `JWT ${jwt}` : 'JWT dummy';
         }
 
-        // 鉴权守卫：无 JWT 且非游客则跳回登录
-        (function authGuard() {
+        function getUserInfo() {
+            try {
+                const raw = getCookie('user_info');
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) { return null; }
+        }
+
+        // ========== 登录守卫 ==========
+        function checkLogin() {
             const jwt = getCookie('jwt');
-            const raw = getCookie('user_info');
-            if (!jwt && !raw) { window.location.href = '/'; return; }
-            if (!jwt && raw) {
-                try { if (!JSON.parse(raw).is_guest) { window.location.href = '/'; return; } }
-                catch (e) { window.location.href = '/'; return; }
+            const userInfo = getUserInfo();
+            // 无 JWT 且无游客标识 → 跳转登录
+            if (!jwt && (!userInfo || !userInfo.is_guest)) {
+                window.location.href = '/login';
+                return false;
             }
-        })();
+            return true;
+        }
 
         async function loadAdminConfig(retriesLeft) {
             if (retriesLeft === undefined) retriesLeft = CONFIG_RETRY_MAX;
             console.log(`[Config] 获取管理员配置... (重试剩余: ${retriesLeft})`);
             try {
                 const response = await axios.get(DJANGO_BASE_URL + "/api/myadmin/digital_human/", {
-                    headers: getAuthHeader(),
+                    headers: { "Authorization": getAuthHeader(), "Content-Type": "application/json" },
                     timeout: 5000
                 });
                 if (typeof response.data !== 'object' || !response.data.model_identifier) throw new Error("配置无效");
@@ -1304,11 +943,10 @@
             try {
                 updateStatus("正在初始化会话...");
                 const response = await axios.post(DJANGO_BASE_URL + "/api/chat/start/", {}, {
-                    headers: getAuthHeader()
+                    headers: { "Authorization": getAuthHeader(), "Content-Type": "application/json" }
                 });
                 if (response.data && response.data.session_id) {
                     sessionId = response.data.session_id;
-                    localStorage.setItem("chatSessionId", sessionId);
                     console.log("会话 ID:", sessionId);
                     updateStatus("导游在线");
                 }
@@ -1316,128 +954,6 @@
                 console.error("初始化会话失败:", error);
                 updateStatus("会话初始化失败，请刷新页面");
                 addMessage("系统初始化失败，请刷新页面重试。", false);
-            }
-        }
-
-        async function newChat() {
-            const container = document.getElementById("chatContainer");
-            const children = container.querySelectorAll(".message, .thinking-message");
-            children.forEach(c => c.remove());
-            // 清理上一个会话的残留状态
-            document.getElementById("textInput").innerText = "";
-            stopSpeaking();
-            if (currentAbortController) {
-                currentAbortController.abort();
-                currentAbortController = null;
-            }
-
-            await initSession();
-            container.scrollTop = container.scrollHeight;
-            updateStatus("新对话已开始");
-            setTimeout(() => updateStatus("导游在线"), 1500);
-        }
-
-        // ========== 历史侧边栏 ==========
-        function openSidebar() {
-            document.getElementById("historySidebar").classList.add("open");
-            document.getElementById("sidebarBackdrop").classList.add("active");
-            loadSessionList();
-        }
-
-        function closeSidebar() {
-            document.getElementById("historySidebar").classList.remove("open");
-            document.getElementById("sidebarBackdrop").classList.remove("active");
-        }
-
-        async function loadSessionList() {
-            const list = document.getElementById("sessionList");
-            list.innerHTML = '<div class="sidebar-empty">加载中...</div>';
-            try {
-                const resp = await axios.get(DJANGO_BASE_URL + "/api/chat/sessions/?limit=20", {
-                    headers: getAuthHeader(), timeout: 5000
-                });
-                if (!resp.data || !resp.data.sessions || resp.data.sessions.length === 0) {
-                    list.innerHTML = '<div class="sidebar-empty">暂无历史会话</div>';
-                    return;
-                }
-                list.innerHTML = '';
-                resp.data.sessions.forEach(s => {
-                    const item = document.createElement("div");
-                    item.className = "session-item" + (s.id === sessionId ? " active" : "");
-                    const d = new Date(s.start_time);
-                    const timeStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
-                    item.innerHTML = `
-                        <div class="session-time">${timeStr} · ${s.interaction_count}条消息</div>
-                        <div class="session-preview">${escapeHtml(s.last_question || '(空会话)')}</div>
-                        <div class="session-meta">${s.status === 'active' ? '🟢 进行中' : '⚫ 已归档'}</div>`;
-                    item.addEventListener("click", () => loadSessionHistory(s.id));
-                    list.appendChild(item);
-                });
-            } catch (e) {
-                list.innerHTML = '<div class="sidebar-empty">加载失败</div>';
-            }
-        }
-
-        async function loadSessionHistory(sessionIdToLoad) {
-            closeSidebar();
-            const container = document.getElementById("chatContainer");
-            const children = container.querySelectorAll(".message, .thinking-message");
-            children.forEach(c => c.remove());
-
-            // 清空输入框，避免上个会话的未发送内容串到新会话
-            document.getElementById("textInput").innerText = "";
-
-            // 停止正在播放的语音、中断当前流式请求
-            stopSpeaking();
-            if (currentAbortController) {
-                currentAbortController.abort();
-                currentAbortController = null;
-            }
-
-            // 切换到目标会话
-            sessionId = sessionIdToLoad;
-            localStorage.setItem("chatSessionId", sessionIdToLoad);
-
-            try {
-                const url = DJANGO_BASE_URL + "/api/chat/history/?session_id=" + encodeURIComponent(sessionIdToLoad) + "&limit=100";
-                console.log("[加载会话] 请求:", url);
-                const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
-                console.log("[加载会话] 响应:", resp.data);
-                if (resp.data && resp.data.interactions && resp.data.interactions.length > 0) {
-                    for (const item of resp.data.interactions) {
-                        addMessage(item.question, true);
-                        addMessage(item.answer, false, item.id, item.feedback);
-                    }
-                    updateStatus(`已加载 ${resp.data.interactions.length} 条历史`);
-                } else {
-                    updateStatus("该会话无消息");
-                }
-                setTimeout(() => updateStatus("导游在线"), 1500);
-            } catch (e) {
-                console.error("[加载会话] 失败:", e);
-                updateStatus("加载失败");
-                setTimeout(() => updateStatus("导游在线"), 1500);
-            }
-        }
-
-        // ========== 反馈提交 ==========
-        async function submitFeedback(interactionId, feedbackVal) {
-            try {
-                const resp = await axios.post(DJANGO_BASE_URL + "/api/chat/feedback/", {
-                    interaction_id: interactionId,
-                    feedback: feedbackVal
-                }, { headers: getAuthHeader(), timeout: 5000 });
-                if (resp.data && resp.data.success) {
-                    // 更新按钮状态
-                    const likeBtn = document.querySelector(`.like-btn[data-id="${interactionId}"]`);
-                    const dislikeBtn = document.querySelector(`.dislike-btn[data-id="${interactionId}"]`);
-                    if (likeBtn && dislikeBtn) {
-                        likeBtn.classList.toggle("active", feedbackVal === "like");
-                        dislikeBtn.classList.toggle("active", feedbackVal === "dislike");
-                    }
-                }
-            } catch (e) {
-                console.warn("反馈提交失败:", e);
             }
         }
 
@@ -1550,10 +1066,6 @@
         }
 
         function stopSpeaking() {
-            _audioQueue = [];
-            _audioPlaying = false;
-            _speakTimers.forEach(t => clearTimeout(t));
-            _speakTimers = [];
             if (currentModel && typeof currentModel.stopSpeaking === 'function') {
                 try {
                     currentModel.stopSpeaking();
@@ -1570,81 +1082,22 @@
         }
 
         function speak(audioUrl) {
-            // 守卫标志：保证 _playNextAfterEnd 只触发一次
-            let finished = false;
-            const next = () => {
-                if (finished) return;
-                finished = true;
-                _playNextAfterEnd();
-            };
-
-            if (currentModel) {
-                const promise = currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
-                // speak() 返回 Promise → 精确切句；否则靠 tracker 兜底
-                if (promise && typeof promise.then === 'function') {
-                    promise.then(next).catch(next);
-                }
-            } else {
-                const a = new Audio(audioUrl);
-                a.volume = 1;
-                a.onended = next;
-                a.onerror = next;
-                a.play().catch(next);
-            }
-
-            // tracker 估算时长作为兜底
-            const tracker = new Audio();
-            tracker.preload = "metadata";
-            tracker.src = audioUrl;
-            tracker.onloadedmetadata = () => {
-                const dur = tracker.duration || 3;
-                _speakTimers.push(setTimeout(next, dur * 1000 + 300));
-            };
-            tracker.onerror = () => next();
-            // 5s 超时兜底
-            _speakTimers.push(setTimeout(next, 5000));
+            if (!currentModel) return;
+            currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
         }
 
-        function addMessage(text, isUser, interactionId, feedbackState) {
+        function addMessage(text, isUser) {
             const container = document.getElementById("chatContainer");
             const msgDiv = document.createElement("div");
             msgDiv.className = isUser ? "user-message message" : "ai-message message";
             if (isUser) {
-                msgDiv.innerHTML = `${renderUserAvatar()}<div class="message-bubble">${escapeHtml(text)}</div>`;
+                msgDiv.innerHTML = `<div class="message-bubble">${escapeHtml(text)}</div>`;
             } else {
-                let fbHtml = '';
-                if (interactionId) {
-                    const likeActive = feedbackState === 'like' ? ' active' : '';
-                    const dislikeActive = feedbackState === 'dislike' ? ' active' : '';
-                    fbHtml = `<div class="feedback-btns">
-                        <button class="feedback-btn like-btn${likeActive}" data-id="${interactionId}" data-fb="like">👍</button>
-                        <button class="feedback-btn dislike-btn${dislikeActive}" data-id="${interactionId}" data-fb="dislike">👎</button>
-                    </div>`;
-                }
                 msgDiv.innerHTML = `
                     <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
-                    <div class="message-bubble">导游：${escapeHtml(text)}</div>${fbHtml}`;
+                    <div class="message-bubble">导游：${escapeHtml(text)}</div>`;
             }
             container.appendChild(msgDiv);
-            container.scrollTop = container.scrollHeight;
-        }
-
-        function addMessageStreaming() {
-            const container = document.getElementById("chatContainer");
-            const msgDiv = document.createElement("div");
-            msgDiv.className = "ai-message message";
-            msgDiv.innerHTML = `
-                <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
-                <div class="message-bubble">导游：<span class="streaming-text"></span></div>`;
-            container.appendChild(msgDiv);
-            container.scrollTop = container.scrollHeight;
-            return msgDiv;
-        }
-
-        function updateMessageStreaming(msgEl, text) {
-            const span = msgEl.querySelector(".streaming-text");
-            if (span) span.textContent = text;
-            const container = document.getElementById("chatContainer");
             container.scrollTop = container.scrollHeight;
         }
 
@@ -1677,52 +1130,23 @@
             }
         }
 
-        // 流式音频顺序播放队列
-        let _audioQueue = [];
-        let _audioPlaying = false;
-        let _speakTimers = [];
-
-        function _playNext() {
-            if (_audioQueue.length === 0) {
-                _audioPlaying = false;
-                return;
-            }
-            _audioPlaying = true;
-            const url = _audioQueue.shift();
-            speak(url);
-        }
-
-        function _playNextAfterEnd() {
-            _audioPlaying = false;
-            _playNext();
-        }
-
         async function sendMessage() {
             const inputEl = document.getElementById("textInput");
             const text = inputEl.innerText.trim();
             if (!text) return;
 
-            // 打断之前所有回复、语音、流式请求
-            _audioQueue = [];
-            _audioPlaying = false;
-            _speakTimers.forEach(t => clearTimeout(t));
-            _speakTimers = [];
+            // 打断：新消息进来立刻停止之前所有回复、语音、口型
             stopSpeaking();
             removeThinking();
-            if (currentAbortController) {
-                currentAbortController.abort();
-                currentAbortController = null;
-            }
 
             inputEl.innerText = "";
+            // 发送后重置兴趣推荐位置
             adjustInterestPosition();
 
+            addMessage(text, true);
             updateStatus("思考中...");
             setInputEnabled(false);
             showThinking();
-
-            let sseController = null;
-            let sseTimeout = null;
 
             try {
                 if (!sessionId) {
@@ -1730,144 +1154,32 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                // 会话验证通过后才渲染用户消息
-                addMessage(text, true);
+                const answerResponse = await axios.post(DJANGO_BASE_URL + "/api/chat/", {
+                    session_id: sessionId,
+                    question: text
+                }, { headers: { "Authorization": getAuthHeader(), "Content-Type": "application/json" } });
 
-                // SSE 流式请求（60s 超时保护 + 新消息中断旧请求）
-                sseController = new AbortController();
-                currentAbortController = sseController;
-                sseTimeout = setTimeout(() => {
-                    sseController.abort();
-                    currentAbortController = null;
-                }, 60000);
-                const resp = await fetch(DJANGO_BASE_URL + "/api/chat/stream/", {
-                    method: "POST",
-                    headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
-                    body: JSON.stringify({ session_id: sessionId, question: text }),
-                    signal: sseController.signal,
-                });
-                clearTimeout(sseTimeout);
-
-                if (!resp.ok) {
-                    const err = await resp.json().catch(() => ({}));
-                    throw new Error(err.error || `HTTP ${resp.status}`);
-                }
-
-                // 流式接收...
-                let answerText = "";
-                let answerMsgEl = null;
-                let interactionId = null;
-                const reader = resp.body.getReader();
-                const decoder = new TextDecoder("utf-8");
-                let buffer = "";
-
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-
-                    buffer += decoder.decode(value, { stream: true });
-                    const lines = buffer.split("\n");
-                    buffer = lines.pop() || "";
-
-                    for (const line of lines) {
-                        if (!line.startsWith("data: ")) continue;
-                        const jsonStr = line.slice(6);
-                        if (jsonStr === "[DONE]") break;
-                        try {
-                            const msg = JSON.parse(jsonStr);
-                            if (msg.type === "text") {
-                                answerText += msg.token;
-                                if (!answerMsgEl) {
-                                    removeThinking();
-                                    answerMsgEl = addMessageStreaming();
-                                }
-                                updateMessageStreaming(answerMsgEl, answerText);
-                            } else if (msg.type === "meta") {
-                                interactionId = msg.interaction_id;
-                            }
-                        } catch (e) {}
-                    }
-                }
-
-                if (!answerMsgEl && answerText) {
-                    removeThinking();
-                    answerMsgEl = addMessageStreaming();
-                    updateMessageStreaming(answerMsgEl, answerText);
-                }
                 removeThinking();
+                let answerText = answerResponse.data?.answer || "抱歉，我暂时无法回答";
+                addMessage(answerText, false);
 
-                // 反馈按钮
-                if (answerMsgEl && interactionId) {
-                    const fbContainer = document.createElement("div");
-                    fbContainer.className = "feedback-btns";
-                    ["👍", "👎"].forEach((emoji, i) => {
-                        const btn = document.createElement("button");
-                        btn.className = `feedback-btn ${i === 0 ? 'like-btn' : 'dislike-btn'}`;
-                        btn.setAttribute("data-id", interactionId);
-                        btn.setAttribute("data-fb", i === 0 ? 'like' : 'dislike');
-                        btn.textContent = emoji;
-                        fbContainer.appendChild(btn);
-                    });
-                    answerMsgEl.appendChild(fbContainer);
+                const ttsResponse = await axios.post(FLASK_BASE_URL + "/api/tts", {
+                    text: answerText,
+                    voice_id: currentVoiceId
+                });
+
+                if (ttsResponse.data?.audio_url) {
+                    const audioUrl = FLASK_BASE_URL + ttsResponse.data.audio_url;
+                    speak(audioUrl);
                 }
-
-                // TTS
-                if (answerText) {
-                    try {
-                        updateStatus("语音合成中...");
-                        const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
-                            text: answerText,
-                            voice_id: currentVoiceId
-                        }, { timeout: 30000 });
-                        if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
-                            stopSpeaking();
-                            speak(FLASK_BASE_URL + ttsResp.data.audio_url);
-                        }
-                    } catch (e) {
-                        console.warn("TTS 合成失败:", e);
-                    }
-                }
-
                 updateStatus("导游在线");
             } catch (e) {
-                if (e.name === 'AbortError') return;
                 console.error("请求失败:", e);
                 removeThinking();
-
-                const errMsg = e.message || '';
-                if (errMsg.includes('过期') || errMsg.includes('expired')) {
-                    updateStatus("会话已过期，正在重新创建...");
-                    sessionId = null;
-                    localStorage.removeItem("chatSessionId");
-                    await initSession();
-                    if (sessionId) {
-                        // 移除本次已渲染的用户消息，避免重试时重复
-                        const dup = document.getElementById("chatContainer").querySelector(".user-message:last-of-type");
-                        if (dup) dup.remove();
-                        updateStatus("新会话已创建，正在重新发送...");
-                        setInputEnabled(true);
-                        inputEl.innerText = text;
-                        adjustInterestPosition();
-                        setTimeout(() => sendMessage(), 300);
-                        return;
-                    }
-                    addMessage("会话已过期，请点击「+ 新对话」按钮重新开始。", false);
-                    updateStatus("导游在线");
-                    setInputEnabled(true);
-                    return;
-                }
-
                 addMessage("网络连接失败，请检查后端服务。", false);
                 updateStatus("连接失败");
             } finally {
-                if (currentAbortController === sseController) {
-                    currentAbortController = null;
-                }
-                clearTimeout(sseTimeout);
-                // 只有当前请求仍是活跃请求时才恢复输入（被中断的旧请求不能解锁输入框）
-                if (!currentAbortController || currentAbortController === sseController) {
-                    setInputEnabled(true);
-                }
+                setInputEnabled(true);
             }
         }
 
@@ -1878,14 +1190,11 @@
         function cleanupRecording() {
             if (recordingTimeout) clearTimeout(recordingTimeout);
             if (timerInterval) clearInterval(timerInterval);
-            if (silenceCheckInterval) clearInterval(silenceCheckInterval);
-            if (silenceAudioContext) { silenceAudioContext.close(); silenceAudioContext = null; }
             if (currentStream) currentStream.getTracks().forEach(t => t.stop());
             if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
 
             isRecording = false;
             audioChunks = [];
-            silenceCheckInterval = null;
 
             const voiceBtn = document.getElementById("voiceBtn");
             voiceBtn.classList.remove("recording");
@@ -1936,7 +1245,7 @@
                     formData.append('audio', new Blob(audioChunks, { type: mimeType }), `rec.${mimeType.split('/')[1]}`);
 
                     try {
-                        // 3秒超时
+                        // 3秒超时 + 修复接口地址
                         const res = await axios.post("/api/speech-to-text", formData, { timeout: 3000 });
 
                         if (res.data.success && res.data.text) {
@@ -1955,50 +1264,6 @@
 
                 mediaRecorder.start(100);
                 isRecording = true;
-
-                // ========== 3秒静音自动停止检测 ==========
-                silenceAudioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = silenceAudioContext.createMediaStreamSource(stream);
-                const analyser = silenceAudioContext.createAnalyser();
-                analyser.fftSize = 256;
-                source.connect(analyser);
-                const dataArray = new Uint8Array(analyser.fftSize);
-                let silentFrames = 0;
-                const CHECK_INTERVAL = 200;  // 每200ms检测一次
-                const SILENT_FRAMES_MAX = Math.ceil(SILENCE_TIMEOUT / CHECK_INTERVAL);  // 15帧 = 3秒
-
-                silenceCheckInterval = setInterval(() => {
-                    analyser.getByteTimeDomainData(dataArray);
-                    // 计算RMS音量，值域0-255，中心线128
-                    let sum = 0;
-                    for (let i = 0; i < dataArray.length; i++) {
-                        const v = (dataArray[i] - 128) / 128;
-                        sum += v * v;
-                    }
-                    const rms = Math.sqrt(sum / dataArray.length);
-
-                    // 更新波形动画
-                    const bars = document.querySelectorAll(".recording-dots span");
-                    if (bars.length > 0) {
-                        analyser.getByteFrequencyData(dataArray);
-                        for (let i = 0; i < bars.length; i++) {
-                            const idx = Math.floor(i * dataArray.length / bars.length);
-                            const val = dataArray[idx] / 255;
-                            bars[i].style.transform = `scaleY(${0.2 + val * 0.8})`;
-                            bars[i].style.opacity = 0.4 + val * 0.6;
-                        }
-                    }
-
-                    if (rms < 0.02) {
-                        silentFrames++;
-                        if (silentFrames >= SILENT_FRAMES_MAX) {
-                            console.log("检测到3秒静音，自动停止录音");
-                            stopVoiceInput();
-                        }
-                    } else {
-                        silentFrames = 0;  // 有声音则重置计数
-                    }
-                }, CHECK_INTERVAL);
 
                 const btn = document.getElementById("voiceBtn");
                 btn.classList.add("recording");
@@ -2051,8 +1316,7 @@
         });
 
         $(document).ready(function () {
-            // 侧边栏切换模型按钮
-            $("#sidebarSwitchModel").click(async () => {
+            $("#switchModelBtn").click(async () => {
                 const m = $("#modelSelect").val();
                 localStorage.setItem("selectedModel", m);
                 await switchModel(modelMap[m]);
@@ -2060,45 +1324,17 @@
                 setTimeout(() => updateStatus("导游在线"), 1500);
             });
 
-            // 侧边栏切换背景按钮
-            $("#sidebarSwitchBg").click(function () {
+            $("#switchBgBtn").click(function () {
                 switchBackground();
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
                 updateStatus("背景已切换");
                 setTimeout(() => updateStatus("导游在线"), 1500);
             });
 
-            // 侧边栏返回导航页
-            $("#sidebarBackToNav").click(function () {
-                window.location.href = "http://localhost:5000/navigate";
-            });
-
-            // 侧边栏退出登录
-            $("#sidebarLogout").click(function () {
-                localStorage.removeItem("selectedModel");
-                localStorage.removeItem("selectedVoice");
-                document.cookie = "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                document.cookie = "user_info=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                window.location.href = "http://localhost:5000/login";
-            });
-
-            // 侧边栏新对话按钮
-            $("#sidebarNewChat").click(newChat);
-
-            // 侧边栏历史会话按钮
-            $("#sidebarHistory").click(openSidebar);
-
             $("#sendBtn").click(sendMessage);
-
-            // 历史侧边栏关闭
-            $("#sidebarClose").click(closeSidebar);
-            $("#sidebarBackdrop").click(closeSidebar);
-
-            // 反馈事件委托
-            $("#chatContainer").on("click", ".feedback-btn", function () {
-                const id = this.getAttribute("data-id");
-                const fb = this.getAttribute("data-fb");
-                if (id && fb) submitFeedback(id, fb);
-            });
 
             // 回车发送，Shift+回车换行
             $("#textInput").keydown(function (e) {
@@ -2112,6 +1348,7 @@
             initVoiceSelector();
 
             async function initializeApp() {
+                if (!checkLogin()) return;  // 未登录/非游客 → 跳转登录页
                 const cfg = await loadAdminConfig();
                 let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "March7th";
                 let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
@@ -2119,8 +1356,7 @@
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
                 await initLive2D(modelMap[finalModel] || modelMap["March7th"]);
-
-                await initSession();
+                initSession();
             }
             initializeApp();
         });

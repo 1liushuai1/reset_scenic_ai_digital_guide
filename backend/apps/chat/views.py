@@ -1,8 +1,13 @@
 import json
+import logging
 import time
 import sys
+from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from pathlib import Path
 from django.db import transaction
+
+logger = logging.getLogger(__name__)
+
 from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
@@ -166,6 +171,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
     只接收原始值参数，内部重新查询所有数据，零闭包引用，彻底避免多线程竞态。
     """
     full_text = ""
+    sentiment = {"emotion": "neutral", "intensity": 0.5}  # 默认值，异常时回退
 
     # 生成器内部重新查询 session，不依赖外层 ORM 对象
     try:
@@ -199,11 +205,13 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
             yield "data: [DONE]\n\n"
             return
 
-        # --- 第2步: LLM 流式生成 ---
-        yield ": searching\n\n"
-        llm_start = time.time()
-        first_token_time = None
-        print("[流式] LLM 流式生成启动...")
+        # --- 第2步: 并行检索 + 情感分析 ---
+        if rag_service is None:
+            yield f"data: {json.dumps({'error': 'RAG 服务暂不可用'}, ensure_ascii=False)}\n\n"
+            yield "data: [DONE]\n\n"
+            return
+
+        rag = rag_service.get_rag_service()
 
         history_qs = list(
             session.interactions
@@ -212,7 +220,44 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
         )
         history = [{"question": h["input_content"], "answer": h["output_text"]} for h in history_qs]
 
-        for token in rag_stream_answer(question, history=history):
+        # 并行：RAG检索 + LLM情感分析
+        yield ": searching\n\n"
+        parallel_start = time.time()
+        print("[流式] 并行启动: RAG检索 + 情感分析...")
+
+        sentiment = {"emotion": "neutral", "intensity": 0.5}  # 默认值
+        try:
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                retrieval_future = executor.submit(rag.query, question)
+                sentiment_future = executor.submit(rag.analyze_sentiment, question, history)
+
+                try:
+                    results = retrieval_future.result(timeout=20)
+                except TimeoutError:
+                    yield f"data: {json.dumps({'error': '检索超时'}, ensure_ascii=False)}\n\n"
+                    yield "data: [DONE]\n\n"
+                    return
+
+                try:
+                    sentiment = sentiment_future.result(timeout=10)
+                except TimeoutError:
+                    logger.warning("情感分析超时，使用默认值 neutral")
+        except Exception as e:
+            logger.warning(f"并行执行异常: {e}，使用默认情感值")
+
+        parallel_end = time.time()
+        print(f"[流式] 并行阶段完成: {parallel_end - parallel_start:.1f}s "
+              f"(情感: {sentiment.get('emotion', '?')}/{sentiment.get('intensity', '?')})")
+
+        # 推送情感到前端（驱动 Live2D 表情）
+        yield f"data: {json.dumps({'type': 'emotion', 'emotion': sentiment.get('emotion', 'neutral'), 'intensity': sentiment.get('intensity', 0.5)}, ensure_ascii=False)}\n\n"
+
+        # --- 第3步: LLM 流式生成（使用预检索结果 + 情感调整 prompt）---
+        llm_start = time.time()
+        first_token_time = None
+        print("[流式] LLM 流式生成启动...")
+
+        for token in rag.stream_answer(question, pre_results=results, sentiment=sentiment, history=history):
             if first_token_time is None:
                 first_token_time = time.time()
                 print(f"[流式] 首 token: {(first_token_time - llm_start) * 1000:.0f}ms")
@@ -230,7 +275,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                 input_type="text",
                 input_content=question,
                 output_text=full_text,
-                emotion_label=label_emotion(question),
+                emotion_label=sentiment.get("emotion", "neutral"),
             )
             cache_service.set(cache_key, full_text, timeout=3600)
             yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
@@ -255,7 +300,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                     input_type="text",
                     input_content=question,
                     output_text=full_text,
-                    emotion_label=label_emotion(question),
+                    emotion_label=sentiment.get("emotion", "neutral"),
                 )
                 session.last_active = timezone.now()
                 session.save(update_fields=["last_active"])
