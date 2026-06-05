@@ -2636,7 +2636,10 @@
                 const promise = currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, resetExpression: true });
                 // speak() 返回 Promise → 精确切句；否则靠 tracker 兜底
                 if (promise && typeof promise.then === 'function') {
-                    promise.then(next).catch(next);
+                    promise.then(next).catch(err => {
+                        console.error("[speak] Live2D音频播放失败:", err, "URL:", audioUrl);
+                        next();
+                    });
                 }
             } else {
                 const a = new Audio(audioUrl);
@@ -2775,6 +2778,9 @@
             updateStatus("思考中...");
             setInputEnabled(false);
 
+            const greeting = isGreeting(text);
+            if (!greeting) playModelMotion("thinking");
+
             let sseController = null;
             let sseTimeout = null;
 
@@ -2880,14 +2886,16 @@
                             voice_id: currentVoiceId
                         }, { timeout: 30000 });
                         if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
-                            stopSpeaking();
                             const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
+                            console.log("[TTS] 音频URL:", audioUrl);
                             if (greeting) {
                                 playModelMotion("hello");
-                                speak(audioUrl);
                             } else {
                                 playModelMotion("introduction");
-                                speak(audioUrl);
+                            }
+                            stopSpeaking();
+                            speak(audioUrl);
+                            if (!greeting) {
                                 let _endFired = false;
                                 const tracker = new Audio();
                                 tracker.preload = "metadata";
