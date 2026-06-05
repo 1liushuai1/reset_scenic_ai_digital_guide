@@ -984,8 +984,8 @@
       <li><a href="#home" class="active">首页</a></li>
       <li><a href="#guide-section">AI 数字导游</a></li>
       <li><a href="#scenic-intro">景区介绍</a></li>
-      <li id="adminNavLink" style="display:none;"><a href="#admin-system">后台管理</a></li>
       <li><a href="#achievements">景区地图</a></li>
+      <li id="adminNavLink" style="display:none;"><a href="#admin-system">后台管理</a></li>
     </ul>
 
     <div class="nav-right-actions">
@@ -1154,6 +1154,24 @@
     </div>
   </section>
 
+  <!-- 【互换位置：原来地图模块放上面】 -->
+  <section class="section achievements-section" id="achievements">
+    <div class="section-header">
+      <span class="section-tag">景区导览</span>
+      <h2 class="section-title">灵山胜境 · 景区导览图</h2>
+      <p class="section-desc">
+        高清卫星地图，轻松浏览灵山胜境全貌与各景点位置
+      </p>
+    </div>
+
+    <div class="achievements-container">
+      <div class="map-iframe-wrapper fade-up">
+        <iframe src="/map-viewer" title="灵山胜境导览地图"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- 【互换位置：原来后台模块放下面】 -->
   <section class="section admin-system-section" id="admin-system" style="display:none;">
     <div class="section-header">
       <span class="section-tag">后台管理</span>
@@ -1211,22 +1229,6 @@
 
     <div style="text-align: center;">
       <a href="http://localhost:3000/myadmin" class="view-all-btn">进入完整后台 →</a>
-    </div>
-  </section>
-
-  <section class="section achievements-section" id="achievements">
-    <div class="section-header">
-      <span class="section-tag">景区导览</span>
-      <h2 class="section-title">灵山胜境 · 景区导览图</h2>
-      <p class="section-desc">
-        高清卫星地图，轻松浏览灵山胜境全貌与各景点位置
-      </p>
-    </div>
-
-    <div class="achievements-container">
-      <div class="map-iframe-wrapper fade-up">
-        <iframe src="/map-viewer" title="灵山胜境导览地图"></iframe>
-      </div>
     </div>
   </section>
 
