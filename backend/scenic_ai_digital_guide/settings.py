@@ -54,7 +54,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'apps.users',
     'apps.chat',
-    'apps.myadmin'
+    'apps.myadmin',
+    'apps.heatmap',
 ]
 
 MIDDLEWARE = [

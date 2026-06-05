@@ -1,0 +1,61 @@
+<!-- ═══════════════════════════════════════════════════════
+   景区热力图
+   ═══════════════════════════════════════════════════════ -->
+<view class="container">
+  <!-- 地图 -->
+  <map
+    id="heatmapMap"
+    class="map"
+    latitude="{{latitude}}"
+    longitude="{{longitude}}"
+    scale="{{scale}}"
+    show-scale
+    show-compass
+    show-location
+    circles="{{heatmapVisible ? heatCircles : []}}"
+    bindregionchange="onRegionChange"
+  />
+
+  <!-- 顶部信息条 -->
+  <view class="top-bar">
+    <text class="top-text">热力点 {{heatPointsCount}} 个 | 缩放 {{scale}} 级</text>
+  </view>
+
+  <!-- 图例 -->
+  <view class="legend" wx:if="{{heatmapVisible}}">
+    <text class="legend-label">热</text>
+    <view class="legend-bar" />
+    <text class="legend-label">冷</text>
+  </view>
+
+  <!-- 底部控制面板 -->
+  <view class="panel">
+    <!-- 热力图开关 -->
+    <view class="toggle-row">
+      <text class="toggle-label">{{heatmapVisible ? '🔥' : '🗺️'}} 热力图</text>
+      <switch checked="{{heatmapVisible}}" bindchange="onToggleHeatmap" color="#667eea" />
+    </view>
+
+    <!-- 透明度调节 -->
+    <view class="slider-row" wx:if="{{heatmapVisible}}">
+      <text class="slider-text">透明度</text>
+      <slider
+        class="slider"
+        min="20"
+        max="100"
+        value="{{heatOpacity}}"
+        bindchange="onOpacityChange"
+        activeColor="#667eea"
+        backgroundColor="rgba(255,255,255,0.2)"
+        block-size="16"
+      />
+    </view>
+
+    <!-- 按钮组 -->
+    <view class="btn-row">
+      <button class="btn locate" bindtap="onLocateUser">📍 定位</button>
+      <button class="btn reset" bindtap="onResetView">🔄 重置</button>
+      <button class="btn refresh" bindtap="onRefreshData">🎲 刷新</button>
+    </view>
+  </view>
+</view>

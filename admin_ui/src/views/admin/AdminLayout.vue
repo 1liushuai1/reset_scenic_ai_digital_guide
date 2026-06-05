@@ -24,6 +24,10 @@
             <el-icon><DataAnalysis /></el-icon>
             <span>数据分析</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin/heatmap">
+            <el-icon><TrendCharts /></el-icon>
+            <span>景区热力图</span>
+          </el-menu-item>
         </el-menu>
       </el-aside>
 
@@ -66,7 +70,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Odometer, Document, User, DataAnalysis, SwitchButton } from '@element-plus/icons-vue'
+import { Odometer, Document, User, DataAnalysis, TrendCharts, SwitchButton } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 
 const route = useRoute()
@@ -95,6 +99,7 @@ function getRouteName(path) {
     knowledge: '知识库管理',
     'digital-human': '数字人配置',
     report: '数据分析',
+    heatmap: '景区热力图',
   }
   return map[path] || path
 }

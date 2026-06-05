@@ -30,6 +30,10 @@
             <el-icon><DataAnalysis /></el-icon>
             <span>数据分析</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin2/heatmap">
+            <el-icon><TrendCharts /></el-icon>
+            <span>景区热力图</span>
+          </el-menu-item>
         </el-menu>
 
         <div class="collapse-btn" @click="toggleCollapse">
@@ -70,7 +74,7 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { Odometer, Document, User, DataAnalysis, SwitchButton, Fold } from '@element-plus/icons-vue'
+import { Odometer, Document, User, DataAnalysis, TrendCharts, SwitchButton, Fold } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 
 const route = useRoute()
