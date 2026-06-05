@@ -1,6 +1,8 @@
 # 景区导览 AI 数字人
 
-基于 Live2D 的智能景区导览系统，支持语音问答、知识库检索、后台管理。
+基于 Live2D 的智能景区导览系统，支持语音问答、知识库检索、后台管理。为无锡灵山胜境景区定制。
+
+> 详细设计文档见 [DESIGN_DOC.md](./DESIGN_DOC.md)
 
 ## 系统架构
 
@@ -9,17 +11,28 @@ admin_ui (Vue 3 :3000) ──→ backend (Django :8000) ──→ MySQL + Redis 
                                    │
 digital_human (Flask :5000) ───────┘
     │
-    ├── Live2D 渲染（前端 WebGL）
-    ├── Edge-TTS 语音合成
-    ├── Whisper 语音识别
+    ├── Live2D 渲染（PIXI.js + Cubism 4 SDK）
+    ├── Edge-TTS 语音合成（微软免费云 TTS）
+    ├── FunASR 语音识别（Paraformer + VAD + 标点恢复）
     └── ffmpeg 音频处理
 ```
+
+## 核心功能
+
+| 功能 | 说明 |
+|------|------|
+| **多模态交互** | 文字输入 + 语音输入（FunASR），文字输出 + 语音输出（Edge-TTS） |
+| **RAG 增强问答** | ChromaDB 向量检索 + BM25 关键词检索 → RRF 融合 → DeepSeek 流式生成 |
+| **Live2D 数字人** | 8 种可切换 2D 虚拟角色，支持拖拽、动作触发、口型同步 |
+| **多会话管理** | 会话永不过期，侧边栏历史查看与切换，消息点赞/踩反馈 |
+| **管理后台** | Vue 3 双主题，知识库文档上传与管理、数字人配置、数据仪表盘、分析报表、Excel 导出 |
+| **三级鉴权** | JWT（HS256）白名单/游客/强制三级，Flask 与 Django 共用密钥 |
 
 ## 环境要求
 
 | 依赖 | 说明 |
 |------|------|
-| Python 3.12 | 后端 (Django) + 数字人 (Flask) |
+| Python 3.12+ | 后端 (Django) + 数字人 (Flask) |
 | Node.js 20+ | 管理后台 (Vue 3) |
 | MySQL 8.0+ | 数据持久化 |
 | Redis 6.0+ | 缓存服务 |
@@ -118,7 +131,7 @@ cd ..
 
 ### 5. 初始化数据库
 
-确保 MySQL 服务已启动，然后创建数据库，并将数据库名和密码填入 `.env`：
+确保 MySQL 服务已启动，然后创建数据库：
 
 ```sql
 CREATE DATABASE scenic_ai_guide CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -154,7 +167,7 @@ python download_models.py --all
 
 | 组件 | 大小 | 来源 |
 |------|------|------|
-| Live2D 模型 (9个) | ~223MB | 阿里云 OSS（不可用时自动跳过） |
+| Live2D 模型 (9个) | ~223MB | 阿里云 OSS |
 | ffmpeg | ~100-580MB | 自动适配平台 |
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
 | bge-small-zh 向量模型 | ~185MB | HuggingFace（`--embedding`） |
@@ -204,25 +217,31 @@ sudo systemctl start redis        # 启动
 python deploy_scripts/start_all.py
 ```
 
-> 注：一键启动脚本暂未完善，当前请使用下方的"分别启动"方式。
-
-或分别启动：
+或分别启动三个终端：
 
 **Windows：**
 
 ```powershell
-# 开三个终端分别执行
+# 终端 1
 cd backend && backend_venv\Scripts\activate && python manage.py runserver 0.0.0.0:8000
+
+# 终端 2
 cd digital_human && digital_human_venv\Scripts\activate && python app.py
+
+# 终端 3
 cd admin_ui && npm run dev
 ```
 
 **Linux：**
 
 ```bash
-# 开三个终端分别执行
+# 终端 1
 cd backend && source backend_venv/bin/activate && python manage.py runserver 0.0.0.0:8000
+
+# 终端 2
 cd digital_human && source digital_human_venv/bin/activate && python app.py
+
+# 终端 3
 cd admin_ui && npm run dev
 ```
 
@@ -254,38 +273,127 @@ python download_models.py --force         # 强制重新下载
 scenic_ai_digital_guide/
 ├── admin_ui/                     # Vue 3 管理后台
 │   └── src/
-│       ├── api/                  # 后端接口封装
-│       ├── views/                # 页面组件
+│       ├── api/                  # 后端接口封装（axios 实例）
+│       │   ├── admin.js          # 管理后台 API（知识库/数字人/报表/仪表盘/助手）
+│       │   ├── chat.js           # 聊天 API（会话/问答）
+│       │   └── request.js        # 基础请求实例（JWT 拦截器）
+│       ├── components/           # 共享组件
+│       │   ├── ChatWindow.vue    # 管理端聊天窗口（SSE 流式）
+│       │   └── AdminAssistant.vue # 浮动管理助手（关键词指令）
+│       ├── views/
+│       │   ├── admin/            # 管理后台视图（双主题）
+│       │   │   ├── DashboardView.vue     # 浅色仪表盘（KPI + 3D 趋势 + 热问）
+│       │   │   ├── DashboardView2.vue    # 暗色仪表盘
+│       │   │   ├── KnowledgeManage.vue   # 知识库管理（上传/删除）
+│       │   │   ├── KnowledgeManage2.vue  # 暗色知识库
+│       │   │   ├── DigitalHumanManage.vue # 数字人配置（模型/音色）
+│       │   │   ├── DigitalHumanManage2.vue
+│       │   │   ├── ReportView.vue        # 数据报表（3D 图表 + Excel 导出）
+│       │   │   ├── ReportView2.vue
+│       │   │   ├── AdminLayout.vue       # 浅色布局
+│       │   │   └── AdminLayout2.vue      # 暗色布局
+│       │   └── Login.vue         # 登录中转页
 │       ├── stores/               # Pinia 状态管理
-│       └── router/               # 路由配置
+│       ├── router/               # 路由配置 + 导航守卫（JWT 过期校验）
+│       └── utils/                # 工具函数（报表导出）
 ├── backend/                      # Django 后端
 │   ├── apps/
-│   │   ├── chat/                 # 对话 & RAG 服务
+│   │   ├── chat/                 # 对话 & 会话管理
+│   │   │   ├── models.py         # Session + Interaction 模型
+│   │   │   ├── views.py          # SSE 流式聊天 / 历史 / 反馈 / 会话列表
+│   │   │   └── management/       # 管理命令（情感标签回填 / 会话清理）
 │   │   ├── users/                # 用户认证
+│   │   │   ├── models.py         # TUser（手机号登录）
+│   │   │   ├── middlewares.py    # LoginCheckMiddleware（三级鉴权）
+│   │   │   ├── authentications.py # JWT 签发 / DRF 认证类
+│   │   │   ├── serializers.py    # 登录/注册/个人信息序列化器
+│   │   │   └── views.py          # 登录/注册/个人信息 API
 │   │   └── myadmin/              # 后台管理 API
+│   │       ├── models.py         # KnowledgeDocument + DigitalHumanConfig
+│   │       ├── views.py          # 知识库 CRUD / 仪表盘 / 报表 / 助手
+│   │       ├── serializers.py    # 文档上传 / 数字人配置序列化器
+│   │       └── permissions.py    # IsSuperUser 权限
+│   ├── scenic_ai_digital_guide/
+│   │   ├── settings.py           # Django 配置
+│   │   └── urls.py               # 主路由
 │   ├── docinfo/                  # 景区知识文档（.docx / .txt）
 │   ├── chroma_data/              # 向量数据库持久化
 │   ├── huggingface/              # HuggingFace 模型缓存
-│   ├── media/                    # 上传文件
-│   ├── rag_service.py            # RAG 检索增强生成
-│   ├── embedding_provider.py     # 向量化接口
-│   ├── export_chroma_to_word.py  # 知识库导出工具
+│   ├── media/                    # 上传文件（知识库文档 / 用户头像）
+│   ├── tests/                    # RAG 评估脚本（evaluate_rag / evaluate_full / show_failures）
+│   ├── rag_service.py            # RAG 检索增强生成（混合检索 + RRF 融合 + 流式生成）
+│   ├── embedding_provider.py     # 文本向量化（本地 BGE + 远程接口预留）
+│   ├── cache_service.py          # Redis 缓存封装（穿透/击穿/雪崩三层防御）
 │   ├── init_knowledge_base.py    # 知识库初始化脚本
+│   ├── export_chroma_to_word.py  # 知识库导出工具
 │   └── manage.py                 # Django 入口
 ├── digital_human/                # Flask 数字人服务
-│   ├── static/
-│   │   ├── model/                # Live2D 模型（脚本下载）
-│   │   └── js/                   # Live2D SDK
 │   ├── templates/                # HTML 页面
-│   ├── ffmpeg/bin/               # ffmpeg 二进制（脚本下载）
-│   └── app.py                    # 主程序
+│   │   ├── index.html            # 核心交互页（Live2D + SSE 聊天 + TTS + ASR）
+│   │   ├── login.html            # 三模式登录（游客/用户/管理员）
+│   │   ├── navigate.html         # 景区导航首页
+│   │   ├── profile.html          # 用户个人信息管理
+│   │   ├── register.html         # 用户注册
+│   │   ├── scenic_detail.html    # 景点详情展示
+│   │   ├── preview.html          # 数字人预览（管理后台 iframe）
+│   │   └── home.html             # 登录后中转页
+│   ├── static/
+│   │   ├── model/                # Live2D 模型（8个，脚本下载）
+│   │   ├── js/                   # Live2D SDK（Cubism 4 + PIXI.js）
+│   │   └── preview/              # TTS 音色试听文件
+│   ├── app.py                    # Flask 主程序（TTS/ASR 端点 + JWT 校验）
+│   ├── generated_audio/          # TTS 音频缓存（MD5 命名，3 天自动清理）
+│   ├── temp_audio/               # ASR 临时文件
+│   └── requirements.txt
 ├── deploy_scripts/
-│   └── start_all.py              # 三服务一键启动
-├── download_models.py            # 依赖一键下载脚本
+│   └── start_all.py              # 三服务一键启动（彩色日志 + 崩溃恢复）
+├── download_models.py            # 模型/工具一键下载（Live2D + ffmpeg + Redis + Embedding）
+├── test_edge_tts_concurrency.py  # Edge-TTS 并发性能测试
 ├── config.json                   # 服务编排配置
+├── DESIGN_DOC.md                 # 项目设计文档
 ├── .env                          # 环境变量（本地，不提交）
-└── .gitignore
+├── .gitignore
+└── requirements.txt              # 根目录占位（实际依赖在各子目录）
 ```
+
+## 关键设计
+
+### 鉴权策略
+
+```
+请求进入 → LoginCheckMiddleware
+  ├── /api/users/login/ | /api/users/register/      → 直接放行（白名单）
+  ├── /api/chat/* | GET /api/myadmin/digital_human/ → 尝试解析 JWT，失败当游客
+  ├── /media/ | /static/ | /admin/                  → 直接放行（静态资源）
+  └── 其余 /api/*                                     → 强制 JWT，无效 403
+```
+
+### RAG 管道
+
+```
+用户问题 → Query Expansion（补全景区上下文）
+         → 向量检索（ChromaDB 余弦 top_k×3）
+         → BM25 关键词检索（jieba 分词）
+         → RRF 融合排序
+         → System Prompt（导游人设）+ 历史 15 轮 + 检索上下文
+         → DeepSeek 流式生成（temperature=0.4，3 次重试）
+         → SSE 逐 token 推送
+         → Redis 缓存（TTL 1h）
+         → TTS 合成 → Live2D 播放
+```
+
+### 会话生命周期
+
+- 会话**永不过期**，手动结束的会话再次使用自动复活
+- 登录用户最多 5 个活跃会话，超出自动结束最旧的
+- `select_for_update()` 行级锁防止并发竞态
+
+### TTS 缓存
+
+- Key：`MD5(文本 + 音色 ID)`
+- 先写 `.tmp` 临时文件，成功后 `os.replace()` 原子重命名为正式缓存
+- 超过 3 天的缓存文件自动清理
+- 防止网络超时残留损坏文件污染缓存
 
 ## 常见问题
 
@@ -310,3 +418,21 @@ scenic_ai_digital_guide/
 1. `.env` 中 `DEEPSEEK_API_KEY` 已配置
 2. 向量模型已预下载（运行 `python download_models.py --embedding`）
 3. 已执行 `init_knowledge_base.py` 初始化向量库
+4. Redis 服务正在运行
+
+### Q: 语音识别不工作？
+
+确保：
+1. FunASR 模型已在 `digital_human/app.py` 启动时自动加载（控制台输出 `✓ FunASR 模型加载成功！`）
+2. ffmpeg 路径正确（控制台输出 `✓ 使用项目内 ffmpeg` 或 `✓ 使用系统 ffmpeg`）
+3. GPU 显存充足（FunASR Paraformer + VAD + 标点恢复约需 3~4GB VRAM），显存不足会自动回退 CPU
+
+### Q: TTS 语音合成失败？
+
+Edge-TTS 依赖微软服务器（`speech.platform.bing.com`），国内网络可能不稳定。如果反复出现 `ConnectionTimeoutError`，可考虑：
+- 检查网络是否能访问微软服务
+- 后续可选本地 TTS 引擎（ChatTTS / CosyVoice / Qwen3-TTS）替代
+
+### Q: 首次请求特别慢？
+
+这是本地 Embedding 模型（bge-small-zh）的 PyTorch 首次加载，Windows 上约 30~60 秒（JIT 编译）。`ChatConfig.ready()` 已在 Django 启动时预热，但首次调用时仍可能有轻微延迟。部署到 Linux 服务器可大幅缩短。

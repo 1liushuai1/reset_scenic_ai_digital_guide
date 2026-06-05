@@ -83,7 +83,7 @@ class KnowledgeDocumentViewSet(viewsets.ModelViewSet):
                     # 调用 RAG 服务添加文档
                     from rag_service import get_rag_service
                     rag_service = get_rag_service()
-                    rag_service.add_document(file_path, doc_id=str(document.id))
+                    rag_service.add_document(file_path, doc_id=str(document.id), category=document.category)
 
                     # 更新文档状态为已完成
                     document.status = 'completed'

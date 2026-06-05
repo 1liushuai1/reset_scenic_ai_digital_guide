@@ -924,6 +924,556 @@
                 bottom: 90px;
             }
         }
+
+        /* ========== 服务小窗浮层（独立浮窗，不遮挡主界面） ========== */
+        .smw-panel {
+            position: fixed;
+            left: 26%;
+            top: 18%;
+            width: 360px;
+            max-height: 500px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 240, 255, 0.2);
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            resize: both;
+            min-width: 300px;
+            min-height: 300px;
+        }
+        .smw-panel.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .smw-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            flex-shrink: 0;
+            cursor: grab;
+            user-select: none;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .smw-header:active { cursor: grabbing; }
+        .smw-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .smw-title i { color: #3b82f6; }
+        .smw-close-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0,0,0,0.04);
+            color: #64748b;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .smw-close-btn:hover { background: rgba(239,68,68,0.1); color: #ef4444; }
+        .smw-mode-btn {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(59,130,246,0.08);
+            color: #3b82f6;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        .smw-mode-btn:hover { background: rgba(59,130,246,0.18); transform: scale(1.1); }
+        .smw-mode-btn.command {
+            background: rgba(239,68,68,0.08);
+            color: #ef4444;
+            animation: cmd-pulse 2s ease-in-out infinite;
+        }
+        @keyframes cmd-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+            50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+        }
+        .smw-input-box.cmd-mode:empty:before {
+            content: '输入指令，如「门票」「换背景」...';
+            color: #ef4444;
+        }
+
+        .smw-body {
+            padding: 12px 16px;
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+        .smw-body::-webkit-scrollbar { width: 4px; }
+        .smw-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* 小窗内输入区 */
+        .smw-input-area {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            padding: 10px 16px;
+            border-top: 1px solid #f1f5f9;
+            flex-shrink: 0;
+            background: #fafbfc;
+        }
+        .smw-input-box {
+            flex: 1;
+            max-height: 48px;
+            overflow-y: auto;
+            padding: 7px 10px;
+            border-radius: 14px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+            color: #1e293b;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #e2e8f0;
+            min-height: 20px;
+        }
+        .smw-input-box:empty:before {
+            content: '在这里问导游...';
+            color: #94a3b8;
+        }
+        .smw-input-box::-webkit-scrollbar { width: 3px; }
+        .smw-input-box::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+        .smw-send-btn {
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: #3b82f6;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .smw-send-btn:hover { background: #2563eb; transform: scale(1.05); }
+
+        /* 景点网格 */
+        .smw-section-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .smw-spot-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .smw-spot-card {
+            background: linear-gradient(135deg, rgba(26,92,122,0.04), rgba(45,138,181,0.06));
+            border: 1px solid #e8ecf0;
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+        }
+        .smw-spot-card:hover {
+            background: #1a5c7a;
+            color: #fff;
+            border-color: #1a5c7a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(26,92,122,0.25);
+        }
+        .smw-spot-card .spot-icon {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 6px;
+        }
+
+        /* 实用信息区 */
+        .smw-util-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 16px;
+        }
+        .smw-util-btn {
+            padding: 8px 6px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #475569;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-weight: 500;
+        }
+        .smw-util-btn:hover {
+            background: #f1f5f9;
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+
+        /* 快捷功能区 */
+        .smw-quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .smw-quick-btn {
+            padding: 10px 6px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+            text-align: center;
+            color: #fff;
+        }
+        .smw-quick-btn.route { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .smw-quick-btn.route:hover { box-shadow: 0 4px 14px rgba(59,130,246,0.4); transform: translateY(-1px); }
+        .smw-quick-btn.food { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .smw-quick-btn.food:hover { box-shadow: 0 4px 14px rgba(245,158,11,0.4); transform: translateY(-1px); }
+        .smw-quick-btn.contact { background: linear-gradient(135deg, #10b981, #059669); }
+        .smw-quick-btn.contact:hover { box-shadow: 0 4px 14px rgba(16,185,129,0.4); transform: translateY(-1px); }
+
+        /* ========== 指令中心（会话式） ========== */
+        .smw-chat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 4px 0;
+        }
+        .smw-chat-msg {
+            display: flex;
+            flex-direction: column;
+        }
+        .smw-chat-bubble {
+            max-width: 90%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #1e293b;
+            word-break: break-word;
+        }
+        .smw-chat-bubble.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .smw-chat-bubble.bot {
+            align-self: flex-start;
+            background: #f1f5f9;
+            border-bottom-left-radius: 4px;
+        }
+        .smw-chat-icon { margin-right: 4px; }
+        .smw-help-btn {
+            display: inline-block;
+            padding: 10px 18px;
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #3b82f6;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+        .smw-help-btn:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(59,130,246,0.15);
+        }
+        .smw-help-bubble {
+            max-width: 95% !important;
+            padding: 14px 16px !important;
+        }
+        .smw-help-row {
+            padding: 6px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .smw-help-row:last-child { border-bottom: none; }
+        .smw-help-row b { color: #1e293b; display: block; margin-bottom: 2px; }
+        .smw-help-row span { color: #64748b; }
+
+        /* ========== 详情视图 ========== */
+        .smw-detail-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 13px;
+            color: #3b82f6;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: none;
+            background: none;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+        }
+        .smw-detail-back:hover { background: rgba(59,130,246,0.08); }
+
+        .smw-detail-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 14px;
+        }
+        .smw-detail-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+        }
+        .smw-detail-tag {
+            display: inline-block;
+            font-size: 11px;
+            background: rgba(59,130,246,0.1);
+            color: #3b82f6;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .smw-detail-quickinfo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .smw-info-item {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .smw-info-item i { color: #3b82f6; width: 14px; text-align: center; }
+        .smw-info-item strong { color: #1e293b; }
+
+        .smw-detail-desc {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #475569;
+            margin-bottom: 16px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .smw-detail-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .smw-action-btn {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .smw-action-btn.primary {
+            background: #1a5c7a;
+            color: #fff;
+        }
+        .smw-action-btn.primary:hover { background: #0f3d54; }
+        .smw-action-btn.secondary {
+            background: rgba(59,130,246,0.1);
+            color: #3b82f6;
+        }
+        .smw-action-btn.secondary:hover { background: rgba(59,130,246,0.2); }
+
+        /* 实用信息弹窗 */
+        .smw-info-popup {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #475569;
+        }
+        .smw-info-popup h4 { font-size: 15px; color: #1e293b; margin-bottom: 8px; }
+
+        /* ========== 游览路线卡片 ========== */
+        .smw-route-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #fff;
+            border: 1px solid #e8ecf0;
+            border-left: 4px solid #8b5cf6;
+            border-radius: 12px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 8px;
+        }
+        .smw-route-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+        .smw-route-card.culture { border-left-color: #8b5cf6; }
+        .smw-route-card.nature  { border-left-color: #10b981; }
+        .smw-route-card.family  { border-left-color: #f59e0b; }
+        .smw-route-icon {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; flex-shrink: 0;
+        }
+        .smw-route-card.culture .smw-route-icon { background: rgba(139,92,246,0.1); color: #8b5cf6; }
+        .smw-route-card.nature  .smw-route-icon { background: rgba(16,185,129,0.1); color: #10b981; }
+        .smw-route-card.family  .smw-route-icon { background: rgba(245,158,11,0.1); color: #f59e0b; }
+        .smw-route-info { flex: 1; min-width: 0; }
+        .smw-route-name { font-size: 14px; font-weight: 700; color: #1e293b; }
+        .smw-route-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
+        .smw-route-arrow { color: #94a3b8; font-size: 14px; flex-shrink: 0; }
+
+        /* 路线详情 - 流程图 */
+        .smw-route-flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        .smw-route-stop {
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 4px 10px;
+            color: #334155;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+        .smw-route-flow-arrow { color: #94a3b8; font-size: 10px; }
+        .smw-route-section { margin-bottom: 14px; }
+        .smw-route-section h5 { font-size: 13px; color: #1e293b; margin-bottom: 6px; }
+        .smw-route-section ul {
+            list-style: none; padding: 0; margin: 0;
+            font-size: 12px; color: #475569; line-height: 1.8;
+        }
+        .smw-route-section ul li::before { content: '• '; color: #3b82f6; font-weight: bold; }
+        .smw-route-km {
+            background: rgba(139,92,246,0.08);
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #6d28d9;
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .smw-panel {
+                width: 88vw;
+                max-height: 55vh;
+                left: 6vw;
+                top: 10%;
+            }
+            .smw-spot-grid { grid-template-columns: repeat(3, 1fr); }
+            .smw-detail-img { height: 140px; }
+        }
+
+        /* ========== 点击引导气泡 ========== */
+        .click-hint {
+            position: fixed;
+            left: 19%;
+            top: 35%;
+            z-index: 9997;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 18px;
+            padding: 12px 16px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 240, 255, 0.1);
+            cursor: pointer;
+            animation: hint-bounce 2s ease-in-out infinite;
+            transition: opacity 0.3s, transform 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .click-hint .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1a5c7a;
+            animation: dot-pulse 1.4s ease-in-out infinite;
+        }
+        .click-hint .dot:nth-child(1) { animation-delay: 0s; }
+        .click-hint .dot:nth-child(2) { animation-delay: 0.2s; }
+        .click-hint .dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes dot-pulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .click-hint::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 6px solid transparent;
+            border-right-color: rgba(255, 255, 255, 0.95);
+        }
+        .click-hint.hidden {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+        @keyframes hint-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @media (max-width: 768px) {
+            .click-hint { left: 25%; top: 30%; padding: 10px 14px; }
+            .click-hint .dot { width: 6px; height: 6px; }
+        }
     </style>
 </head>
 
@@ -956,7 +1506,7 @@
             <select id="modelSelect" class="sidebar-select" title="选择模型">
                 <option value="kei_vowels_pro">kei_vowels_pro</option>
                 <option value="Hiyori">Hiyori</option>
-                <option value="March7th" selected>March7th</option>
+                <option value="haru_greeter_pro_jp" selected>haru_greeter_pro_jp</option>
                 <option value="pachan">pachan</option>
                 <option value="tsumiki">tsumiki</option>
                 <option value="haru_greeter_pro_jp">haru_greeter_pro_jp</option>
@@ -1045,6 +1595,27 @@
                 </button>
                 <button class="input-btn btn-send" id="sendBtn">➤</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 点击引导气泡 -->
+    <div class="click-hint hidden" id="clickHint">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+
+    <!-- 服务小窗浮层（独立浮窗，不遮挡主界面） -->
+    <div class="smw-panel" id="smwPanel">
+        <div class="smw-header" id="smwHeader">
+            <div class="smw-title"><i class="fa-solid fa-hand-sparkles"></i> 导游服务</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <button class="smw-mode-btn" id="smwModeBtn" title="切换到指令模式">⚡</button>
+                <button class="smw-close-btn" id="smwCloseBtn">✕</button>
+            </div>
+        </div>
+        <div class="smw-body" id="smwBody"></div>
+        <div class="smw-input-area">
+            <div class="smw-input-box" id="smwInput" contenteditable="true" placeholder="在这里问导游..."></div>
+            <button class="smw-send-btn" id="smwSendBtn">➤</button>
         </div>
     </div>
 
@@ -1193,29 +1764,439 @@
         // ========== 核心功能 ==========
         let currentModel = null;
         let currentApp = null;
-        let currentModelKey = "March7th";
+        let currentModelKey = "haru_greeter_pro_jp";
+        let currentEmotion = "neutral";
+        let currentEmotionIntensity = 0.5;
+
+        // === 情感→Live2D表情系统 ===
+        // haru（无表情文件）→ 参数操控；natori/tsumiki → 命名表情；March7th/ren → 索引表情
+        const modelHasExpressions = {
+            "haru_greeter_pro_jp": false,
+            "March7th": true, "natori_pro_zh": true, "ren_pro_zh": true, "tsumiki": true,
+        };
+        const expressionMap = {
+            "March7th":     { happy:1, satisfied:1, sad:3, disappointed:3, worried:3, angry:5, surprised:6, excited:6, curious:6, confused:4, neutral:8 },
+            "natori_pro_zh":{ happy:"Smile", satisfied:"Smile", sad:"Sad", disappointed:"Sad", worried:"Sad", angry:"Angry", surprised:"Surprised", excited:"Surprised", curious:"Surprised", confused:"Normal", neutral:"Normal" },
+            "ren_pro_zh":   { happy:1, satisfied:1, sad:2, disappointed:2, worried:2, angry:3, surprised:4, excited:4, curious:4, confused:5, neutral:1 },
+            "tsumiki":      { happy:"Smile", satisfied:"Smile", sad:"Sad", disappointed:"Sad", worried:"Sad", angry:"Angry", surprised:"Surprised", excited:"Surprised", curious:"Surprised", confused:"Normal", neutral:"Normal" },
+        };
+        // haru 参数操控（Live2D 原生参数，绕过表达式的缺失）
+        const haruEmotionParams = {
+            happy:      { ParamEyeLSmile:1.0, ParamEyeRSmile:1.0 },
+            satisfied:  { ParamEyeLSmile:0.8, ParamEyeRSmile:0.8 },
+            excited:    { ParamEyeLSmile:1.0, ParamEyeRSmile:1.0, ParamEyeLOpen:1.1, ParamEyeROpen:1.1 },
+            sad:        { ParamBrowLY:-0.6, ParamBrowRY:-0.6, ParamEyeLSmile:0, ParamEyeRSmile:0 },
+            disappointed:{ ParamBrowLY:-0.4, ParamBrowRY:-0.4, ParamMouthForm:-0.3 },
+            worried:    { ParamBrowLY:-0.3, ParamBrowRY:-0.3, ParamBrowLAngle:-0.4, ParamBrowRAngle:-0.4 },
+            angry:      { ParamBrowLY:0.5, ParamBrowRY:0.5, ParamBrowLAngle:-0.8, ParamBrowRAngle:-0.8, ParamEyeLSmile:0, ParamEyeRSmile:0 },
+            surprised:  { ParamEyeLOpen:1.2, ParamEyeROpen:1.2, ParamBrowLY:0.6, ParamBrowRY:0.6 },
+            curious:    { ParamBrowLY:0.4, ParamBrowRY:0.4, ParamEyeLOpen:1.05, ParamEyeROpen:1.05 },
+            confused:   { ParamBrowLY:0.3, ParamBrowRY:-0.2, ParamEyeForm:0.3 },
+            neutral:    {},
+        };
+        let _activeEmotionParams = {};
+
+        function setModelEmotion(emotion) {
+            if (!currentModel) return;
+            const key = emotion || "neutral";
+            if (modelHasExpressions[currentModelKey] !== false) {
+                const map = expressionMap[currentModelKey] || expressionMap["March7th"];
+                const expr = map[key] || map["neutral"] || 8;
+                try { currentModel.expression(expr); } catch(e) { console.warn("[情感] expression 失败:", e); }
+            } else {
+                const core = currentModel.internalModel?.coreModel;
+                if (!core) return;
+                for (const [pid] of Object.entries(_activeEmotionParams)) {
+                    try { core.setParameterValueById(pid, 0); } catch(e) {}
+                }
+                const params = haruEmotionParams[key] || {};
+                _activeEmotionParams = params;
+                for (const [pid, val] of Object.entries(params)) {
+                    try { core.setParameterValueById(pid, val); } catch(e) {}
+                }
+            }
+            console.log("[情感] 表情:", key, "| 模型:", currentModelKey);
+        }
         let isRecording = false;
         let mediaRecorder = null;
         let audioChunks = [];
         let timerInterval = null;
         let thinkingMessageDiv = null;
         let recordingTimeout = null;
+        const HINT_DELAY = 15000;        // 气泡重新显示延迟：15s（生产环境改为 180000 即 3 分钟）
+        let _hintTimer = null;           // 气泡定时器句柄
         let currentStream = null;
         let currentAbortController = null;   // SSE 流式中断控制器
         let silenceCheckInterval = null;
         let silenceAudioContext = null;
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
 
+        // ========== 服务小窗数据 ==========
+        const SCENIC_SPOTS = [
+            {
+                id: 1, name: '灵山大佛', anchor: 'grand-buddha', image: '/static/灵山.jpg',
+                tag: '标志景点', icon: 'fa-landmark',
+                desc: '灵山大佛坐落于无锡马山秦履峰南麓的小灵山，是一座高达88米的释迦牟尼青铜立像，总用铜量约725吨。大佛由著名雕塑家吴显林先生担任总设计师，南京晨光集团承建铸造，历时三年完成。佛像面含微笑、双目垂视、右手施无畏印、左手与愿印，整体造型庄严肃穆、气度恢弘。大佛基座内设有佛教文化博览馆，游客可乘电梯登至大佛脚下，抚摸佛脚以祈求平安吉祥——此即民间所说的「抱佛脚」。',
+                quickInfo: [
+                    { icon: 'fa-ruler-vertical', label: '高度', value: '88米（含基座101.5米）' },
+                    { icon: 'fa-weight-hanging', label: '用铜量', value: '约725吨' },
+                    { icon: 'fa-location-dot', label: '位置', value: '景区中轴线南端' },
+                    { icon: 'fa-clock', label: '游览时长', value: '约1-1.5小时' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★★（必游）' }
+                ]
+            },
+            {
+                id: 2, name: '灵山梵宫', anchor: 'brahma-palace', image: '/static/灵山2.jpg',
+                tag: '建筑奇观', icon: 'fa-building-columns',
+                desc: '灵山梵宫位于灵山大佛东侧，建筑面积达7万余平方米，建筑群以对称布局展开，外观融合了汉传佛教的稳重与藏传佛教的华美，气势磅礴、金碧辉煌，被誉为「东方卢浮宫」。梵宫内部中央穹顶大厅高达60余米，穹顶之上彩绘着佛教飞天、莲花、祥云等图案。大型情境音乐史诗《灵山吉祥颂》在此常年上演。自2009年第二届世界佛教论坛在梵宫成功举办以来，这里已成为世界佛教文化交流的核心枢纽。',
+                quickInfo: [
+                    { icon: 'fa-maximize', label: '建筑面积', value: '7万余平方米' },
+                    { icon: 'fa-couch', label: '圣坛座位', value: '1500+座' },
+                    { icon: 'fa-location-dot', label: '位置', value: '景区东侧' },
+                    { icon: 'fa-clock', label: '游览时长', value: '约1.5-2小时' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★★（必游）' }
+                ]
+            },
+            {
+                id: 3, name: '九龙灌浴', anchor: 'nine-dragons', image: '/static/灵山3.jpg',
+                tag: '动态表演', icon: 'fa-dragon',
+                desc: '九龙灌浴位于灵山胜境中轴广场，是根据佛教典籍《佛本行集经》中释迦牟尼诞生典故打造的大型动态音乐群雕。整个雕塑群高达27米，以青铜铸造，重达260余吨，是目前世界上规模最大的佛教动态雕塑群。每天定时演出时，莲花缓缓绽放，一尊高达7.2米、通体鎏金的太子佛像从中升起，九条巨龙同时喷出数十米高的水柱为太子沐浴——完美再现了「九龙灌浴」这一佛教经典场景。',
+                quickInfo: [
+                    { icon: 'fa-ruler-vertical', label: '高度', value: '27米（总高）' },
+                    { icon: 'fa-weight-hanging', label: '重量', value: '260余吨' },
+                    { icon: 'fa-location-dot', label: '位置', value: '中轴广场' },
+                    { icon: 'fa-clock', label: '演出时间', value: '10:00/11:30/14:00/15:30' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★★（必看）' }
+                ]
+            },
+            {
+                id: 4, name: '五印坛城', anchor: 'five-mudras', image: '/static/灵山4.jpg',
+                tag: '藏传建筑', icon: 'fa-archway',
+                desc: '五印坛城位于灵山胜境西南侧的湖心岛上，是一座典型的藏传佛教风格建筑，由灵山景区与西藏自治区联合建造，旨在促进汉藏佛教文化交流。五印坛城以西藏布达拉宫和扎什伦布寺的建筑风格为蓝本，整体建筑红白相间、金顶辉煌。坛城内供奉着五方佛及众多藏传佛教的珍贵佛像、唐卡和法器。登上坛城顶层平台，可以俯瞰整个灵山胜境的全貌及太湖的壮阔景色。',
+                quickInfo: [
+                    { icon: 'fa-archway', label: '风格', value: '藏传佛教建筑' },
+                    { icon: 'fa-water', label: '位置', value: '灵山湖湖心岛' },
+                    { icon: 'fa-clock', label: '游览时长', value: '约40-60分钟' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★☆' }
+                ]
+            },
+            {
+                id: 5, name: '天下第一掌', anchor: 'giant-hand', image: '/static/灵山5.jpg',
+                tag: '特色景点', icon: 'fa-hand',
+                desc: '天下第一掌是灵山大佛右手1:1比例的复制品，高达11.7米，宽5.5米，仅一只手指就有1米粗。巨掌掌心向外，施「与愿印」——寓意满足众生一切美好愿望。这尊巨大的铜掌立于灵山大佛前广场，是游客必到的打卡点之一。民间传说「摸佛手有福气」，因此每天都有大量游客排队抚摸佛手，祈求吉祥如意。佛手表面因常年被游客抚摸而光滑明亮，见证了无数人内心美好的期许。',
+                quickInfo: [
+                    { icon: 'fa-ruler-vertical', label: '高度', value: '11.7米' },
+                    { icon: 'fa-arrows-left-right', label: '宽度', value: '5.5米' },
+                    { icon: 'fa-location-dot', label: '位置', value: '大佛前广场' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★☆' }
+                ]
+            },
+            {
+                id: 6, name: '阿育王柱', anchor: 'ashoka-pillar', image: '/static/灵山6.jpg',
+                tag: '历史遗迹', icon: 'fa-monument',
+                desc: '阿育王柱位于灵山胜境入口广场，高16.9米，由整块花岗岩雕凿而成，是国内最高的阿育王柱。阿育王是古印度孔雀王朝的第三代国王，在佛教史上被誉为「护法圣王」。灵山的阿育王柱顶部置有四只背对背蹲踞的雄狮雕像，面向四方，象征着佛法传播于四面八方。柱身刻有梵文经咒和中文译文，内容为佛教的核心教义——慈悲、智慧、平等、和谐。',
+                quickInfo: [
+                    { icon: 'fa-ruler-vertical', label: '高度', value: '16.9米' },
+                    { icon: 'fa-gem', label: '材质', value: '整块花岗岩' },
+                    { icon: 'fa-location-dot', label: '位置', value: '景区入口广场' },
+                    { icon: 'fa-star', label: '推荐指数', value: '★★★★☆' }
+                ]
+            }
+        ];
+
+        const TOUR_ROUTES = [
+            {
+                id: 1, type: 'culture',
+                name: '历史文化爱好者路线',
+                shortName: '历史文化',
+                sub: '6小时深度游',
+                icon: 'fa-scroll',
+                stops: ['南门入园', '灵山大照壁', '胜境广场', '佛手广场', '祥符禅寺', '杏坛广场', '佛前广场', '灵山大佛', '灵山梵宫', '五印坛城', '三圣殿', '出口'],
+                highlights: [
+                    '灵山大照壁尺寸与浮雕',
+                    '祥符禅寺历史',
+                    '灵山大佛手印与台阶寓意',
+                    '灵山梵宫艺术特色',
+                    '五印坛城藏传佛教文化'
+                ],
+                knowledge: '灵山大照壁全长39.8米，最高处7米，最厚处1.9米',
+                experiences: [
+                    '祥符禅寺撞钟祈福',
+                    '梵宫欣赏《吉祥颂》演出',
+                    '灵山大佛平台俯瞰太湖',
+                    '五印坛城转经筒祈福'
+                ]
+            },
+            {
+                id: 2, type: 'nature',
+                name: '自然风光爱好者路线',
+                shortName: '自然风光',
+                sub: '5小时全景游',
+                icon: 'fa-tree',
+                stops: ['南门入园', '佛足坛', '九龙灌浴', '菩提大道', '灵山大佛', '曼飞龙塔', '灵山精舍', '梵宫广场', '出口'],
+                highlights: [
+                    '菩提大道景观植物',
+                    '灵山大佛地理优势',
+                    '曼飞龙塔傣族建筑风格',
+                    '灵山精舍禅意园林'
+                ],
+                knowledge: '',
+                experiences: [
+                    '九龙灌浴接取圣水',
+                    '灵山大佛平台拍摄日落',
+                    '灵山精舍品尝素斋',
+                    '菩提大道漫步赏景'
+                ]
+            },
+            {
+                id: 3, type: 'family',
+                name: '亲子家庭路线',
+                shortName: '亲子家庭',
+                sub: '4小时轻松游',
+                icon: 'fa-child',
+                stops: ['南门入园', '九龙灌浴', '佛手广场', '百子戏弥勒', '梵宫', '五印坛城', '出口'],
+                highlights: [
+                    '九龙灌浴佛陀诞生故事',
+                    '百子戏弥勒孩童形态',
+                    '梵宫艺术元素',
+                    '五印坛城藏式文化'
+                ],
+                knowledge: '',
+                experiences: [
+                    '抱佛脚亲子活动',
+                    '梵宫观看《吉祥颂》互动表演',
+                    '品尝特色素面套餐',
+                    '百子戏弥勒拍照互动'
+                ]
+            }
+        ];
+
+        const UTILITY_INFO = {
+            hours: {
+                title: '开放时间',
+                html: '<p>旺季（3月-11月）<br><strong>08:00 - 17:30</strong></p><p>淡季（12月-2月）<br><strong>08:30 - 17:00</strong></p>'
+            },
+            tickets: {
+                title: '门票价格',
+                html: '<p>成人票：<strong>210元/人</strong></p><p>学生/老人票：<strong>105元/人</strong></p><p>1.4米以下儿童<strong>免票</strong></p><p style="font-size:11px;color:#94a3b8;">具体以景区公告为准</p>'
+            },
+            transport: {
+                title: '交通指南',
+                html: '<p>🚌 公交：<strong>88路、89路</strong>直达</p><p>🚇 地铁：<strong>2号线梅园站</strong>转乘</p><p>🚗 自驾：沪宁高速<strong>无锡北出口</strong></p><p>🅿️ 停车场：P1-P4共<strong>3000车位</strong></p>'
+            },
+            contact: {
+                title: '联系方式',
+                html: '<p>📞 客服热线：<strong>400-168-0803</strong></p><p>🌐 官网：<strong>www.lingshan.com</strong></p><p>📍 地址：无锡市滨湖区马山灵山路1号</p>'
+            },
+            food: {
+                title: '餐饮服务',
+                html: '<p>🍽️ <strong>梵宫素斋</strong>（推荐）</p><p>🍃 灵山精舍素食餐厅</p><p>🍜 景区美食街</p><p>🏡 周边农家乐</p>'
+            },
+            notice: {
+                title: '游览须知',
+                html: '<p>🔇 请保持安静、庄严肃穆</p><p>📷 殿内请勿拍照</p><p>🚭 禁止吸烟及携带荤食</p><p>⏱️ 建议游玩时长：<strong>4-6小时</strong></p>'
+            }
+        };
+
+        // ========== 引导气泡定时器 ==========
+        function hideHintBubble() {
+            clearTimeout(_hintTimer);
+            _hintTimer = null;
+            $("#clickHint").addClass("hidden");
+        }
+
+        function scheduleHintBubble() {
+            clearTimeout(_hintTimer);
+            _hintTimer = setTimeout(() => {
+                if (!$("#smwPanel").hasClass("active")) {
+                    $("#clickHint").removeClass("hidden");
+                }
+            }, HINT_DELAY);
+        }
+
+        // ========== 服务小窗逻辑 ==========
+        function openServiceWindow() {
+            console.log("[服务小窗] openServiceWindow 被调用");
+            const panel = document.getElementById('smwPanel');
+            console.log("[服务小窗] panel element:", panel);
+            if (panel.classList.contains('active')) {
+                closeServiceWindow();
+                return;
+            }
+            hideHintBubble();
+            // 始终以对话模式打开
+            smwMode = 'chat';
+            const btn = document.getElementById('smwModeBtn');
+            btn.innerHTML = '⚡';
+            btn.classList.remove('command');
+            btn.title = '切换到指令模式';
+            document.querySelector('.smw-title').innerHTML = '<i class="fa-solid fa-hand-sparkles"></i> 导游服务';
+            document.getElementById('smwInput').classList.remove('cmd-mode');
+            showSpotList();
+            panel.classList.add('active');
+            console.log("[服务小窗] panel 已打开");
+        }
+
+        function closeServiceWindow() {
+            document.getElementById('smwPanel').classList.remove('active');
+            scheduleHintBubble();
+        }
+
+        function showSpotList() {
+            const body = document.getElementById('smwBody');
+            let html = '';
+            html += '<div class="smw-section-label"><i class="fa-solid fa-map-location-dot"></i> 景点导览</div>';
+            html += '<div class="smw-spot-grid">';
+            SCENIC_SPOTS.forEach(spot => {
+                html += `<div class="smw-spot-card" onclick="showSpotDetail(${spot.id})">
+                    <span class="spot-icon"><i class="fa-solid ${spot.icon}"></i></span>${spot.name}
+                </div>`;
+            });
+            html += '</div>';
+            html += '<div class="smw-section-label"><i class="fa-solid fa-route"></i> 游览路线推荐</div>';
+            TOUR_ROUTES.forEach(route => {
+                html += `<div class="smw-route-card ${route.type}" onclick="showRouteDetail(${route.id})">
+                    <div class="smw-route-icon"><i class="fa-solid ${route.icon}"></i></div>
+                    <div class="smw-route-info">
+                        <div class="smw-route-name">${route.name}</div>
+                        <div class="smw-route-sub">${route.sub}</div>
+                    </div>
+                    <div class="smw-route-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                </div>`;
+            });
+            html += '<div class="smw-section-label"><i class="fa-solid fa-circle-info"></i> 实用信息</div>';
+            html += '<div class="smw-util-grid">';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'hours\')"><i class="fa-regular fa-clock"></i> 开放时间</button>';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'tickets\')"><i class="fa-solid fa-ticket"></i> 门票价格</button>';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'transport\')"><i class="fa-solid fa-bus"></i> 交通指南</button>';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'contact\')"><i class="fa-solid fa-phone"></i> 联系方式</button>';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'food\')"><i class="fa-solid fa-utensils"></i> 餐饮服务</button>';
+            html += '<button class="smw-util-btn" onclick="showUtilityInfo(\'notice\')"><i class="fa-solid fa-circle-exclamation"></i> 游览须知</button>';
+            html += '</div>';
+            html += '<div class="smw-section-label"><i class="fa-solid fa-bolt"></i> 快捷服务</div>';
+            html += '<div class="smw-quick-grid">';
+            html += '<button class="smw-quick-btn route" onclick="quickAsk(\'我想在灵山祈福许愿，有什么推荐？\')">🙏 祈福许愿</button>';
+            html += '<button class="smw-quick-btn food" onclick="quickAsk(\'灵山附近有什么特色美食？\')">🍜 美食推荐</button>';
+            html += '<button class="smw-quick-btn contact" onclick="quickAsk(\'灵山景区的联系方式是什么？\')">📞 联系我们</button>';
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function showSpotDetail(spotId) {
+            const spot = SCENIC_SPOTS.find(s => s.id === spotId);
+            if (!spot) return;
+            const body = document.getElementById('smwBody');
+            let html = '';
+            html += `<button class="smw-detail-back" onclick="smwGoBack()"><i class="fa-solid fa-arrow-left"></i> 返回景点列表</button>`;
+            html += `<img src="${spot.image}" class="smw-detail-img" alt="${spot.name}" onerror="this.src='/static/灵山.jpg'">`;
+            html += `<div class="smw-detail-name">${spot.name}</div>`;
+            html += `<span class="smw-detail-tag"><i class="fa-solid ${spot.icon}"></i> ${spot.tag}</span>`;
+            html += '<div class="smw-detail-quickinfo">';
+            spot.quickInfo.forEach(info => {
+                html += `<div class="smw-info-item"><i class="fa-solid ${info.icon}"></i> <span><strong>${info.label}：</strong>${info.value}</span></div>`;
+            });
+            html += '</div>';
+            html += `<div class="smw-detail-desc"><p>${spot.desc}</p></div>`;
+            html += '<div class="smw-detail-actions">';
+            html += `<button class="smw-action-btn primary" onclick="window.location.href='/scenic-detail#${spot.anchor}'"><i class="fa-solid fa-circle-info"></i> 查看完整详情</button>`;
+            html += `<button class="smw-action-btn secondary" onclick="quickAsk('请详细介绍一下${spot.name}')"><i class="fa-solid fa-comment-dots"></i> 向导游提问</button>`;
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function showRouteDetail(routeId) {
+            const route = TOUR_ROUTES.find(r => r.id === routeId);
+            if (!route) return;
+            const body = document.getElementById('smwBody');
+            let html = '';
+            html += `<button class="smw-detail-back" onclick="smwGoBack()"><i class="fa-solid fa-arrow-left"></i> 返回服务菜单</button>`;
+            html += `<div class="smw-detail-name">${route.name}</div>`;
+            html += `<span class="smw-detail-tag">⏱ ${route.sub}</span>`;
+            // 路线流程图
+            html += '<div class="smw-route-flow">';
+            route.stops.forEach((stop, i) => {
+                html += `<span class="smw-route-stop">${stop}</span>`;
+                if (i < route.stops.length - 1) {
+                    html += '<span class="smw-route-flow-arrow">→</span>';
+                }
+            });
+            html += '</div>';
+            // 知识点（如果有）
+            if (route.knowledge) {
+                html += `<div class="smw-route-km"><i class="fa-solid fa-lightbulb"></i> <strong>冷知识：</strong>${route.knowledge}</div>`;
+            }
+            // 讲解重点
+            html += '<div class="smw-route-section"><h5><i class="fa-solid fa-bullhorn"></i> 讲解重点</h5><ul>';
+            route.highlights.forEach(h => { html += `<li>${h}</li>`; });
+            html += '</ul></div>';
+            // 特色体验
+            html += '<div class="smw-route-section"><h5><i class="fa-solid fa-star"></i> 特色体验</h5><ul>';
+            route.experiences.forEach(e => { html += `<li>${e}</li>`; });
+            html += '</ul></div>';
+            // 操作按钮
+            html += '<div class="smw-detail-actions">';
+            html += `<button class="smw-action-btn primary" onclick="quickAsk('请按照「${route.name}」为我讲解沿途每个景点')"><i class="fa-solid fa-headset"></i> 让导游带我走</button>`;
+            html += '<button class="smw-action-btn secondary" onclick="smwGoBack()"><i class="fa-solid fa-list"></i> 返回菜单</button>';
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function showUtilityInfo(type) {
+            const info = UTILITY_INFO[type];
+            if (!info) return;
+            const body = document.getElementById('smwBody');
+            let html = '';
+            html += `<button class="smw-detail-back" onclick="smwGoBack()"><i class="fa-solid fa-arrow-left"></i> 返回服务菜单</button>`;
+            html += `<div class="smw-detail-name">${info.title}</div>`;
+            html += `<div class="smw-info-popup">${info.html}</div>`;
+            html += '<div class="smw-detail-actions">';
+            html += `<button class="smw-action-btn primary" onclick="quickAsk('${info.title}是什么？')"><i class="fa-solid fa-comment-dots"></i> 向导游提问</button>`;
+            html += '</div>';
+            body.innerHTML = html;
+        }
+
+        function quickAsk(question) {
+            const inputEl = document.getElementById('textInput');
+            inputEl.innerText = question;
+            adjustInterestPosition();
+            sendMessage();
+        }
+
+        async function fetchTTSAndSpeak(text) {
+            try {
+                const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
+                    text: text,
+                    voice_id: currentVoiceId
+                }, { timeout: 10000 });
+                if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
+                    stopSpeaking();
+                    speak(FLASK_BASE_URL + ttsResp.data.audio_url);
+                }
+            } catch (e) {
+                console.warn("点击语音合成失败:", e);
+            }
+        }
+
         // ========== 动作播放 ==========
         const modelMotionMap = {
-            "haru_greeter_pro_jp": { thinking: 27, introduction: 28, introduction_end: 29, hello: 30 }
+            "haru_greeter_pro_jp": { thinking: 27, introduction: 28, introduction_end: 29, hello: 30, window_hello: 31, bow: 32, happy: 33, sad1: 34, agree: 35 }
         };
 
         function playModelMotion(motionName) {
             if (!currentModel || typeof currentModel.motion !== 'function') return;
             const cfg = modelMotionMap[currentModelKey];
-            if (!cfg || cfg[motionName] === undefined) return;
-            currentModel.motion("", cfg[motionName], 3);
+            if (!cfg || cfg[motionName] === undefined) {
+                // 通用fallback：尝试group "" 的 index 0
+                try { currentModel.motion("", 0, 3); } catch(e) {}
+                return;
+            }
+            const motion = cfg[motionName];
+            if (typeof motion === 'string') {
+                // motion group 名称，index 0
+                try { currentModel.motion(motion, 0, 3); } catch(e) {}
+            } else {
+                currentModel.motion("", motion, 3);
+            }
         }
 
         // ========== 多语言问候检测 ==========
@@ -1320,6 +2301,27 @@
 
         async function initSession() {
             try {
+                // 优先恢复已有会话（浏览器回退时保留上下文）
+                const storedId = localStorage.getItem("chatSessionId");
+                if (storedId) {
+                    sessionId = storedId;
+                    console.log("尝试恢复会话:", sessionId);
+                    try {
+                        const url = DJANGO_BASE_URL + "/api/chat/history/?session_id=" + encodeURIComponent(storedId) + "&limit=1";
+                        const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
+                        if (resp.status === 200) {
+                            console.log("会话有效，恢复成功");
+                            await loadSessionHistory(storedId);
+                            return;
+                        }
+                    } catch (e) {
+                        console.warn("会话已失效，创建新会话:", e.message);
+                    }
+                    // 会话无效 → 清理并继续创建新会话
+                    localStorage.removeItem("chatSessionId");
+                    sessionId = null;
+                }
+                // 创建新会话
                 updateStatus("正在初始化会话...");
                 const response = await axios.post(DJANGO_BASE_URL + "/api/chat/start/", {}, {
                     headers: getAuthHeader()
@@ -1327,7 +2329,7 @@
                 if (response.data && response.data.session_id) {
                     sessionId = response.data.session_id;
                     localStorage.setItem("chatSessionId", sessionId);
-                    console.log("会话 ID:", sessionId);
+                    console.log("新会话:", sessionId);
                     updateStatus("导游在线");
                 }
             } catch (error) {
@@ -1344,11 +2346,13 @@
             // 清理上一个会话的残留状态
             document.getElementById("textInput").innerText = "";
             stopSpeaking();
+            closeServiceWindow();
             if (currentAbortController) {
                 currentAbortController.abort();
                 currentAbortController = null;
             }
 
+            localStorage.removeItem("chatSessionId");
             await initSession();
             container.scrollTop = container.scrollHeight;
             updateStatus("新对话已开始");
@@ -1529,7 +2533,13 @@
                 currentModel.y = yPos;
                 currentModel.position.set(containerWidth / 2, yPos);
 
-                makeDraggable(currentModel);
+                makeClickable(currentModel);
+                // 首次加载：1.5秒后显示气泡（角色就位后立即引导）
+                _hintTimer = setTimeout(() => {
+                    if (!$("#smwPanel").hasClass("active")) {
+                        $("#clickHint").removeClass("hidden");
+                    }
+                }, 1500);
                 updateStatus("导游在线");
             } catch (e) {
                 console.error("模型加载失败:", e);
@@ -1541,27 +2551,30 @@
             await switchModel(modelUrl);
         }
 
-        function makeDraggable(model) {
+        function makeClickable(model) {
+            // 只检测点击，不拖拽 —— 角色位置固定
             if (!model) return;
-            model.buttonMode = true;
             model.interactive = true;
-            let dragging = false, dragX = 0, dragY = 0;
-            const container = document.querySelector('.character-area');
-            const getContainerSize = () => ({ width: container.offsetWidth, height: container.offsetHeight });
+            model.cursor = "pointer";
+            let downX = 0, downY = 0;
 
             model.on("pointerdown", (e) => {
-                dragging = true;
-                dragX = e.data.global.x - model.x;
-                dragY = e.data.global.y - model.y;
-                model.cursor = "grabbing";
+                downX = e.data.global.x;
+                downY = e.data.global.y;
             });
-            model.on("pointermove", (e) => {
-                if (!dragging) return;
-                let nx = e.data.global.x - dragX;
-                let ny = e.data.global.y - dragY;
-                const { width, height } = getContainerSize();
-                model.x = Math.min(width, Math.max(0, nx));
-                model.y = Math.min(height, Math.max(0, ny));
+            model.on("pointerup", (e) => {
+                const dx = e.data.global.x - downX;
+                const dy = e.data.global.y - downY;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                console.log("[数字人] pointerup, dist=" + dist.toFixed(1) + "px");
+                if (dist < 8) {
+                    console.log("[数字人] 检测到点击，打开服务小窗");
+                    hideHintBubble();
+                    playModelMotion("agree");
+                    stopSpeaking();
+                    speak("/static/preview/" + (Math.random() < 0.5 ? "greeting.mp3" : "greeting2.mp3"));
+                    openServiceWindow();
+                }
             });
             model.on("pointerup", () => { dragging = false; model.cursor = "grab"; });
             model.on("pointerupoutside", () => { dragging = false; model.cursor = "grab"; });
@@ -1587,6 +2600,16 @@
                     }
                 } catch (e) {}
             });
+            // 重置表情参数（haru 等无表情文件的模型）
+            if (currentModel && modelHasExpressions[currentModelKey] === false) {
+                const core = currentModel.internalModel?.coreModel;
+                if (core) {
+                    for (const [pid] of Object.entries(_activeEmotionParams)) {
+                        try { core.setParameterValueById(pid, 0); } catch(e) {}
+                    }
+                    _activeEmotionParams = {};
+                }
+            }
         }
 
         function speak(audioUrl) {
@@ -1599,7 +2622,8 @@
             };
 
             if (currentModel) {
-                const promise = currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, expression: 8, resetExpression: true });
+                setModelEmotion(currentEmotion);
+                const promise = currentModel.speak(audioUrl + "?t=" + Date.now(), { volume: 1, resetExpression: true });
                 // speak() 返回 Promise → 精确切句；否则靠 tracker 兜底
                 if (promise && typeof promise.then === 'function') {
                     promise.then(next).catch(next);
@@ -1742,9 +2766,6 @@
             setInputEnabled(false);
             showThinking();
 
-            const greeting = isGreeting(text);
-            if (!greeting) playModelMotion("thinking");
-
             let sseController = null;
             let sseTimeout = null;
 
@@ -1806,6 +2827,11 @@
                                     answerMsgEl = addMessageStreaming();
                                 }
                                 updateMessageStreaming(answerMsgEl, answerText);
+                            } else if (msg.type === "emotion") {
+                                // 接收后端情感分析结果，用于驱动 Live2D 表情
+                                currentEmotion = msg.emotion || "neutral";
+                                currentEmotionIntensity = msg.intensity || 0.5;
+                                console.log("[情感] 收到:", currentEmotion, "强度:", currentEmotionIntensity);
                             } else if (msg.type === "meta") {
                                 interactionId = msg.interaction_id;
                             }
@@ -2139,6 +3165,250 @@
 
             $("#sendBtn").click(sendMessage);
 
+            // 点击引导气泡：点击气泡等同于点击数字人
+            $("#clickHint").click(function () {
+                hideHintBubble();
+                playModelMotion("agree");
+                stopSpeaking();
+                speak("/static/preview/" + (Math.random() < 0.5 ? "greeting.mp3" : "greeting2.mp3"));
+                openServiceWindow();
+            });
+
+            // 服务小窗：关闭、拖拽、输入、ESC
+            $("#smwCloseBtn").click(closeServiceWindow);
+
+            // 小窗拖拽
+            let smwDragging = false, smwOffX = 0, smwOffY = 0;
+            const smwPanel = document.getElementById('smwPanel');
+            const smwHeader = document.getElementById('smwHeader');
+            smwHeader.addEventListener('mousedown', (e) => {
+                if (e.target.closest('button')) return; // 不拦截按钮点击
+                smwDragging = true;
+                smwOffX = e.clientX - smwPanel.offsetLeft;
+                smwOffY = e.clientY - smwPanel.offsetTop;
+                smwPanel.style.transition = 'none';
+            });
+            document.addEventListener('mousemove', (e) => {
+                if (!smwDragging) return;
+                smwPanel.style.left = (e.clientX - smwOffX) + 'px';
+                smwPanel.style.right = 'auto';
+                smwPanel.style.top = (e.clientY - smwOffY) + 'px';
+                smwPanel.style.bottom = 'auto';
+            });
+            document.addEventListener('mouseup', () => {
+                if (smwDragging) {
+                    smwDragging = false;
+                    smwPanel.style.transition = 'all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                }
+            });
+
+            // ========== 指令模式引擎 ==========
+            let smwMode = 'chat'; // 'chat' | 'command'
+
+            const COMMAND_MAP = [
+                // 实用信息 → 卡片内展示
+                { kw: ['门票','票价','价格','多少钱','收费'], act: 'info', arg: 'tickets' },
+                { kw: ['开放时间','几点开','几点关','开门','关门','营业时间'], act: 'info', arg: 'hours' },
+                { kw: ['交通','怎么去','公交','地铁','自驾','怎么走'], act: 'info', arg: 'transport' },
+                { kw: ['电话','联系','客服','热线'], act: 'info', arg: 'contact' },
+                { kw: ['餐饮','吃','美食','素斋','餐厅'], act: 'info', arg: 'food' },
+                { kw: ['须知','注意','禁止','规定'], act: 'info', arg: 'notice' },
+                // 前端操控
+                { kw: ['换背景','切换背景','换个背景','换壁纸'], act: 'bg' },
+                { kw: ['换声音','切换音色','换个声音','换音色'], act: 'voice' },
+                // 景点查看
+                { kw: ['灵山大佛','大佛'], act: 'spot', arg: 1 },
+                { kw: ['灵山梵宫','梵宫'], act: 'spot', arg: 2 },
+                { kw: ['九龙灌浴'], act: 'spot', arg: 3 },
+                { kw: ['五印坛城','坛城'], act: 'spot', arg: 4 },
+                { kw: ['天下第一掌','佛手'], act: 'spot', arg: 5 },
+                { kw: ['阿育王柱'], act: 'spot', arg: 6 },
+                // 路线查看
+                { kw: ['历史文化路线','历史路线','文化路线'], act: 'route', arg: 1 },
+                { kw: ['自然风光路线','自然路线','风光路线'], act: 'route', arg: 2 },
+                { kw: ['亲子路线','亲子家庭路线','家庭路线'], act: 'route', arg: 3 },
+                // 导航
+                { kw: ['返回','首页','菜单','列表','导览'], act: 'home' },
+                { kw: ['帮助','指令','help','命令','功能'], act: 'help' },
+            ];
+
+            function smwCommandEngine(text) {
+                for (const rule of COMMAND_MAP) {
+                    for (const kw of rule.kw) {
+                        if (text.includes(kw)) return rule;
+                    }
+                }
+                return null;
+            }
+
+            function smwExecCommand(cmd) {
+                switch (cmd.act) {
+                    case 'info':
+                        showUtilityInfo(cmd.arg);
+                        return true;
+                    case 'bg':
+                        switchBackground();
+                        const curBgName = backgroundImages[currentBgIndex].split('/').pop().replace('.jpg','');
+                        addCmdChat('bg', '已切换背景为「' + curBgName + '」');
+                        return true;
+                    case 'voice':
+                        const vs = document.getElementById('voiceSelect');
+                        const opts = vs.querySelectorAll('option');
+                        const curIdx = Array.from(opts).findIndex(o => o.value === currentVoiceId);
+                        const nextOpt = opts[(curIdx + 1) % opts.length];
+                        currentVoiceId = nextOpt.value;
+                        $('#voiceSelect').val(currentVoiceId);
+                        localStorage.setItem('selectedVoice', currentVoiceId);
+                        addCmdChat('voice', '已切换音色为「' + nextOpt.textContent + '」');
+                        return true;
+                    case 'spot':
+                        showSpotDetail(cmd.arg);
+                        return true;
+                    case 'route':
+                        showRouteDetail(cmd.arg);
+                        return true;
+                    case 'home':
+                        showSpotList();
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+
+            // 智能返回：根据当前模式回到对应面板
+            function smwGoBack() {
+                if (smwMode === 'command') {
+                    renderCommandPanel();
+                } else {
+                    showSpotList();
+                }
+            }
+
+            // 在指令中心的消息区域内追加一条聊天气泡
+            function addCmdChat(type, msg) {
+                const body = document.getElementById('smwBody');
+                // 首次调用时替换引导区为消息容器
+                let container = body.querySelector('.smw-chat-list');
+                if (!container) {
+                    body.innerHTML = '<div class="smw-chat-list"></div>';
+                    container = body.querySelector('.smw-chat-list');
+                }
+                const bubble = document.createElement('div');
+                bubble.className = 'smw-chat-msg';
+                if (type === 'user') {
+                    bubble.innerHTML = `<div class="smw-chat-bubble user">${msg}</div>`;
+                } else {
+                    const iconMap = {
+                        'bg': '🖼️', 'voice': '🎙️', 'info': '📋',
+                        'spot': '🏛️', 'route': '🗺️', 'help': '📖',
+                        'error': '⚠️'
+                    };
+                    const icon = iconMap[type] || '🤖';
+                    bubble.innerHTML = `<div class="smw-chat-bubble bot"><span class="smw-chat-icon">${icon}</span> ${msg}</div>`;
+                }
+                container.appendChild(bubble);
+                body.scrollTop = body.scrollHeight;
+            }
+
+            // 指令帮助：在聊天区内展示可用指令列表
+            function showCmdHelp() {
+                let html = '<div class="smw-chat-list">';
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot"><span class="smw-chat-icon">🤖</span> 您好，欢迎来到指令中心！以下是目前支持的指令：</div></div>';
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot help-bubble">';
+                html += '<div class="smw-help-row"><b>📋 信息查询</b><span>门票 · 时间 · 交通 · 电话 · 餐饮 · 须知</span></div>';
+                html += '<div class="smw-help-row"><b>🏛️ 景点速查</b><span>灵山大佛 · 灵山梵宫 · 九龙灌浴 · 五印坛城 · 天下第一掌 · 阿育王柱</span></div>';
+                html += '<div class="smw-help-row"><b>🗺️ 游览路线</b><span>历史路线 · 自然风光 · 亲子路线</span></div>';
+                html += '<div class="smw-help-row"><b>🎨 外观设置</b><span>换背景 · 换音色</span></div>';
+                html += '</div></div>';
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">💡 您可以直接在下方输入框输入指令，也可以说"帮助"随时查看此列表。</div></div>';
+                html += '</div>';
+                document.getElementById('smwBody').innerHTML = html;
+            }
+
+            // 渲染指令中心的引导界面
+            function renderCommandPanel() {
+                const body = document.getElementById('smwBody');
+                let html = '';
+                html += '<div class="smw-chat-list">';
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">';
+                html += '<span class="smw-chat-icon">🤖</span> 您好，欢迎来到指令中心！<br>有什么可以帮助您的吗？';
+                html += '</div></div>';
+                html += '<div class="smw-chat-msg">';
+                html += '<button class="smw-help-btn" onclick="showCmdHelp()">📋 查看可用指令</button>';
+                html += '</div>';
+                html += '</div>';
+                body.innerHTML = html;
+            }
+
+            function toggleSmwMode() {
+                smwMode = smwMode === 'chat' ? 'command' : 'chat';
+                const btn = document.getElementById('smwModeBtn');
+                const input = document.getElementById('smwInput');
+                const titleEl = document.querySelector('.smw-title');
+                if (smwMode === 'command') {
+                    btn.innerHTML = '💬';
+                    btn.classList.add('command');
+                    btn.title = '返回对话模式';
+                    titleEl.innerHTML = '<i class="fa-solid fa-bolt"></i> 指令中心';
+                    input.classList.add('cmd-mode');
+                    input.innerText = '';
+                    renderCommandPanel();
+                } else {
+                    btn.innerHTML = '⚡';
+                    btn.classList.remove('command');
+                    btn.title = '切换到指令模式';
+                    titleEl.innerHTML = '<i class="fa-solid fa-hand-sparkles"></i> 导游服务';
+                    input.classList.remove('cmd-mode');
+                    input.innerText = '';
+                    showSpotList();
+                }
+            }
+
+            // 小窗内发送消息
+            function smwSend() {
+                const inputEl = document.getElementById('smwInput');
+                const text = inputEl.innerText.trim();
+                if (!text) return;
+                inputEl.innerText = '';
+
+                if (smwMode === 'command') {
+                    addCmdChat('user', text);
+                    const cmd = smwCommandEngine(text);
+                    if (cmd) {
+                        if (cmd.act === 'help') {
+                            showCmdHelp();
+                            return;
+                        }
+                        smwExecCommand(cmd);
+                        return;
+                    }
+                    // 未匹配 → 自动走 AI 对话，关闭小窗让用户看到回复
+                    closeServiceWindow();
+                    document.getElementById('textInput').innerText = text;
+                    adjustInterestPosition();
+                    sendMessage();
+                    return;
+                }
+
+                // 对话模式 → 走主聊天
+                document.getElementById('textInput').innerText = text;
+                adjustInterestPosition();
+                sendMessage();
+            }
+            $("#smwModeBtn").click(toggleSmwMode);
+            $("#smwSendBtn").click(smwSend);
+            $("#smwInput").keydown(function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    smwSend();
+                }
+            });
+
+            // ESC 关闭服务小窗
+            $(document).keydown(function (e) {
+                if (e.key === 'Escape') closeServiceWindow();
+            });
+
             // 历史侧边栏关闭
             $("#sidebarClose").click(closeSidebar);
             $("#sidebarBackdrop").click(closeSidebar);
@@ -2163,15 +3433,22 @@
 
             async function initializeApp() {
                 const cfg = await loadAdminConfig();
-                let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "March7th";
+                let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "haru_greeter_pro_jp";
                 let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
                 $("#modelSelect").val(finalModel);
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
-                await initLive2D(modelMap[finalModel] || modelMap["March7th"]);
+                await initLive2D(modelMap[finalModel] || modelMap["haru_greeter_pro_jp"]);
 
                 await initSession();
             }
+            // 暴露指令模式函数到全局，供 innerHTML onclick 调用
+            window.smwGoBack = smwGoBack;
+            window.smwExecCommand = smwExecCommand;
+            window.renderCommandPanel = renderCommandPanel;
+            window.toggleSmwMode = toggleSmwMode;
+            window.showCmdHelp = showCmdHelp;
+
             initializeApp();
         });
     </script>

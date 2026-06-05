@@ -617,9 +617,14 @@
       </span>
       灵山胜境
     </a>
-    <a href="/navigate" class="back-btn">
-      <i class="fa-solid fa-arrow-left"></i> 返回首页
-    </a>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <a href="/" class="back-btn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent;" onclick="if(document.referrer&&document.referrer.includes(location.host)){history.back();return false;}">
+        <i class="fa-solid fa-robot"></i> AI导游
+      </a>
+      <a href="/navigate" class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i> 返回首页
+      </a>
+    </div>
   </div>
 
   <!-- ==================== 英雄区 ==================== -->

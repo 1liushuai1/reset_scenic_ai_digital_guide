@@ -65,7 +65,10 @@
       "Bash(grep -oE 'stopSpeaking[^;]{,300}' \"C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/static/js/cubism4.min.js\")",
       "Bash(grep -oE '\\(speak|stopSpeaking|audio|Audio|wav|mp3|ogg|pcm\\)[^;]{,300}' \"C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/static/js/live2d.min.js\")",
       "Bash(grep -oE '\\(currentAudio|ue\\\\.sound|AudioContext|decodeAudioData|createBuffer|audioContext|new Audio|Howl|howler\\)[^;]{,300}' \"C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/static/js/cubism4.min.js\")",
-      "Bash(grep -oE '\\(SoundManager|addContext|addAnalyzer|dispose|audios\\)[^;]{,200}' \"C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/static/js/cubism4.min.js\")"
+      "Bash(grep -oE '\\(SoundManager|addContext|addAnalyzer|dispose|audios\\)[^;]{,200}' \"C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/static/js/cubism4.min.js\")",
+      "Bash(node -e \"const fs = require\\('fs'\\); const html = fs.readFileSync\\('index.html', 'utf8'\\); const match = html.match\\(/<script>\\([\\\\s\\\\S]*?\\)<\\\\/script>/g\\); if\\(match\\) { const scripts = match.map\\(m => m.replace\\(/<\\\\/?script>/g, ''\\)\\).join\\('\\\\n'\\); try { new Function\\(scripts\\); console.log\\('JS syntax OK'\\); } catch\\(e\\) { console.log\\('Syntax error:', e.message\\); } }\")",
+      "Bash(digital_human_venv/Scripts/python -c ':*)",
+      "Bash(C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/digital_human_venv/Scripts/python:*)"
     ]
   }
 }
