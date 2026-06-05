@@ -7,7 +7,8 @@
     "pages/profile/profile",
     "pages/history/history",
     "pages/history-detail/history-detail",
-    "pages/spots/spots"
+    "pages/spots/spots",
+    "pages/heatmap/heatmap"
   ],
   "window": {
     "backgroundTextStyle": "light",
@@ -35,6 +36,12 @@
         "selectedIconPath": "images/tab-chat-active.png"
       },
       {
+        "pagePath": "pages/heatmap/heatmap",
+        "text": "热力图",
+        "iconPath": "images/tab-heatmap.png",
+        "selectedIconPath": "images/tab-heatmap-active.png"
+      },
+      {
         "pagePath": "pages/profile/profile",
         "text": "我的",
         "iconPath": "images/tab-profile.png",
@@ -42,7 +49,14 @@
       }
     ]
   },
-  "requiredPrivateInfos": [],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于景区热力图签到和定位服务"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
   "requiredBackgroundModes": ["audio"],
   "style": "v2",
   "sitemapLocation": "sitemap.json"

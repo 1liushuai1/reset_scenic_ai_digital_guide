@@ -10,6 +10,7 @@
 | 🎤 语音输入 | 按住说话，自动识别为文字发送 |
 | 🔊 语音播报 | AI回复自动转为语音播放 |
 | 🏞️ 景点导览 | 12大热门景点详细介绍 |
+| 🔥 景区热力图 | 实时人流热力分布，GPS定位自动上传，多层同心圆渲染 |
 | 💬 聊天记录 | 历史对话查阅与管理 |
 | 👤 用户系统 | 手机号注册登录 |
 
@@ -79,10 +80,14 @@ Wechat/
 ├── utils/
 │   ├── api.js                 # API 请求封装（JWT、SSE解析）
 │   ├── auth.js                # 认证工具（Token管理）
-│   └── util.js                # 通用工具函数
+│   ├── util.js                # 通用工具函数
+│   ├── heatmap.js             # 热力图工具（颜色映射/4层同心圆/空间聚类）
+│   ├── poi-manager.js         # POI管理器（景点坐标/最近匹配）
+│   └── storage.js             # 本地存储（签到记录/配置持久化）
 ├── pages/
 │   ├── index/                 # 首页 - 景区概览
 │   ├── chat/                  # AI导游 - 核心聊天
+│   ├── heatmap/               # 景区热力图（全屏地图/定位上传/控制面板）
 │   ├── login/                 # 登录
 │   ├── register/              # 注册
 │   ├── profile/               # 我的 - 个人中心
@@ -109,6 +114,13 @@ Wechat/
 | GET  | `/api/chat/sessions/` | 会话列表 |
 | POST | `/api/chat/feedback/` | 点赞/踩反馈 |
 
+### 热力图 API (port 8000)
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| POST | `/api/heatmap/checkin/` | 上传定位坐标（无需登录） |
+| GET  | `/api/heatmap/checkins/public/` | 获取全量签到数据（无需登录） |
+
 ### Flask 数字人服务 (port 5000)
 
 | 方法 | 路径 | 说明 |
@@ -133,13 +145,21 @@ Wechat/
 4. 文字自动填入聊天输入框并发送
 5. AI 回复后可通过 TTS 播放语音
 
+## 底部 Tab 栏
+
+```
+🏠首页    🤖AI导游    🔥热力图    👤我的
+```
+
 ## 开发注意事项
 
 1. **域名配置**：正式发布前需在小程序后台配置合法域名（request、uploadFile合法域名）
 2. **录音权限**：小程序需要用户授权 `scope.record` 权限
-3. **API 地址**：开发阶段使用局域网IP，正式发布使用HTTPS域名
-4. **图标优化**：`images/` 下的图标为程序生成的占位图标，建议替换为精美设计图
-5. **AppID**：`project.config.json` 中的 `appid` 字段需要填写真实AppID
+3. **定位权限**：热力图功能需要用户授权 `scope.userLocation` 权限（`app.json` 已声明）
+4. **API 地址**：开发阶段使用局域网IP，正式发布使用HTTPS域名
+5. **图标优化**：`images/` 下的图标为程序生成的占位图标，建议替换为精美设计图
+6. **AppID**：`project.config.json` 中的 `appid` 字段需要填写真实AppID
+7. **热力图数据**：定位后自动上传到后端 `heatmap_checkin` 表；无真实数据时使用模拟数据兜底
 
 ## License
 

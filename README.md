@@ -15,6 +15,12 @@ digital_human (Flask :5000) ───────┘
     ├── Edge-TTS 语音合成（微软免费云 TTS）
     ├── FunASR 语音识别（Paraformer + VAD + 标点恢复）
     └── ffmpeg 音频处理
+
+小程序 (WeChat Mini Program) ──→ backend (Django :8000)
+    │
+    ├── AI 语音对话
+    ├── 景区热力图（定位上传 + 实时渲染）
+    └── 景点导览
 ```
 
 ## 核心功能
@@ -294,8 +300,13 @@ scenic_ai_digital_guide/
 │       │   │   └── AdminLayout2.vue      # 暗色布局
 │       │   └── Login.vue         # 登录中转页
 │       ├── stores/               # Pinia 状态管理
-│       ├── router/               # 路由配置 + 导航守卫（JWT 过期校验）
-│       └── utils/                # 工具函数（报表导出）
+│       └── router/               # 路由配置
+├── Wechat/                       # 微信小程序（AI导览 + 景区热力图）
+│   ├── pages/
+│   │   ├── heatmap/              # 景区热力图（全屏地图 + 4层同心圆）
+│   │   └── ...
+│   └── utils/
+│       └── heatmap.js            # 热力图工具（颜色映射/聚类/模拟数据）
 ├── backend/                      # Django 后端
 │   ├── apps/
 │   │   ├── chat/                 # 对话 & 会话管理
@@ -303,19 +314,8 @@ scenic_ai_digital_guide/
 │   │   │   ├── views.py          # SSE 流式聊天 / 历史 / 反馈 / 会话列表
 │   │   │   └── management/       # 管理命令（情感标签回填 / 会话清理）
 │   │   ├── users/                # 用户认证
-│   │   │   ├── models.py         # TUser（手机号登录）
-│   │   │   ├── middlewares.py    # LoginCheckMiddleware（三级鉴权）
-│   │   │   ├── authentications.py # JWT 签发 / DRF 认证类
-│   │   │   ├── serializers.py    # 登录/注册/个人信息序列化器
-│   │   │   └── views.py          # 登录/注册/个人信息 API
-│   │   └── myadmin/              # 后台管理 API
-│   │       ├── models.py         # KnowledgeDocument + DigitalHumanConfig
-│   │       ├── views.py          # 知识库 CRUD / 仪表盘 / 报表 / 助手
-│   │       ├── serializers.py    # 文档上传 / 数字人配置序列化器
-│   │       └── permissions.py    # IsSuperUser 权限
-│   ├── scenic_ai_digital_guide/
-│   │   ├── settings.py           # Django 配置
-│   │   └── urls.py               # 主路由
+│   │   ├── myadmin/              # 后台管理 API
+│   │   └── heatmap/              # 景区热力图（位置签到 + 数据查询）
 │   ├── docinfo/                  # 景区知识文档（.docx / .txt）
 │   ├── chroma_data/              # 向量数据库持久化
 │   ├── huggingface/              # HuggingFace 模型缓存
