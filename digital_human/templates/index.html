@@ -1822,7 +1822,6 @@
         let audioChunks = [];
         let timerInterval = null;
         let thinkingMessageDiv = null;
-        let recordingTimeout = null;
         const HINT_DELAY = 15000;        // 气泡重新显示延迟：15s（生产环境改为 180000 即 3 分钟）
         let _hintTimer = null;           // 气泡定时器句柄
         let currentStream = null;
@@ -2156,6 +2155,7 @@
         }
 
         function quickAsk(question) {
+            closeServiceWindow();
             const inputEl = document.getElementById('textInput');
             inputEl.innerText = question;
             adjustInterestPosition();
@@ -2301,11 +2301,14 @@
 
         async function initSession() {
             try {
-                // 优先恢复已有会话（浏览器回退时保留上下文）
+                // 检测导航类型：浏览器回退时恢复会话，刷新/正常导航时开新会话
+                const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
+                const isBackForward = (navType === 'back_forward');
                 const storedId = localStorage.getItem("chatSessionId");
-                if (storedId) {
+
+                if (storedId && isBackForward) {
                     sessionId = storedId;
-                    console.log("尝试恢复会话:", sessionId);
+                    console.log("浏览器回退，尝试恢复会话:", sessionId);
                     try {
                         const url = DJANGO_BASE_URL + "/api/chat/history/?session_id=" + encodeURIComponent(storedId) + "&limit=1";
                         const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
@@ -2318,6 +2321,11 @@
                         console.warn("会话已失效，创建新会话:", e.message);
                     }
                     // 会话无效 → 清理并继续创建新会话
+                    localStorage.removeItem("chatSessionId");
+                    sessionId = null;
+                } else if (storedId && !isBackForward) {
+                    // 刷新或正常导航 → 丢弃旧会话，开全新会话
+                    console.log("页面刷新/导航，丢弃旧会话，创建新会话");
                     localStorage.removeItem("chatSessionId");
                     sessionId = null;
                 }
@@ -2354,6 +2362,8 @@
 
             localStorage.removeItem("chatSessionId");
             await initSession();
+            // 恢复欢迎消息
+            addMessage("您好！我是您的AI数字人导游，有什么可以帮助您的吗？", false);
             container.scrollTop = container.scrollHeight;
             updateStatus("新对话已开始");
             setTimeout(() => updateStatus("导游在线"), 1500);
@@ -2572,7 +2582,7 @@
                     hideHintBubble();
                     playModelMotion("agree");
                     stopSpeaking();
-                    speak("/static/preview/" + (Math.random() < 0.5 ? "greeting.mp3" : "greeting2.mp3"));
+                    speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
                     openServiceWindow();
                 }
             });
@@ -2764,7 +2774,6 @@
 
             updateStatus("思考中...");
             setInputEnabled(false);
-            showThinking();
 
             let sseController = null;
             let sseTimeout = null;
@@ -2775,8 +2784,9 @@
                     if (!sessionId) throw new Error("会话初始化失败");
                 }
 
-                // 会话验证通过后才渲染用户消息
+                // 先渲染用户消息，再显示思考动画（避免思考动画出现在用户消息上方）
                 addMessage(text, true);
+                showThinking();
 
                 // SSE 流式请求（60s 超时保护 + 新消息中断旧请求）
                 sseController = new AbortController();
@@ -2952,7 +2962,6 @@
 
         // 清理录音资源
         function cleanupRecording() {
-            if (recordingTimeout) clearTimeout(recordingTimeout);
             if (timerInterval) clearInterval(timerInterval);
             if (silenceCheckInterval) clearInterval(silenceCheckInterval);
             if (silenceAudioContext) { silenceAudioContext.close(); silenceAudioContext = null; }
@@ -3170,7 +3179,7 @@
                 hideHintBubble();
                 playModelMotion("agree");
                 stopSpeaking();
-                speak("/static/preview/" + (Math.random() < 0.5 ? "greeting.mp3" : "greeting2.mp3"));
+                speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
                 openServiceWindow();
             });
 
@@ -3390,7 +3399,8 @@
                     return;
                 }
 
-                // 对话模式 → 走主聊天
+                // 对话模式 → 走主聊天，关闭小窗让用户看到回复
+                closeServiceWindow();
                 document.getElementById('textInput').innerText = text;
                 adjustInterestPosition();
                 sendMessage();
