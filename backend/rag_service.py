@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-RAG 服务实现，基于本地 embedding 模型和 DeepSeek Chat API
+RAG 服务实现，基于本地 embedding 模型和阿里云 Qwen-Plus API
 支持按【】标题分块，自动去重，可配置分块参数
 """
 import json
@@ -37,7 +37,7 @@ class RAGService:
         初始化 RAG 服务
         """
         self.api_key = api_key
-        self.api_base = "https://api.deepseek.com/v1"
+        self.api_base = "https://dashscope.aliyuncs.com/compatible-mode/v1"
         self.headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
@@ -159,11 +159,11 @@ class RAGService:
             try:
                 result = func()
                 attempt_end = time.time()
-                print(f"[性能] DeepSeek API 调用第 {attempt + 1} 次尝试耗时: {attempt_end - attempt_start:.2f}s")
+                print(f"[性能] Qwen3-Flash API 调用第 {attempt + 1} 次尝试耗时: {attempt_end - attempt_start:.2f}s")
                 return result
             except Exception as e:
                 attempt_end = time.time()
-                print(f"[性能] DeepSeek API 调用第 {attempt + 1} 次尝试失败耗时: {attempt_end - attempt_start:.2f}s")
+                print(f"[性能] Qwen3-Flash API 调用第 {attempt + 1} 次尝试失败耗时: {attempt_end - attempt_start:.2f}s")
                 if attempt == max_retries - 1:
                     raise e
                 logger.warning(f"API 调用失败，第 {attempt + 1} 次重试: {str(e)}")
@@ -621,7 +621,7 @@ class RAGService:
             messages.append({"role": "user", "content": question})
 
             data = {
-                "model": "deepseek-chat",
+                "model": "qwen-plus-latest",
                 "messages": messages,
                 "temperature": 0.1,
                 "max_tokens": 80,
@@ -768,7 +768,7 @@ class RAGService:
                 else:
                     max_tok = 256
                 data = {
-                    "model": "deepseek-chat",
+                    "model": "qwen-plus-latest",
                     "messages": messages,
                     "temperature": 0.4,
                     "max_tokens": max_tok
@@ -776,7 +776,7 @@ class RAGService:
                 api_start = time.time()
                 response = requests.post(url, headers=self.headers, json=data, timeout=60)
                 api_end = time.time()
-                print(f"[性能] DeepSeek API 网络请求耗时: {api_end - api_start:.2f}s")
+                print(f"[性能] Qwen3-Flash API 网络请求耗时: {api_end - api_start:.2f}s")
                 response.raise_for_status()
                 result = response.json()
                 if "choices" not in result or len(result["choices"]) == 0:
@@ -848,7 +848,7 @@ class RAGService:
             else:
                 max_tok = 256
             data = {
-                "model": "deepseek-chat",
+                "model": "qwen-plus-latest",
                 "messages": messages,
                 "temperature": 0.4,
                 "max_tokens": max_tok,
@@ -893,19 +893,19 @@ def get_rag_service():
     if _rag_service is None:
         try:
             from django.conf import settings as django_settings
-            api_key = getattr(django_settings, 'DEEPSEEK_API_KEY', None)
+            api_key = getattr(django_settings, 'DASHSCOPE_API_KEY', None)
         except Exception as e:
             raise RuntimeError(
                 f"无法读取 Django 配置: {e}\n"
-                f"请确保在 Django settings.py 中设置了 DEEPSEEK_API_KEY。"
+                f"请确保在 Django settings.py 中设置了 DASHSCOPE_API_KEY。"
             )
 
         if not api_key:
             raise ValueError(
-                "DeepSeek API Key 未配置！\n"
-                "请在 Django settings.py 中设置 DEEPSEEK_API_KEY，\n"
-                "或通过环境变量 DEEPSEEK_API_KEY 提供。\n"
-                "示例: DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY', 'sk-xxx')"
+                "阿里云 DashScope API Key 未配置！\n"
+                "请在 Django settings.py 中设置 DASHSCOPE_API_KEY，\n"
+                "或通过环境变量 DASHSCOPE_API_KEY 提供。\n"
+                "示例: DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', 'sk-xxx')"
             )
 
         _rag_service = RAGService(api_key=api_key)
