@@ -1830,6 +1830,46 @@
         let silenceAudioContext = null;
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
 
+        // ========== 管理意图检测 ==========
+        const ADMIN_PATTERNS = [
+            '今日访问', '今天多少', '今日数据', '访客',
+            '昨日', '上周', '本周', '本月', '访问量', '人流量',
+            '热门问题', '高频', '报表', '统计', '导出',
+            '管理后台', 'dashboard', '总览', '后台数据'
+        ];
+
+        function isUserAdmin() {
+            try {
+                const raw = getCookie('user_info');
+                if (!raw) return false;
+                return !!JSON.parse(raw).is_superuser;
+            } catch { return false; }
+        }
+
+        function isAdminQuery(text) {
+            return isUserAdmin() && ADMIN_PATTERNS.some(k => text.includes(k));
+        }
+
+        // TTS合成 + 播放（纯工具函数，不含动作/表情控制）
+        async function speakText(text) {
+            try {
+                const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
+                    text: text,
+                    voice_id: currentVoiceId
+                }, { timeout: 30000 });
+                if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
+                    const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
+                    console.log("[TTS] 音频URL:", audioUrl);
+                    stopSpeaking();
+                    speak(audioUrl);
+                    return audioUrl;
+                }
+            } catch (e) {
+                console.warn("TTS 合成失败:", e);
+            }
+            return null;
+        }
+
         // ========== 服务小窗数据 ==========
         const SCENIC_SPOTS = [
             {
@@ -2794,6 +2834,35 @@
                 addMessage(text, true);
                 showThinking();
 
+                // === 管理意图分流 ===
+                if (isAdminQuery(text)) {
+                    removeThinking();
+                    updateStatus("查询管理数据...");
+                    try {
+                        const resp = await axios.post(
+                            DJANGO_BASE_URL + "/api/myadmin/assistant/",
+                            { text: text },
+                            { headers: getAuthHeader(), timeout: 10000 }
+                        );
+                        if (resp.data && resp.data.message) {
+                            addMessage(resp.data.message, false);
+                            await speakText(resp.data.message);
+                        }
+                        if (resp.data && resp.data.action === 'redirect' && resp.data.redirect_url) {
+                            setTimeout(() => {
+                                window.open(resp.data.redirect_url, '_blank');
+                            }, 500);
+                        }
+                    } catch (e) {
+                        console.error("管理数据查询失败:", e);
+                        addMessage("管理数据查询失败，请稍后重试。", false);
+                    }
+                    updateStatus("导游在线");
+                    setInputEnabled(true);
+                    return;
+                }
+                // === 管理意图分流结束 ===
+
                 // SSE 流式请求（60s 超时保护 + 新消息中断旧请求）
                 sseController = new AbortController();
                 currentAbortController = sseController;
@@ -2879,46 +2948,32 @@
 
                 // TTS
                 if (answerText) {
-                    try {
-                        updateStatus("语音合成中...");
-                        const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
-                            text: answerText,
-                            voice_id: currentVoiceId
-                        }, { timeout: 30000 });
-                        if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
-                            const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
-                            console.log("[TTS] 音频URL:", audioUrl);
-                            if (greeting) {
-                                playModelMotion("hello");
-                            } else {
-                                playModelMotion("introduction");
-                            }
-                            stopSpeaking();
-                            speak(audioUrl);
-                            if (!greeting) {
-                                let _endFired = false;
-                                const tracker = new Audio();
-                                tracker.preload = "metadata";
-                                tracker.src = audioUrl;
-                                const fireEnd = () => {
-                                    if (_endFired) return;
-                                    _endFired = true;
-                                    playModelMotion("introduction_end");
-                                };
-                                tracker.onloadedmetadata = () => {
-                                    const realDur = tracker.duration;
-                                    const ms = (realDur && isFinite(realDur) && realDur > 0.5)
-                                        ? realDur * 1000 + 300
-                                        : estimateSpeechDuration(answerText);
-                                    _endTimer = setTimeout(fireEnd, ms);
-                                };
-                                tracker.onerror = () => {
-                                    _endTimer = setTimeout(fireEnd, estimateSpeechDuration(answerText));
-                                };
-                            }
-                        }
-                    } catch (e) {
-                        console.warn("TTS 合成失败:", e);
+                    if (greeting) {
+                        playModelMotion("hello");
+                    } else {
+                        playModelMotion("introduction");
+                    }
+                    const playedUrl = await speakText(answerText);
+                    if (playedUrl && !greeting) {
+                        let _endFired = false;
+                        const tracker = new Audio();
+                        tracker.preload = "metadata";
+                        tracker.src = playedUrl;
+                        const fireEnd = () => {
+                            if (_endFired) return;
+                            _endFired = true;
+                            playModelMotion("introduction_end");
+                        };
+                        tracker.onloadedmetadata = () => {
+                            const realDur = tracker.duration;
+                            const ms = (realDur && isFinite(realDur) && realDur > 0.5)
+                                ? realDur * 1000 + 300
+                                : estimateSpeechDuration(answerText);
+                            _endTimer = setTimeout(fireEnd, ms);
+                        };
+                        tracker.onerror = () => {
+                            _endTimer = setTimeout(fireEnd, estimateSpeechDuration(answerText));
+                        };
                     }
                 }
 
@@ -3247,6 +3302,8 @@
                 // 导航
                 { kw: ['返回','首页','菜单','列表','导览'], act: 'home' },
                 { kw: ['帮助','指令','help','命令','功能'], act: 'help' },
+                // 管理后台
+                { kw: ['打开后台','管理后台','admin','进入后台','后台管理'], act: 'admin' },
             ];
 
             function smwCommandEngine(text) {
@@ -3286,6 +3343,10 @@
                         return true;
                     case 'home':
                         showSpotList();
+                        return true;
+                    case 'admin':
+                        window.open('http://localhost:3000/myadmin', '_blank');
+                        addCmdChat('info', '已为您打开管理后台');
                         return true;
                     default:
                         return false;
