@@ -67,7 +67,7 @@ class DigitalHumanConfigSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = DigitalHumanConfig
-        fields = ['id', 'model_identifier', 'model_display', 'voice_id', 'created_at', 'updated_at']
+        fields = ['id', 'model_identifier', 'model_display', 'tts_provider', 'voice_id', 'created_at', 'updated_at']
         read_only_fields = ['id', 'created_at', 'updated_at']
 
 

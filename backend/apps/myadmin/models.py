@@ -144,7 +144,19 @@ class DigitalHumanConfig(models.Model):
         verbose_name='数字人模型'
     )
 
-    # 语音合成音色ID（Edge-TTS）
+    # TTS 提供者
+    TTS_PROVIDER_CHOICES = [
+        ('edge_tts', 'Edge-TTS（免费）'),
+        ('qwen_tts', 'Qwen3-TTS（阿里云百炼）'),
+    ]
+    tts_provider = models.CharField(
+        max_length=20,
+        choices=TTS_PROVIDER_CHOICES,
+        default='edge_tts',
+        verbose_name='TTS 提供者'
+    )
+
+    # 语音合成音色ID
     voice_id = models.CharField(
         max_length=100,
         default='zh-CN-XiaoxiaoNeural',

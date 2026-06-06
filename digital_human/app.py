@@ -13,7 +13,7 @@ import time
 import re
 import hashlib
 import platform as _platform
-
+from openai import OpenAI
 app = Flask(__name__)
 CORS(app)
 
@@ -187,17 +187,19 @@ except Exception as e:
 
 print("=" * 50)
 
-# ================== 音色配置 ==================
-VALID_VOICES = {
-    "zh-CN-XiaoxiaoNeural": "晓晓 - 标准女声",
-    "zh-CN-XiaoyiNeural": "晓伊 - 活泼女声",
-    "zh-CN-XiaochenNeural": "晓辰 - 温柔女声",
-    "zh-CN-XiaohanNeural": "晓涵 - 甜美女声",
-    "zh-CN-YunxiNeural": "云希 - 年轻男声",
-    "zh-CN-YunjianNeural": "云健 - 新闻男声",
-    "zh-CN-YunyangNeural": "云扬 - 深沉男声",
-}
-DEFAULT_VOICE = "zh-CN-XiaoxiaoNeural"
+# ================== TTS 提供者配置（Edge-TTS / Qwen3-TTS 共存） ==================
+from tts_provider import create_tts_synthesizer, EdgeTTSSynthesizer, QwenTTSSynthesizer
+
+_tts_provider_name = os.environ.get("TTS_PROVIDER", "edge_tts")   # edge_tts | qwen_tts
+_dashscope_key = os.environ.get("DASHSCOPE_API_KEY", "")
+_tts_synthesizer = create_tts_synthesizer(
+    provider=_tts_provider_name,
+    audio_dir=AUDIO_DIR,
+    api_key=_dashscope_key,
+)
+VALID_VOICES = _tts_synthesizer.valid_voices()
+DEFAULT_VOICE = _tts_synthesizer.default_voice()
+print(f"[TTS] 当前提供者: {_tts_provider_name} | 可用音色: {len(VALID_VOICES)} 个")
 
 
 def clean_markdown(text: str) -> str:
@@ -270,6 +272,18 @@ def get_audio(filename):
     return "文件不存在", 404
 
 
+# ========== TTS 配置查询接口 ==========
+@app.route('/api/tts/config', methods=['GET'])
+@check_auth
+def tts_config():
+    """返回当前 TTS 提供者及其可用的音色列表"""
+    return jsonify({
+        'provider': _tts_provider_name,
+        'default_voice': DEFAULT_VOICE,
+        'voices': [{'id': vid, 'name': vname} for vid, vname in VALID_VOICES.items()],
+    })
+
+
 # ========== 独立的 TTS 接口（带内容哈希缓存） ==========
 @app.route('/api/tts', methods=['POST'])
 @check_auth
@@ -315,15 +329,11 @@ def tts():
         tts_start = time.time()
         tmp_path = filepath + ".tmp"
         try:
-            async def generate():
-                communicate = edge_tts.Communicate(text_cleaned, voice_id)
-                await communicate.save(tmp_path)
-
-            run_async(generate())
+            _tts_synthesizer.synthesize(text_cleaned, voice_id, tmp_path)
             # 原子重命名：只有完全写入成功才替换为正式缓存文件
             os.replace(tmp_path, filepath)
             tts_end = time.time()
-            print(f"[性能] 调用 Edge‑TTS 生成音频耗时: {tts_end - tts_start:.2f}s")
+            print(f"[性能] {_tts_synthesizer.provider_name} 生成音频耗时: {tts_end - tts_start:.2f}s")
         except Exception as e:
             # 清理可能残留的临时文件
             if os.path.exists(tmp_path):
@@ -332,12 +342,12 @@ def tts():
                 except Exception:
                     pass
             print("=" * 50)
-            print("Edge-TTS 调用失败，详细错误信息：")
+            print(f"{_tts_synthesizer.provider_name} 调用失败，详细错误信息：:")
             print(f"异常类型: {type(e).__name__}")
             print(f"异常内容: {e}")
             traceback.print_exc()
             print("=" * 50)
-            return jsonify({'success': False, 'error': f'Edge-TTS 失败: {str(e)}'}), 500
+            return jsonify({'success': False, 'error': f'TTS 失败: {str(e)}'}), 500
 
         total_end = time.time()
         print(f"[性能] /api/tts 总耗时 (首次合成): {total_end - total_start:.2f}s")
