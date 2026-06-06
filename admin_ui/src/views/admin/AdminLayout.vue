@@ -7,7 +7,7 @@
           <h2>管理后台</h2>
         </div>
         <!-- ✅ 修正：菜单路径改为 /myadmin/... -->
-        <el-menu :default-active="activeMenu" class="admin-menu" @select="handleMenuSelect" router>
+        <el-menu :default-active="activeMenu" class="admin-menu" @select="handleMenuSelect">
           <el-menu-item index="/myadmin/dashboard">
             <el-icon><Odometer /></el-icon>
             <span>仪表盘</span>
@@ -58,7 +58,7 @@
           </div>
         </el-header>
         <el-main class="admin-main">
-          <router-view />
+          <router-view :key="$route.fullPath" />
         </el-main>
       </el-container>
     </el-container>
@@ -105,7 +105,9 @@ function getRouteName(path) {
 }
 
 function handleMenuSelect(index) {
-  router.push(index)
+  if (index !== route.path) {
+    router.push(index)
+  }
 }
 
 // 切换到炫酷版（将 /myadmin 替换为 /myadmin2，保留子路径）

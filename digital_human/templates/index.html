@@ -1323,6 +1323,86 @@
         }
         .smw-action-btn.secondary:hover { background: rgba(59,130,246,0.2); }
 
+        /* ========== 管理数据面板卡片 ========== */
+        .admin-dashboard-card {
+            background: linear-gradient(135deg, #0f1923 0%, #1a2740 100%) !important;
+            border: 1px solid rgba(59,130,246,0.3) !important;
+            border-radius: 16px !important;
+            padding: 20px !important;
+            max-width: 100% !important;
+            text-align: left !important;
+            line-height: 1.6 !important;
+        }
+        .admin-card-header {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .admin-card-metrics {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .admin-metric {
+            flex: 1;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            padding: 12px 8px;
+        }
+        .admin-metric-val {
+            display: block;
+            font-size: 22px;
+            font-weight: 700;
+            color: #60a5fa;
+            margin-bottom: 2px;
+        }
+        .admin-metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .admin-hot-list {
+            margin-bottom: 16px;
+        }
+        .admin-hot-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            margin-bottom: 4px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            font-size: 12px;
+            color: #cbd5e1;
+        }
+        .admin-hot-idx {
+            width: 20px;
+            height: 20px;
+            background: #2563eb;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+        .admin-hot-count {
+            margin-left: auto;
+            color: #64748b;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+        .admin-card-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
         /* 实用信息弹窗 */
         .smw-info-popup {
             background: #f8fafc;
@@ -1829,6 +1909,47 @@
         let silenceCheckInterval = null;
         let silenceAudioContext = null;
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
+
+        // ========== 管理意图检测 ==========
+        const ADMIN_PATTERNS = [
+            '今日访问', '今天多少', '今日数据', '访客',
+            '昨日', '上周', '本周', '本月', '访问量', '人流量',
+            '热门问题', '高频', '报表', '统计', '导出',
+            '管理后台', 'dashboard', '总览', '后台数据',
+            '打开后台', '后台管理', '进入后台', '数据面板', '管理面板'
+        ];
+
+        function isUserAdmin() {
+            try {
+                const raw = getCookie('user_info');
+                if (!raw) return false;
+                return !!JSON.parse(raw).is_superuser;
+            } catch { return false; }
+        }
+
+        function isAdminQuery(text) {
+            return isUserAdmin() && ADMIN_PATTERNS.some(k => text.includes(k));
+        }
+
+        // TTS合成 + 播放（纯工具函数，不含动作/表情控制）
+        async function speakText(text) {
+            try {
+                const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
+                    text: text,
+                    voice_id: currentVoiceId
+                }, { timeout: 30000 });
+                if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
+                    const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
+                    console.log("[TTS] 音频URL:", audioUrl);
+                    stopSpeaking();
+                    speak(audioUrl);
+                    return audioUrl;
+                }
+            } catch (e) {
+                console.warn("TTS 合成失败:", e);
+            }
+            return null;
+        }
 
         // ========== 服务小窗数据 ==========
         const SCENIC_SPOTS = [
@@ -2794,6 +2915,62 @@
                 addMessage(text, true);
                 showThinking();
 
+                // === 管理意图分流 ===
+                // 非管理员输入管理类关键词时，给出明确提示（避免静默回退到AI对话）
+                const adminKeywords = ['打开后台', '管理后台', '进入后台', '后台管理', '数据面板', '管理面板',
+                    'dashboard', '总览', '后台数据', '今日访问', '今日数据', '访客', '访问量',
+                    '热门问题', '高频', '报表', '统计', '导出', '人流量'];
+                const looksLikeAdminQuery = adminKeywords.some(k => text.includes(k));
+                if (looksLikeAdminQuery && !isUserAdmin()) {
+                    removeThinking();
+                    addMessage("此功能需要管理员权限，请使用管理员账号登录。", false);
+                    await speakText("此功能需要管理员权限，请使用管理员账号登录。");
+                    updateStatus("导游在线");
+                    setInputEnabled(true);
+                    return;
+                }
+                if (isAdminQuery(text)) {
+                    removeThinking();
+                    // 导航类指令：直接跳转，不走 AI
+                    const navKeywords = ['打开后台', '管理后台', '进入后台', '后台管理', '数据面板', '管理面板'];
+                    const isNav = navKeywords.some(k => text.includes(k));
+                    if (isNav) {
+                        playModelMotion("agree");
+                        addMessage("好的，正在为您打开管理后台。", false);
+                        await speakText("好的，正在为您打开管理后台。");
+                        setTimeout(() => {
+                            window.open('http://localhost:3000/myadmin', '_blank');
+                        }, 500);
+                        updateStatus("导游在线");
+                        setInputEnabled(true);
+                        return;
+                    }
+                    updateStatus("查询管理数据...");
+                    try {
+                        const resp = await axios.post(
+                            DJANGO_BASE_URL + "/api/myadmin/assistant/",
+                            { text: text },
+                            { headers: getAuthHeader(), timeout: 10000 }
+                        );
+                        if (resp.data && resp.data.message) {
+                            addMessage(resp.data.message, false);
+                            await speakText(resp.data.message);
+                        }
+                        if (resp.data && resp.data.action === 'redirect' && resp.data.redirect_url) {
+                            setTimeout(() => {
+                                window.open(resp.data.redirect_url, '_blank');
+                            }, 500);
+                        }
+                    } catch (e) {
+                        console.error("管理数据查询失败:", e);
+                        addMessage("管理数据查询失败，请稍后重试。", false);
+                    }
+                    updateStatus("导游在线");
+                    setInputEnabled(true);
+                    return;
+                }
+                // === 管理意图分流结束 ===
+
                 // SSE 流式请求（60s 超时保护 + 新消息中断旧请求）
                 sseController = new AbortController();
                 currentAbortController = sseController;
@@ -2879,46 +3056,32 @@
 
                 // TTS
                 if (answerText) {
-                    try {
-                        updateStatus("语音合成中...");
-                        const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
-                            text: answerText,
-                            voice_id: currentVoiceId
-                        }, { timeout: 30000 });
-                        if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
-                            const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
-                            console.log("[TTS] 音频URL:", audioUrl);
-                            if (greeting) {
-                                playModelMotion("hello");
-                            } else {
-                                playModelMotion("introduction");
-                            }
-                            stopSpeaking();
-                            speak(audioUrl);
-                            if (!greeting) {
-                                let _endFired = false;
-                                const tracker = new Audio();
-                                tracker.preload = "metadata";
-                                tracker.src = audioUrl;
-                                const fireEnd = () => {
-                                    if (_endFired) return;
-                                    _endFired = true;
-                                    playModelMotion("introduction_end");
-                                };
-                                tracker.onloadedmetadata = () => {
-                                    const realDur = tracker.duration;
-                                    const ms = (realDur && isFinite(realDur) && realDur > 0.5)
-                                        ? realDur * 1000 + 300
-                                        : estimateSpeechDuration(answerText);
-                                    _endTimer = setTimeout(fireEnd, ms);
-                                };
-                                tracker.onerror = () => {
-                                    _endTimer = setTimeout(fireEnd, estimateSpeechDuration(answerText));
-                                };
-                            }
-                        }
-                    } catch (e) {
-                        console.warn("TTS 合成失败:", e);
+                    if (greeting) {
+                        playModelMotion("hello");
+                    } else {
+                        playModelMotion("introduction");
+                    }
+                    const playedUrl = await speakText(answerText);
+                    if (playedUrl && !greeting) {
+                        let _endFired = false;
+                        const tracker = new Audio();
+                        tracker.preload = "metadata";
+                        tracker.src = playedUrl;
+                        const fireEnd = () => {
+                            if (_endFired) return;
+                            _endFired = true;
+                            playModelMotion("introduction_end");
+                        };
+                        tracker.onloadedmetadata = () => {
+                            const realDur = tracker.duration;
+                            const ms = (realDur && isFinite(realDur) && realDur > 0.5)
+                                ? realDur * 1000 + 300
+                                : estimateSpeechDuration(answerText);
+                            _endTimer = setTimeout(fireEnd, ms);
+                        };
+                        tracker.onerror = () => {
+                            _endTimer = setTimeout(fireEnd, estimateSpeechDuration(answerText));
+                        };
                     }
                 }
 
@@ -3247,6 +3410,8 @@
                 // 导航
                 { kw: ['返回','首页','菜单','列表','导览'], act: 'home' },
                 { kw: ['帮助','指令','help','命令','功能'], act: 'help' },
+                // 管理后台
+                { kw: ['打开后台','管理后台','admin','进入后台','后台管理'], act: 'admin' },
             ];
 
             function smwCommandEngine(text) {
@@ -3286,6 +3451,14 @@
                         return true;
                     case 'home':
                         showSpotList();
+                        return true;
+                    case 'admin':
+                        if (!isUserAdmin()) {
+                            addCmdChat('info', '此功能需要管理员权限，请使用管理员账号登录。');
+                            speakText('此功能需要管理员权限，请使用管理员账号登录。');
+                            return true;
+                        }
+                        showAdminPanel();
                         return true;
                     default:
                         return false;
@@ -3336,10 +3509,88 @@
                 html += '<div class="smw-help-row"><b>🏛️ 景点速查</b><span>灵山大佛 · 灵山梵宫 · 九龙灌浴 · 五印坛城 · 天下第一掌 · 阿育王柱</span></div>';
                 html += '<div class="smw-help-row"><b>🗺️ 游览路线</b><span>历史路线 · 自然风光 · 亲子路线</span></div>';
                 html += '<div class="smw-help-row"><b>🎨 外观设置</b><span>换背景 · 换音色</span></div>';
+                if (isUserAdmin()) {
+                    html += '<div class="smw-help-row" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3)"><b>🔐 管理员</b><span>打开后台 · 管理后台 · 后台管理</span></div>';
+                }
                 html += '</div></div>';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">💡 您可以直接在下方输入框输入指令，也可以说"帮助"随时查看此列表。</div></div>';
                 html += '</div>';
                 document.getElementById('smwBody').innerHTML = html;
+            }
+
+            // 管理数据面板（管理员专用）
+            async function showAdminPanel() {
+                const body = document.getElementById('smwBody');
+                // 1. 加载中
+                body.innerHTML = `
+                    <div class="smw-chat-list">
+                        <div class="smw-chat-msg">
+                            <div class="smw-chat-bubble bot">
+                                <span class="smw-chat-icon">⏳</span> 正在加载管理数据...
+                            </div>
+                        </div>
+                    </div>`;
+                // 2. 数字人语音 + 动作
+                playModelMotion("agree");
+                speakText("好的，正在为您加载管理数据面板。");
+                // 3. 获取实时数据
+                let dashboard = null;
+                try {
+                    const resp = await axios.get(
+                        DJANGO_BASE_URL + "/api/myadmin/dashboard/",
+                        { headers: getAuthHeader(), timeout: 8000 }
+                    );
+                    dashboard = resp.data || resp;
+                } catch (e) {
+                    console.error("管理数据获取失败:", e);
+                    body.innerHTML = `
+                        <div class="smw-chat-list">
+                            <div class="smw-chat-msg">
+                                <div class="smw-chat-bubble bot">
+                                    <span class="smw-chat-icon">⚠️</span> 数据加载失败，请稍后重试
+                                </div>
+                            </div>
+                        </div>`;
+                    return;
+                }
+                // 4. 渲染管理概览卡片
+                const todayVisitors = dashboard.today_visitors || 0;
+                const weekVisitors = dashboard.week_visitors || 0;
+                const hotQuestions = (dashboard.hot_questions || []).slice(0, 3);
+                const satisfaction = dashboard.satisfaction_trend ? '数据可用' : '暂无';
+                let html = '<div class="smw-chat-list">';
+                // 欢迎语
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">';
+                html += '<span class="smw-chat-icon">📊</span> 管理数据面板已就绪，以下是实时运营概览：';
+                html += '</div></div>';
+                // 数据概览卡片
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot admin-dashboard-card">';
+                html += '<div class="admin-card-header">📋 景区运营数据</div>';
+                html += '<div class="admin-card-metrics">';
+                html += '<div class="admin-metric"><span class="admin-metric-val">' + todayVisitors + '</span><span class="admin-metric-label">今日访客</span></div>';
+                html += '<div class="admin-metric"><span class="admin-metric-val">' + weekVisitors + '</span><span class="admin-metric-label">本周访客</span></div>';
+                html += '<div class="admin-metric"><span class="admin-metric-val">' + hotQuestions.length + '</span><span class="admin-metric-label">热门问题</span></div>';
+                html += '</div>';
+                // 热门问题列表
+                if (hotQuestions.length > 0) {
+                    html += '<div class="admin-hot-list">';
+                    hotQuestions.forEach((q, i) => {
+                        html += '<div class="admin-hot-item"><span class="admin-hot-idx">' + (i + 1) + '</span>' + escapeHtml(q.question || q.input_content || '') + '<span class="admin-hot-count">' + (q.count || '') + '次</span></div>';
+                    });
+                    html += '</div>';
+                }
+                // 快速操作按钮
+                html += '<div class="admin-card-actions">';
+                html += '<button class="smw-action-btn primary" onclick="window.open(\'http://localhost:3000/myadmin\',\'_blank\')">📋 打开完整后台</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(\'http://localhost:3000/myadmin/report\',\'_blank\')">📈 查看数据报表</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(\'http://localhost:3000/myadmin/knowledge\',\'_blank\')">📚 知识库管理</button>';
+                html += '</div>';
+                html += '</div></div>';
+                html += '</div>';
+                body.innerHTML = html;
+                // 5. TTS 播报摘要
+                const summary = '今日访客' + todayVisitors + '人，本周累计' + weekVisitors + '人。点击按钮可打开完整后台进行操作。';
+                speakText(summary);
             }
 
             // 渲染指令中心的引导界面

@@ -119,39 +119,38 @@ function isJwtExpired() {
 }
 
 // 路由守卫：检查管理员权限（两个版本共用）
-router.beforeEach((to, from, next) => {
+router.beforeEach((to) => {
   if (to.matched.some((record) => record.meta.requiresAdmin)) {
     // JWT 过期或不存在 → 清除 Cookie 跳转登录页
     if (isJwtExpired()) {
       deleteCookie('jwt')
       deleteCookie('user_info')
       window.location.href = 'http://localhost:5000/login'
-      return
+      return false
     }
     const userStr = getCookie('user_info')
     if (!userStr) {
       window.location.href = 'http://localhost:5000/login'
-      return
+      return false
     }
     try {
       const user = JSON.parse(userStr)
       if (!user || !user.is_superuser) {
         alert('您没有权限访问管理后台')
         window.location.href = 'http://localhost:5000/login'
-        return
+        return false
       }
     } catch (error) {
       console.error('解析用户信息失败:', error)
       deleteCookie('jwt')
       deleteCookie('user_info')
       window.location.href = 'http://localhost:5000/login'
-      return
+      return false
     }
   }
   if (to.meta.title) {
     document.title = `${to.meta.title} - 管理后台`
   }
-  next()
 })
 
 export default router

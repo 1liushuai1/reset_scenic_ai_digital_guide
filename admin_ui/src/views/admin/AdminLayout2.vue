@@ -12,7 +12,6 @@
           class="admin-menu"
           :collapse="isCollapsed"
           @select="handleMenuSelect"
-          router
         >
           <el-menu-item index="/myadmin2/dashboard">
             <el-icon><Odometer /></el-icon>
@@ -62,7 +61,7 @@
         </el-header>
 
         <el-main class="admin-main">
-          <router-view />
+          <router-view :key="$route.fullPath" />
         </el-main>
       </el-container>
     </el-container>
@@ -91,13 +90,15 @@ const breadcrumb = computed(() => {
   }))
 })
 
+const handleMenuSelect = (index) => {
+  if (index !== route.path) {
+    router.push(index)
+  }
+}
+
 const toggleVersion = () => {
   const newPath = route.path.replace('/myadmin2', '/myadmin')
   router.push(newPath)
-}
-
-const handleMenuSelect = (index) => {
-  router.push(index)
 }
 
 const toggleCollapse = () => {

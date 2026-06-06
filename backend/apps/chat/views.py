@@ -126,7 +126,7 @@ def start_session(request):
 def stream_chat(request):
     """
     SSE 流式聊天端点（纯文本流式，TTS 由前端全文合成）:
-      RAG 检索 → DeepSeek 流式生成 → 逐 token SSE 推送
+      RAG 检索 → Qwen3-Flash 流式生成 → 逐 token SSE 推送
 
     POST JSON: {"question": "...", "session_id": "..."}
     Response: text/event-stream
