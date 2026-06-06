@@ -1,120 +1,80 @@
 # 工作日志
 
-## 2026-06-06：管理后台侧边栏导航卡死 Bug 修复
+## 2026-06-06
 
-### 问题描述
+### feat: LLM从DeepSeek迁移到阿里云Qwen-Plus (`bfbad07`)
+- API 端点从 `api.deepseek.com` 切换到 `dashscope.aliyuncs.com/compatible-mode/v1`
+- 模型从 `deepseek-chat` 改为 `qwen-plus-latest`
+- 配置变量 `DEEPSEEK_API_KEY` → `DASHSCOPE_API_KEY`
+- 涉及文件：`backend/rag_service.py`、`backend/settings.py`、`backend/init_knowledge_base.py`
 
-在管理后台（普通版 `/myadmin` 和炫酷版 `/myadmin2`）中，进入"数字人配置"页面后，点击侧边栏其他菜单项（仪表盘、知识库管理等）无法跳转，页面卡死。
+### feat: TTS共存方案 Edge-TTS + Qwen3-TTS (`dee8233`)
+- 新增 `digital_human/tts_provider.py`：抽象基类 + Edge-TTS/Qwen3-TTS 两个实现
+- `DigitalHumanConfig` 模型新增 `tts_provider` 字段（edge_tts / qwen_tts）
+- 管理后台 TTS 提供者选择器 + 音色试听 + 按需加载数字人预览
+- Flask `/api/tts/config` 新接口，支持动态获取可用音色列表
+- Qwen3-TTS 通过 DashScope SDK (`MultiModalConversation.call`) 调用
+- 新增 `dashscope>=1.24.5` 依赖
 
-控制台报错：
-```
-Uncaught (in promise) TypeError: Cannot read properties of null (reading 'parentNode')
-Uncaught (in promise) TypeError: Cannot read properties of null (reading 'subTree')
-```
+### fix: 修复管理后台侧边栏导航卡死 (`39177e3`)
+- 根因：`el-menu` 的 `router` 属性导致 Element Plus 内部同步调用 `router.push()`，与菜单 active 状态 DOM 更新冲突，触发 `parentNode` null 错误
+- 修复：去掉 `router` 属性，改用 `@select` 手动导航
+- 管理后台路由守卫移除已废弃的 `next()` 回调
+- 涉及文件：`AdminLayout.vue`、`AdminLayout2.vue`、`router/index.js`
 
-### 根因分析
+### fix: 数字人会话交互修复 (`de9aa7f`)
+- 数字人会话 bug 修复
+- 管理指令路由优化
+- 管理后台侧边栏修复
 
-**元凶**：`DigitalHumanManage.vue` 中 `voiceOptions` 使用 `computed()` 响应式属性。
+### fix: 主聊天框管理类关键词无响应
+- 根因：`isUserAdmin()` 检测 `user_info` cookie 中的 `is_superuser` 字段，非管理员输入"打开后台"等关键词时 `isAdminQuery()` 返回 false，静默回退到普通 AI 对话，用户感知为"无反应"
+- 修复：在 `sendMessage()` 管理意图分流前新增非管理员拦截层，检测到管理类关键词但无权限时，明确提示"此功能需要管理员权限"
+- 与 SMW 指令中心 `smwExecCommand` → `case 'admin'` 的权限提示保持一致
+- 涉及文件：`digital_human/templates/index.html`
 
-```javascript
-// ❌ 导致导航卡死的代码
-const voiceOptions = computed(() => {
-  return formData.tts_provider === 'qwen_tts' ? qwenTtsVoiceOptions : edgeTtsVoiceOptions
-})
-```
+## 2026-06-05
 
-**机制**：Vue 3.5 的 block tree patching 在处理 `computed` 时，当组件因路由切换被卸载，computed 的响应式依赖追踪链仍与 `formData.tts_provider` 绑定。组件卸载期间，Vue 尝试更新 VNode 树时遇到已被销毁的组件引用，导致 `parentNode` / `subTree` 为 `null` 的内存访问错误，进而阻塞整个 `<router-view>` 的 DOM 更新，表现为导航彻底卡死。
+### fix: 修复语音异常 (`d0038aa`)
+- 修复了语音相关异常问题
 
-**为什么 `ref` 不触发此问题**：`ref([])` 不建立额外的依赖追踪链，命令式 `.value = ` 赋值不会在组件卸载时触发响应式级联。
+## 历史记录
 
-### 排查过程
+### fix: 刷新恢复旧会话、思考动画错位、新对话空白及小窗遮挡回复 (`0ac7c5b`)
+- 修复刷新页面后恢复旧会话
+- 思考动画错位修正
+- 新对话空白问题修复
+- 小窗遮挡回复问题修复
 
-1. **确认基线**：回退到 `bfbad07`（LLM 迁移到阿里云之前的版本），确认导航正常。
-2. **增量测试**：从基线开始，逐个添加 `de9aa7f` 提交中的前端改动：
-   - Step 1：扩展音色选项列表 → ✅ 正常
-   - Step 2：添加 TTS 提供者下拉框 + formData → ✅ 正常
-   - Step 3：添加 TTS 提供者 watcher → ✅ 正常
-   - Step 4：将 `voiceOptions` 从普通数组改为 `computed()` → ❌ **导航卡死**
-3. **确认修复**：将 `computed()` 改回 `ref()` + 命令式更新 → ✅ 恢复
+### feat: 指令中心与会话式卡片交互升级 (`0c9a4d3`)
+- 新增指令中心：对话/指令双模式切换，聊天气泡式反馈，关键词匹配引擎
+- RAG 优化：三级 max_tokens（路线/详细512，默认256），DETAIL_SYSTEM_PROMPT
+- Live2D 动作扩展：happy/sad1/agree 注册，点击卡片播放 agree
+- 会话恢复：history.back() 回退时复用已有 session，不再创建新会话
+- 景区详情页新增"AI导游"按钮，支持浏览器回退
+- 修复换背景/换音色失效、新会话被复用、无效 session 卡死等 bug
 
-### 修复方案
+### 景区导览地图功能
+- 荣誉数据区域替换为景区导览地图 iframe
+- 地图功能优化
 
-将 `voiceOptions` 从 `computed()` 改为 `ref([])`，在 TTS provider watcher 中命令式替换数组：
+### 前端界面优化
+- 登录、注册、景区介绍、个人中心界面优化
+- 数字人前端界面优化
 
-```javascript
-// ✅ 正确做法
-const edgeVoices = [
-  { value: 'zh-CN-XiaoxiaoNeural', label: '晓晓 - 标准女声' },
-  // ...
-]
-const qwenVoices = [
-  { value: 'Cherry', label: 'Cherry - 通用女声' },
-  // ...
-]
-const voiceOptions = ref(edgeVoices)
+### 语音生命周期绑定Live2D动作 (`8e8f140`)
+- thinking → introduction → introduction_end 动作链
+- 支持多语言问候检测
 
-watch(
-  () => formData.tts_provider,
-  (newProvider) => {
-    if (newProvider === 'qwen_tts') {
-      voiceOptions.value = qwenVoices
-      formData.voice_id = 'Cherry'
-    } else {
-      voiceOptions.value = edgeVoices
-      formData.voice_id = 'zh-CN-XiaoxiaoNeural'
-    }
-  },
-)
-```
-
-### 涉及文件
-
-| 文件 | 变更 |
-|------|------|
-| `admin_ui/src/views/admin/DigitalHumanManage.vue` | 同步全部 TTS 共存功能 + `computed`→`ref` 修复 |
-| `admin_ui/src/views/admin/DigitalHumanManage2.vue` | 同步全部 TTS 共存功能 + `computed`→`ref` 修复 |
-
-### 同步的功能清单
-
-- TTS 提供者切换（Edge-TTS / Qwen3-TTS）
-- 音色列表按 TTS 提供者动态切换（Edge 微软音色 / Qwen 阿里云音色）
-- TTS 提供者切换时自动设置默认音色
-- 音色试听（播放 / 停止）
-- iframe Live2D 预览按需加载（点击按钮才加载，避免 WebGL 阻塞主线程）
-- `onBeforeUnmount` 清理：停止音频播放 + 释放 iframe WebGL 上下文
-- `fetchConfig` / `handleReset` 中 `tts_provider` 字段同步
-
-### 经验教训
-
-- Vue 3.5 中使用 `computed()` 时需特别注意其依赖追踪在组件卸载期间的行为，避免与路由切换产生响应式级联冲突。
-- 对于需要根据外部状态切换整个列表的场景，`ref([])` + 命令式更新比 `computed()` 更安全。
-- 增量 bisect 是定位此类回归问题的最有效方法。
+### fix: 修复一次问答内多个问题全输出问题 (`d92aee7`)
+- 限制问答输出范围，防止一次回答涵盖多个问题
 
 ---
 
-## 2026-06-06：Admin UI 全面审查
+## 情感分析模块（待完成）
 
-### 审查范围
-
-对 `admin_ui/src/` 下全部 21 个文件进行了完整审查，覆盖：
-- 路由 (`router/index.js`)
-- API 层 (`api/admin.js`, `api/request.js`)
-- 布局 (`AdminLayout.vue`, `AdminLayout2.vue`)
-- 视图 (`DashboardView`, `KnowledgeManage`, `DigitalHumanManage`, `ReportView` 各两版)
-- 组件 (`AdminAssistant.vue`, `ChatWindow.vue`)
-- 入口 (`App.vue`, `main.js`)
-
-### 发现问题（均不影响功能）
-
-| # | 严重度 | 位置 | 问题 | 实际影响 |
-|---|--------|------|------|---------|
-| 1 | 低 | `router/index.js:119` | Router 守卫使用废弃的 `next()` 回调 | 控制台黄色警告，Vue Router 4.x 仍兼容 |
-| 2 | 低 | `AdminLayout.vue:10` / `AdminLayout2.vue:14` | `el-menu` 同时有 `router` prop 和 `@select` 手动 push，双重导航 | Vue Router 自动去重，无功能影响 |
-| 3 | 低 | `DashboardView.vue:337` / `DashboardView2.vue:337` | `parseInt('--')` 返回 NaN，进度条初始显示异常 | 数据加载后（~0.5s）即正常 |
-| 4 | 极低 | `KnowledgeManage2.vue:156` | `computed` 已导入但未使用 | 编译后 tree-shaking 自动去除 |
-| 5 | 潜在 | `DigitalHumanManage2.vue:374` | `configTableData` 仍为 `computed` 模式 | 依赖的是独立 `ref` 而非 `reactive.formData`，不会触发同一 bug |
-
-### 结论
-
-系统功能完整可正常运行，上述问题均为代码整洁度层面，可后续统一清理。
-
+| 任务 | 优先级 | 状态 |
+|------|--------|------|
+| 满意度指标改用真实 emotion_label 数据 | P1 | 待做 |
+| 正负向关键词词库扩充 | P2 | 待做 |
+| 语音情感分析（多模态） | P3 | 待做 |
