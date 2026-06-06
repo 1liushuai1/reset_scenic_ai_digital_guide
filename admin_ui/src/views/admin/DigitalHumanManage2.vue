@@ -42,8 +42,8 @@
               placeholder="请选择 TTS 提供者"
               style="width: 300px"
             >
-              <el-option label="Edge-TTS（免费）" value="edge_tts" />
-              <el-option label="Qwen3-TTS（阿里云百炼）" value="qwen_tts" />
+              <el-option label="Edge-TTS（免费，微软晓晓）" value="edge_tts" />
+              <el-option label="Qwen3-TTS（阿里云百炼，音质更好）" value="qwen_tts" />
             </el-select>
           </el-form-item>
 
@@ -116,13 +116,21 @@
         </template>
         <div class="model-preview-full" v-if="iframeVisible">
           <h4>当前预览：{{ getModelLabel(formData.model_identifier) }}</h4>
+          <el-alert
+            type="warning"
+            :closable="false"
+            show-icon
+            style="margin-bottom: 12px;"
+          >
+            预览会占用较多 GPU 资源，切换页面前建议先关闭预览以保证流畅体验。
+          </el-alert>
           <div class="preview-iframe-wrapper">
             <iframe
               ref="iframeRef"
               :src="previewIframeSrc"
               frameborder="0"
               width="100%"
-              height="1000px"
+              height="500px"
               scrolling="no"
               allow="autoplay; microphone; camera"
             ></iframe>
@@ -175,8 +183,8 @@ const modelOptions = [
   { value: 'natori_pro_zh', label: 'Natori Pro ZH' },
 ]
 
-// 语音音色选项（按 TTS 提供者分组）
-const edgeTtsVoiceOptions = [
+// 语音音色选项
+const edgeVoices = [
   { value: 'zh-CN-XiaoxiaoNeural', label: '晓晓 - 标准女声' },
   { value: 'zh-CN-XiaoyiNeural', label: '晓伊 - 活泼女声' },
   { value: 'zh-CN-XiaochenNeural', label: '晓辰 - 温柔女声' },
@@ -186,22 +194,31 @@ const edgeTtsVoiceOptions = [
   { value: 'zh-CN-YunyangNeural', label: '云扬 - 深沉男声' },
 ]
 
-const qwenTtsVoiceOptions = [
+const qwenVoices = [
   { value: 'Cherry', label: 'Cherry - 通用女声' },
   { value: 'Stella', label: 'Stella - 通用女声' },
   { value: 'Lucas', label: 'Lucas - 通用男声' },
   { value: 'William', label: 'William - 通用男声' },
   { value: 'Eva', label: 'Eva - 通用女声' },
-  { value: 'Lily', label: 'Lily - 通用女声' },
-  { value: 'Rose', label: 'Rose - 通用女声' },
-  { value: 'Jack', label: 'Jack - 通用男声' },
 ]
 
-const voiceOptions = computed(() => {
-  return formData.tts_provider === 'qwen_tts' ? qwenTtsVoiceOptions : edgeTtsVoiceOptions
-})
+const voiceOptions = ref(edgeVoices)
 
-// ================== 数字人预览（默认关闭，按需加载避免 WebGL 阻塞主线程） ==================
+// TTS 提供者切换时自动切换默认音色和音色列表
+watch(
+  () => formData.tts_provider,
+  (newProvider) => {
+    if (newProvider === 'qwen_tts') {
+      voiceOptions.value = qwenVoices
+      formData.voice_id = 'Cherry'
+    } else {
+      voiceOptions.value = edgeVoices
+      formData.voice_id = 'zh-CN-XiaoxiaoNeural'
+    }
+  },
+)
+
+// ================== 数字人预览（按需加载，避免 WebGL 阻塞主线程） ==================
 const FLASK_BASE = 'http://localhost:5000'
 const iframeRef = ref(null)
 const iframeVisible = ref(false)
@@ -222,14 +239,6 @@ watch(
     if (iframeVisible.value) {
       previewIframeSrc.value = `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`
     }
-  },
-)
-
-// TTS 提供者切换时，自动切到该提供者的默认音色
-watch(
-  () => formData.tts_provider,
-  (newProvider) => {
-    formData.voice_id = newProvider === 'qwen_tts' ? 'Cherry' : 'zh-CN-XiaoxiaoNeural'
   },
 )
 
@@ -350,7 +359,8 @@ const getModelLabel = (val) => {
 }
 
 const getVoiceLabel = (val) => {
-  const v = voiceOptions.find((x) => x.value === val)
+  const all = [...edgeVoices, ...qwenVoices]
+  const v = all.find((x) => x.value === val)
   return v ? v.label : val
 }
 
@@ -363,7 +373,6 @@ const formatDateTime = (datetime) => {
 // 当前配置表格数据
 const configTableData = computed(() => [
   { key: '数字人模型', value: getModelLabel(currentConfig.value?.model_identifier) || '-' },
-  { key: 'TTS 提供者', value: currentConfig.value?.tts_provider === 'qwen_tts' ? 'Qwen3-TTS' : 'Edge-TTS' },
   { key: '语音音色', value: getVoiceLabel(currentConfig.value?.voice_id) || '-' },
   { key: '更新时间', value: formatDateTime(currentConfig.value?.updated_at) || '-' },
 ])
@@ -381,7 +390,7 @@ onBeforeUnmount(() => {
     voicePlaying.value = false
     voiceLoading.value = false
   }
-  // 清空 iframe src 释放 WebGL（不修改响应式状态，避免触发二次渲染导致 parentNode 报错）
+  // 清空 iframe src 释放 WebGL
   if (iframeRef.value) {
     iframeRef.value.src = ''
   }
@@ -515,13 +524,14 @@ onBeforeUnmount(() => {
   height: 1000px;
 }
 
+/* 预览占位 */
 .preview-placeholder {
   display: flex;
   align-items: center;
   justify-content: center;
   height: 200px;
   background: #2b2b2b;
-  border: 2px dashed #555;
+  border: 2px dashed #444;
   border-radius: 8px;
   color: #aaa;
   font-size: 14px;

@@ -127,7 +127,7 @@
             :src="previewIframeSrc"
             frameborder="0"
             width="100%"
-            height="950px"
+            height="500px"
             scrolling="no"
           ></iframe>
         </div>
@@ -140,7 +140,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Headset } from '@element-plus/icons-vue'
 import { getDigitalHuman, updateDigitalHuman } from '@/api/admin.js'
@@ -204,14 +204,6 @@ const previewVoice = () => {
   currentAudio = audio
 }
 
-// TTS 提供者切换时，自动切到该提供者的默认音色
-watch(
-  () => formData.tts_provider,
-  (newProvider) => {
-    formData.voice_id = newProvider === 'qwen_tts' ? 'Cherry' : 'zh-CN-XiaoxiaoNeural'
-  },
-)
-
 watch(
   () => formData.voice_id,
   () => {
@@ -220,6 +212,20 @@ watch(
       currentAudio = null
       voicePlaying.value = false
       voiceLoading.value = false
+    }
+  },
+)
+
+// TTS 提供者切换时自动切换默认音色和音色列表
+watch(
+  () => formData.tts_provider,
+  (newProvider) => {
+    if (newProvider === 'qwen_tts') {
+      voiceOptions.value = qwenVoices
+      formData.voice_id = 'Cherry'
+    } else {
+      voiceOptions.value = edgeVoices
+      formData.voice_id = 'zh-CN-XiaoxiaoNeural'
     }
   },
 )
@@ -265,7 +271,7 @@ const modelOptions = [
   { value: 'natori_pro_zh', label: 'Natori Pro ZH' },
 ]
 
-const edgeTtsVoiceOptions = [
+const edgeVoices = [
   { value: 'zh-CN-XiaoxiaoNeural', label: '晓晓 - 标准女声' },
   { value: 'zh-CN-XiaoyiNeural', label: '晓伊 - 活泼女声' },
   { value: 'zh-CN-XiaochenNeural', label: '晓辰 - 温柔女声' },
@@ -275,20 +281,15 @@ const edgeTtsVoiceOptions = [
   { value: 'zh-CN-YunyangNeural', label: '云扬 - 深沉男声' },
 ]
 
-const qwenTtsVoiceOptions = [
+const qwenVoices = [
   { value: 'Cherry', label: 'Cherry - 通用女声' },
   { value: 'Stella', label: 'Stella - 通用女声' },
   { value: 'Lucas', label: 'Lucas - 通用男声' },
   { value: 'William', label: 'William - 通用男声' },
   { value: 'Eva', label: 'Eva - 通用女声' },
-  { value: 'Lily', label: 'Lily - 通用女声' },
-  { value: 'Rose', label: 'Rose - 通用女声' },
-  { value: 'Jack', label: 'Jack - 通用男声' },
 ]
 
-const voiceOptions = computed(() => {
-  return formData.tts_provider === 'qwen_tts' ? qwenTtsVoiceOptions : edgeTtsVoiceOptions
-})
+const voiceOptions = ref(edgeVoices)
 
 const fetchConfig = async () => {
   loading.value = true
@@ -344,7 +345,8 @@ const getModelLabel = (val) => {
 }
 
 const getVoiceLabel = (val) => {
-  const v = voiceOptions.find((x) => x.value === val)
+  const all = [...edgeVoices, ...qwenVoices]
+  const v = all.find((x) => x.value === val)
   return v ? v.label : val
 }
 
@@ -362,7 +364,7 @@ onBeforeUnmount(() => {
     voicePlaying.value = false
     voiceLoading.value = false
   }
-  // 清空 iframe src 释放 WebGL（不修改响应式状态，避免触发二次渲染导致 parentNode 报错）
+  // 清空 iframe src 释放 WebGL
   if (iframeRef.value) {
     iframeRef.value.src = ''
   }
