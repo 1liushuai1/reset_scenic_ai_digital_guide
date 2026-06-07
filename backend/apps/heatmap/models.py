@@ -14,6 +14,7 @@ class HeatmapCheckin(models.Model):
         ordering = ['-created_at']
         verbose_name = '热力图签到'
         verbose_name_plural = verbose_name
+        app_label = 'heatmap'
 
     def __str__(self):
         return f'({self.latitude}, {self.longitude})'

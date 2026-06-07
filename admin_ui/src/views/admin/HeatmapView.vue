@@ -148,7 +148,7 @@ function initMap() {
 async function refreshData() {
   // 先尝试从后端获取真实数据
   try {
-    const res = await axios.get('/api/heatmap/checkins/')
+    const res = await axios.get('/api/heatmap/checkins/public/?page_size=500')
     if (res.data && res.data.results && res.data.results.length > 0) {
       // 真实数据：每个签到点强度固定，leaflet.heat 自动根据密度渲染
       heatPoints.value = res.data.results.map(p => ({

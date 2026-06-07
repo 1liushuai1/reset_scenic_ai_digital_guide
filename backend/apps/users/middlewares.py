@@ -30,6 +30,8 @@ class LoginCheckMiddleware(MiddlewareMixin):
             '/api/chat/feedback/',
             '/api/chat/sessions/',
             '/api/chat/',
+            '/api/heatmap/checkin/',
+            '/api/heatmap/checkins/public/',
         ]
 
     def _try_authenticate(self, request):

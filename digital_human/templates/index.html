@@ -1332,6 +1332,21 @@
             max-width: 100% !important;
             text-align: left !important;
             line-height: 1.6 !important;
+            color: #e2e8f0 !important;
+        }
+        .admin-dashboard-card p,
+        .admin-dashboard-card span,
+        .admin-dashboard-card div {
+            color: #e2e8f0 !important;
+        }
+        .admin-dashboard-card .spot-name { color: #cbd5e1 !important; }
+        .admin-dashboard-card .spot-count { color: #e2e8f0 !important; font-weight: 600; }
+        .admin-dashboard-card .spot-change { font-size: 11px; }
+        .admin-dashboard-card .admin-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
         }
         .admin-card-header {
             font-size: 15px;
@@ -3410,6 +3425,8 @@
                 // 导航
                 { kw: ['返回','首页','菜单','列表','导览'], act: 'home' },
                 { kw: ['帮助','指令','help','命令','功能'], act: 'help' },
+                // 人流分析
+                { kw: ['哪个景点人多','现在人多吗','热力图','人流','拥挤','客流','签到'], act: 'crowd' },
                 // 管理后台
                 { kw: ['打开后台','管理后台','admin','进入后台','后台管理'], act: 'admin' },
             ];
@@ -3459,6 +3476,9 @@
                             return true;
                         }
                         showAdminPanel();
+                        return true;
+                    case 'crowd':
+                        showCrowdAnalysis();
                         return true;
                     default:
                         return false;
@@ -3519,6 +3539,71 @@
             }
 
             // 管理数据面板（管理员专用）
+            // 人流分析卡片（SMW指令中心）
+            async function showCrowdAnalysis() {
+                const body = document.getElementById('smwBody');
+                body.innerHTML = `
+                    <div class="smw-chat-list">
+                        <div class="smw-chat-msg">
+                            <div class="smw-chat-bubble bot">
+                                <span class="smw-chat-icon">⏳</span> 正在分析景区人流数据...
+                            </div>
+                        </div>
+                    </div>`;
+                playModelMotion("agree");
+                speakText("正在为您分析景区人流分布。");
+
+                try {
+                    const resp = await axios.post(
+                        DJANGO_BASE_URL + "/api/heatmap/analyze/",
+                        {},
+                        { headers: getAuthHeader(), timeout: 15000 }
+                    );
+                    const data = resp.data || resp;
+                    let html = '<div class="smw-chat-list">';
+
+                    // 开场语 + AI分析 → 聊天气泡
+                    const analysisText = data.analysis || '暂无分析结果';
+                    html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">';
+                    html += '<span class="smw-chat-icon">🗺️</span> ' + escapeHtml(analysisText);
+                    html += '</div></div>';
+
+                    // 各景点数据 → 卡片
+                    if (data.spots && data.spots.length > 0) {
+                        html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot admin-dashboard-card">';
+                        html += '<div class="admin-card-header">📍 景点人流量</div>';
+                        data.spots.forEach(s => {
+                            const c = s.change || 0;
+                            const changeStr = c !== 0 ? ((c > 0 ? '+' : '') + c) : '-';
+                            const clr = c > 10 ? '#f87171' : c > 0 ? '#fbbf24' : '#34d399';
+                            html += '<div class="admin-row">';
+                            html += '<span class="spot-name">' + escapeHtml(s.name) + '</span>';
+                            html += '<span><b class="spot-count">' + s.count + '人</b> <span class="spot-change" style="color:' + clr + '">' + changeStr + '</span></span>';
+                            html += '</div>';
+                        });
+                        // 跳转完整后台
+                        html += '<div style="margin-top:14px;text-align:right">';
+                        html += '<button class="smw-action-btn primary" onclick="window.open(\'http://localhost:3000/myadmin/heatmap\',\'_blank\')">📋 查看完整热力图</button>';
+                        html += '</div>';
+                        html += '</div></div>';
+                    }
+
+                    html += '</div>';
+                    body.innerHTML = html;
+                    speakText(analysisText.slice(0, 150));
+                } catch (e) {
+                    console.error("人流分析失败:", e);
+                    body.innerHTML = `
+                        <div class="smw-chat-list">
+                            <div class="smw-chat-msg">
+                                <div class="smw-chat-bubble bot">
+                                    <span class="smw-chat-icon">⚠️</span> 人流分析加载失败，请稍后重试
+                                </div>
+                            </div>
+                        </div>`;
+                }
+            }
+
             async function showAdminPanel() {
                 const body = document.getElementById('smwBody');
                 // 1. 加载中

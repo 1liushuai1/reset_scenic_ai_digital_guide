@@ -6,4 +6,5 @@ urlpatterns = [
     path('checkins/', views.CheckinListView.as_view(), name='heatmap-checkin-list'),
     path('checkins/public/', views.CheckinPublicListView.as_view(), name='heatmap-checkin-public'),
     path('checkins/clear/', views.CheckinClearView.as_view(), name='heatmap-checkin-clear'),
+    path('analyze/', views.HeatmapAnalyzeView.as_view(), name='heatmap-analyze'),
 ]
