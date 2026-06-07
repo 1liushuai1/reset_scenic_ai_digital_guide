@@ -2843,10 +2843,12 @@
 
         function escapeHtml(str) {
             if (!str) return '';
-            return str.replace(/[&<>]/g, function (m) {
+            return str.replace(/[&<>"']/g, function (m) {
                 if (m === '&') return '&amp;';
                 if (m === '<') return '&lt;';
                 if (m === '>') return '&gt;';
+                if (m === '"') return '&quot;';
+                if (m === "'") return '&#39;';
                 return m;
             });
         }
@@ -3541,6 +3543,10 @@
             // 管理数据面板（管理员专用）
             // 人流分析卡片（SMW指令中心）
             async function showCrowdAnalysis() {
+                if (!isUserAdmin()) {
+                    addCmdChat('error', '人流分析需要管理员权限，请先登录管理员账号');
+                    return;
+                }
                 const body = document.getElementById('smwBody');
                 body.innerHTML = `
                     <div class="smw-chat-list">

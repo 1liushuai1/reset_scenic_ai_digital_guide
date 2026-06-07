@@ -176,6 +176,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '30/minute',
+        'checkin': '60/minute',
     },
 }
 
