@@ -17,8 +17,18 @@ from cache_service import cache_service
 
 # ========== 情感打标 ==========
 
-POSITIVE_WORDS = ["好", "优秀", "满意", "不错", "喜欢", "赞", "友好", "清晰", "感谢", "开心", "推荐"]
-NEGATIVE_WORDS = ["差", "烂", "无语", "失望", "不好", "卡顿", "错误", "慢", "坑", "遗憾", "糟糕"]
+POSITIVE_WORDS = [
+    "好", "优秀", "满意", "不错", "喜欢", "赞", "友好", "清晰", "感谢", "开心", "推荐",
+    "棒", "美", "漂亮", "厉害", "专业", "热情", "详细", "周到", "方便", "实用",
+    "有趣", "值得", "惊喜", "完美", "舒服", "贴心", "生动", "精彩", "太棒了",
+    "很好", "非常好", "特别好", "真不错", "很喜欢", "好评",
+]
+NEGATIVE_WORDS = [
+    "差", "烂", "无语", "失望", "不好", "卡顿", "错误", "慢", "坑", "遗憾", "糟糕",
+    "敷衍", "无聊", "难听", "难用", "混乱", "太慢", "死机", "崩溃", "模糊",
+    "听不懂", "不对", "不准", "骗人", "垃圾", "生气", "烦", "差评", "太差了",
+    "不清楚", "不准确", "不合理", "不完整", "答非所问", "啰嗦",
+]
 
 
 def label_emotion(text):
@@ -200,6 +210,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                     input_content=question,
                     output_text=full_text,
                     emotion_label=label_emotion(question),
+                    latency_ms=int((time.time() - total_start) * 1000),
                 )
                 yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
             yield "data: [DONE]\n\n"
@@ -276,6 +287,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                 input_content=question,
                 output_text=full_text,
                 emotion_label=sentiment.get("emotion", "neutral"),
+                latency_ms=int((time.time() - total_start) * 1000),
             )
             cache_service.set(cache_key, full_text, timeout=3600)
             yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
@@ -301,6 +313,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                     input_content=question,
                     output_text=full_text,
                     emotion_label=sentiment.get("emotion", "neutral"),
+                    latency_ms=int((time.time() - total_start) * 1000),
                 )
                 session.last_active = timezone.now()
                 session.save(update_fields=["last_active"])

@@ -456,7 +456,7 @@ class DashboardView(views.APIView):
                 )),
             )
 
-            # 2. 互动统计（一次聚合查询替代4次独立查询）
+            # 2. 互动统计（一次聚合查询）
             interaction_stats = Interaction.objects.filter(
                 created_at__date__gte=yesterday
             ).aggregate(
@@ -468,7 +468,38 @@ class DashboardView(views.APIView):
                 yesterday_avg_latency=Avg('latency_ms', filter=Q(
                     created_at__date=yesterday, latency_ms__isnull=False,
                 )),
+                # 今日延迟分段分布（合并进同一次聚合，零额外查询）
+                today_latency_0_2s=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=0, latency_ms__lt=2000,
+                )),
+                today_latency_2_4s=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=2000, latency_ms__lt=4000,
+                )),
+                today_latency_4s_plus=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=4000,
+                )),
             )
+
+            latency_distribution = [
+                {'name': '0-2000ms', 'value': interaction_stats['today_latency_0_2s']},
+                {'name': '2000-4000ms', 'value': interaction_stats['today_latency_2_4s']},
+                {'name': '4000ms以上', 'value': interaction_stats['today_latency_4s_plus']},
+            ]
+
+            # 3. 今日时段分布（按小时聚合）
+            from django.db.models.functions import ExtractHour
+            hourly_raw = Interaction.objects.filter(
+                created_at__date=today,
+            ).annotate(hour=ExtractHour('created_at')).values('hour').annotate(
+                count=Count('id'),
+            ).order_by('hour')
+
+            # 补全24小时（无数据的时段填0）
+            hourly_map = {item['hour']: item['count'] for item in hourly_raw}
+            hourly_interactions = [
+                {'hour': f'{h:02d}:00', 'count': hourly_map.get(h, 0)}
+                for h in range(24)
+            ]
 
             # 3. 热门问题（按输入内容分组统计）
             hot_questions_data = Interaction.objects.filter(
@@ -485,23 +516,77 @@ class DashboardView(views.APIView):
                 for item in hot_questions_data
             ]
 
-            # 4. 满意度趋势（按日期平均延迟）
-            satisfaction_data = Interaction.objects.filter(
+            # 4. 情感满意度趋势（基于真实 emotion_label，按日期分组）
+            positive_emotions = ['happy', 'satisfied', 'excited', 'positive']
+            negative_emotions = ['sad', 'angry', 'disappointed', 'worried', 'negative']
+
+            emotion_trend_data = Interaction.objects.filter(
                 created_at__date__gte=week_ago,
-                latency_ms__isnull=False
-            ).values('created_at__date').annotate(
-                avg_latency=Avg('latency_ms'),
-                interaction_count=Count('id')
+                emotion_label__isnull=False
+            ).exclude(emotion_label='').values(
+                'created_at__date', 'emotion_label'
+            ).annotate(
+                count=Count('id')
             ).order_by('created_at__date')
 
-            satisfaction_trend = [
-                {
-                    'date': item['created_at__date'].strftime('%Y-%m-%d'),
-                    'avg_latency': round(item['avg_latency'], 2),
-                    'interaction_count': item['interaction_count']
-                }
-                for item in satisfaction_data
-            ]
+            satisfaction_trend = {}
+            for item in emotion_trend_data:
+                date_str = item['created_at__date'].strftime('%Y-%m-%d')
+                if date_str not in satisfaction_trend:
+                    satisfaction_trend[date_str] = {'positive': 0, 'negative': 0, 'neutral': 0, 'total': 0}
+                label = item['emotion_label']
+                count = item['count']
+                if label in positive_emotions:
+                    satisfaction_trend[date_str]['positive'] += count
+                elif label in negative_emotions:
+                    satisfaction_trend[date_str]['negative'] += count
+                else:
+                    satisfaction_trend[date_str]['neutral'] += count
+                satisfaction_trend[date_str]['total'] += count
+
+            # 计算每日满意度率
+            satisfaction_trend_list = []
+            for date_str in sorted(satisfaction_trend.keys()):
+                d = satisfaction_trend[date_str]
+                rate = round((d['positive'] / d['total']) * 100, 1) if d['total'] > 0 else 0
+                satisfaction_trend_list.append({
+                    'date': date_str,
+                    'positive': d['positive'],
+                    'negative': d['negative'],
+                    'neutral': d['neutral'],
+                    'total': d['total'],
+                    'satisfaction_rate': rate,
+                })
+
+            # 今日情感分布
+            today_emotion_data = Interaction.objects.filter(
+                created_at__date=today,
+                emotion_label__isnull=False
+            ).exclude(emotion_label='').values('emotion_label').annotate(
+                count=Count('id')
+            ).order_by('-count')
+
+            today_emotions = {item['emotion_label']: item['count'] for item in today_emotion_data}
+            today_emotion_total = sum(today_emotions.values())
+
+            # 今日满意度 = 正向情绪占比
+            today_positive = sum(today_emotions.get(e, 0) for e in positive_emotions)
+            today_satisfaction_rate = round((today_positive / today_emotion_total) * 100, 1) if today_emotion_total > 0 else None
+
+            # 系统可用率（基于当天有交互的会话成功率）
+            today_total_interactions = interaction_stats['today_interaction_count']
+            system_availability = None
+            if today_total_interactions and today_total_interactions > 0:
+                # 有输出文本即视为成功交互
+                today_success = Interaction.objects.filter(
+                    created_at__date=today,
+                    output_text__isnull=False
+                ).exclude(output_text='').count()
+                system_availability = round((today_success / today_total_interactions) * 100, 1)
+
+            # 平均会话时长（基于latency_ms）
+            today_avg_latency = interaction_stats['today_avg_latency']
+            avg_latency_seconds = round(today_avg_latency / 1000, 1) if today_avg_latency is not None else None
 
             # 5. 热力图摘要
             from apps.heatmap.models import HeatmapCheckin
@@ -526,7 +611,13 @@ class DashboardView(views.APIView):
                 'today_avg_latency': round(interaction_stats['today_avg_latency'], 2) if interaction_stats['today_avg_latency'] is not None else None,
                 'yesterday_avg_latency': round(interaction_stats['yesterday_avg_latency'], 2) if interaction_stats['yesterday_avg_latency'] is not None else None,
                 'hot_questions': hot_questions,
-                'satisfaction_trend': satisfaction_trend,
+                'hourly_interactions': hourly_interactions,
+                'latency_distribution': latency_distribution,
+                'satisfaction_trend': satisfaction_trend_list,
+                'satisfaction_rate': today_satisfaction_rate,
+                'emotion_distribution': today_emotions,
+                'avg_latency_seconds': avg_latency_seconds,
+                'system_availability': system_availability,
                 'heat_summary': heat_summary,
             })
 

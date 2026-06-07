@@ -370,26 +370,32 @@ async function fetchDashboardData() {
       dashboardData.yesterday_avg_latency,
     )
 
-    // 模拟补充数据（实际项目从接口获取）
-    dashboardData.hourly_interactions = [
-      { hour: '00:00', count: 5 },
-      { hour: '04:00', count: 2 },
-      { hour: '08:00', count: 18 },
-      { hour: '12:00', count: 25 },
-      { hour: '16:00', count: 22 },
-      { hour: '20:00', count: 30 },
-    ]
-    dashboardData.latency_distribution = [
-      { name: '0-2000ms', value: 65 },
-      { name: '2000-4000ms', value: 25 },
-      { name: '4000ms以上', value: 10 },
-    ]
-
-    // 更新元数据
+    // 更新元数据（基于真实API数据）
     lastUpdateTime.value = new Date().toLocaleString('zh-CN')
-    avgSessionDuration.value = '5分30秒'
-    satisfactionRate.value = '92%'
-    systemAvailability.value = '99.8%'
+
+    // 满意度 — 基于真实 emotion_label
+    if (dashboardData.satisfaction_rate != null) {
+      satisfactionRate.value = `${dashboardData.satisfaction_rate}%`
+    } else {
+      satisfactionRate.value = '--'
+    }
+
+    // 系统可用率 — 基于真实交互成功率
+    if (dashboardData.system_availability != null) {
+      systemAvailability.value = `${dashboardData.system_availability}%`
+    } else {
+      systemAvailability.value = '--'
+    }
+
+    // 平均响应时间 — 基于真实 latency_ms
+    if (dashboardData.avg_latency_seconds != null) {
+      const sec = dashboardData.avg_latency_seconds
+      avgSessionDuration.value = sec >= 60
+        ? `${Math.floor(sec / 60)}分${Math.round(sec % 60)}秒`
+        : `${sec}秒`
+    } else {
+      avgSessionDuration.value = '--'
+    }
 
     ElMessage.success('数据更新成功')
 
@@ -424,84 +430,90 @@ function renderSatisfactionChart() {
   }
 
   const dates = trendData.map((item) => item.date)
-  const latencies = trendData.map((item) => item.avg_latency)
-  const interactions = trendData.map((item) => item.interaction_count)
-  const lineData = trendData.map((item, index) => [index, item.avg_latency, item.interaction_count])
+  const positive = trendData.map((item) => item.positive)
+  const neutral = trendData.map((item) => item.neutral)
+  const negative = trendData.map((item) => item.negative)
+  const rate = trendData.map((item) => item.satisfaction_rate)
 
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
+      trigger: 'axis',
+      axisPointer: { type: 'cross' },
       backgroundColor: '#2b2b2b',
       borderColor: '#444',
       textStyle: { color: '#fff' },
       formatter: (params) => {
-        const data = params.data
-        const index = data[0]
-        return `
-          <strong>${dates[index]}</strong><br/>
-          平均延迟: ${data[1]}ms<br/>
-          互动次数: ${data[2]}次
-        `
+        const date = params[0].axisValue
+        let html = `<strong>${date}</strong><br/>`
+        params.forEach((p) => {
+          html += `${p.marker} ${p.seriesName}: ${p.value}${p.seriesName === '满意度' ? '%' : '次'}<br/>`
+        })
+        return html
       },
     },
-    visualMap: {
-      show: true,
-      dimension: 2,
-      min: Math.min(...interactions),
-      max: Math.max(...interactions),
-      inRange: { color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'] },
-      text: ['高互动', '低互动'],
+    legend: {
+      data: ['正面情绪', '中性情绪', '负面情绪', '满意度'],
+      top: 0,
       textStyle: { color: '#fff' },
     },
-    xAxis3D: {
+    grid: { left: '3%', right: '4%', top: '15%', bottom: '10%', containLabel: true },
+    xAxis: {
       type: 'category',
       data: dates,
-      name: '日期',
-      axisLabel: { interval: 0, rotate: 45, color: '#fff' },
-      axisLine: { lineStyle: { color: '#666' } },
+      axisLabel: { color: '#fff', rotate: 45 },
     },
-    yAxis3D: {
-      type: 'value',
-      name: '平均延迟 (ms)',
-      min: (val) => Math.floor(val.min * 0.9),
-      axisLabel: { color: '#fff' },
-      axisLine: { lineStyle: { color: '#666' } },
-    },
-    zAxis3D: {
-      type: 'value',
-      name: '互动次数',
-      axisLabel: { color: '#fff' },
-      axisLine: { lineStyle: { color: '#666' } },
-    },
-    grid3D: {
-      boxWidth: 200,
-      boxDepth: 80,
-      viewControl: {
-        distance: 300,
-        rotateSensitivity: 1,
-        zoomSensitivity: 1,
-        autoRotate: true,
-        autoRotateSpeed: 8,
+    yAxis: [
+      {
+        type: 'value',
+        name: '次数',
+        axisLabel: { color: '#fff' },
+        splitLine: { lineStyle: { color: '#333' } },
       },
-      light: {
-        main: { intensity: 1.2, shadow: true },
-        ambient: { intensity: 0.5 },
+      {
+        type: 'value',
+        name: '满意度 (%)',
+        min: 0,
+        max: 100,
+        axisLabel: { color: '#fff', formatter: '{value}%' },
       },
-    },
+    ],
     series: [
       {
-        type: chartType.value === 'line' ? 'line3D' : 'bar3D',
-        data: lineData,
-        lineStyle: { width: 4, color: '#5470c6' },
-        itemStyle: {
-          color: function (params) {
-            const colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de']
-            return colors[params.dataIndex % colors.length]
-          },
-        },
-        emphasis: {
-          lineStyle: { width: 6, color: '#ee6666' },
-          itemStyle: { color: '#ee6666' },
+        name: '正面情绪',
+        type: 'bar',
+        stack: 'emotion',
+        data: positive,
+        itemStyle: { color: '#67c23a' },
+        emphasis: { itemStyle: { color: '#67c23a' } },
+      },
+      {
+        name: '中性情绪',
+        type: 'bar',
+        stack: 'emotion',
+        data: neutral,
+        itemStyle: { color: '#e6a23c' },
+        emphasis: { itemStyle: { color: '#e6a23c' } },
+      },
+      {
+        name: '负面情绪',
+        type: 'bar',
+        stack: 'emotion',
+        data: negative,
+        itemStyle: { color: '#f56c6c' },
+        emphasis: { itemStyle: { color: '#f56c6c' } },
+      },
+      {
+        name: '满意度',
+        type: 'line',
+        yAxisIndex: 1,
+        data: rate,
+        smooth: true,
+        lineStyle: { width: 3, color: '#409eff' },
+        itemStyle: { color: '#409eff' },
+        markLine: {
+          silent: true,
+          data: [{ yAxis: 90, label: { formatter: '优秀线 90%' }, lineStyle: { color: '#67c23a' } }],
         },
       },
     ],
