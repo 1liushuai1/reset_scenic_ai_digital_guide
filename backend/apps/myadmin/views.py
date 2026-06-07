@@ -253,6 +253,24 @@ class ReportView(views.APIView):
                          for word, count in sorted(filtered_words.items(),
                                                   key=lambda x: x[1], reverse=True)[:20]]
 
+            # 为每个热门话题计算情感分数（基于包含该词的交互记录）
+            for topic in hot_topics:
+                word = topic['word']
+                matching = [i for i in interactions if word in (i.input_content or '')]
+                if matching:
+                    scores = []
+                    for m in matching:
+                        label = m.emotion_label or 'neutral'
+                        if label == 'positive':
+                            scores.append(1)
+                        elif label == 'negative':
+                            scores.append(-1)
+                        else:
+                            scores.append(0)
+                    topic['sentiment_score'] = round(sum(scores) / len(scores), 2)
+                else:
+                    topic['sentiment_score'] = 0
+
             # 2. 情感趋势分析（按日期和情感标签分组）
             emotion_trend_data = Interaction.objects.filter(
                 created_at__date__range=[start_date, end_date],

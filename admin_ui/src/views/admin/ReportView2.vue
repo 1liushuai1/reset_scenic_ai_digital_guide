@@ -450,7 +450,13 @@ function renderTopicChart() {
 
   const data = topics.map((topic, index) => ({
     name: topic.word,
-    value: [Math.random() * 100, Math.random() * 100, Math.random() * 100, topic.count],
+    value: [
+      topic.count,
+      Math.round((topic.sentiment_score ?? 0) * 50 + 50),
+      index * 5,
+      topic.count,
+    ],
+    sentiment_score: topic.sentiment_score ?? 0,
     itemStyle: {
       color: colors[index % colors.length],
     },
@@ -462,7 +468,11 @@ function renderTopicChart() {
       backgroundColor: '#2b2b2b',
       borderColor: '#444',
       textStyle: { color: '#fff' },
-      formatter: (params) => `${params.data.name}<br/>出现次数: ${params.data.value[3]}`,
+      formatter: (params) => {
+        const s = params.data.sentiment_score
+        const sentimentText = s > 0.1 ? '正面' : s < -0.1 ? '负面' : '中性'
+        return `${params.data.name}<br/>词频: ${params.data.value[0]}<br/>情感: ${sentimentText} (${(s >= 0 ? '+' : '') + s.toFixed(2)})`
+      },
     },
     grid3D: {
       viewControl: {
@@ -474,18 +484,21 @@ function renderTopicChart() {
     },
     xAxis3D: {
       type: 'value',
+      name: '词频',
       axisLabel: { color: '#fff' },
       axisLine: { lineStyle: { color: '#666' } },
       splitLine: { lineStyle: { color: '#444' } },
     },
     yAxis3D: {
       type: 'value',
+      name: '情感倾向',
       axisLabel: { color: '#fff' },
       axisLine: { lineStyle: { color: '#666' } },
       splitLine: { lineStyle: { color: '#444' } },
     },
     zAxis3D: {
       type: 'value',
+      name: '排名',
       axisLabel: { color: '#fff' },
       axisLine: { lineStyle: { color: '#666' } },
       splitLine: { lineStyle: { color: '#444' } },
