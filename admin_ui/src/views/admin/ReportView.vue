@@ -460,14 +460,23 @@ function renderTopicChart() {
 
   const data = topics.map((topic, index) => ({
     name: topic.word,
-    value: [Math.random() * 100, Math.random() * 100, Math.random() * 100, topic.count, index],
+    value: [
+      topic.count,
+      Math.round((topic.sentiment_score ?? 0) * 50 + 50),
+      index * 5,
+      topic.count,
+      index,
+    ],
     count: topic.count,
+    sentiment_score: topic.sentiment_score ?? 0,
   }))
 
   const option = {
     tooltip: {
       formatter: function (params) {
-        return `${params.data.name}<br/>出现次数: ${params.data.count}`
+        const s = params.data.sentiment_score
+        const sentimentText = s > 0.1 ? '正面' : s < -0.1 ? '负面' : '中性'
+        return `${params.data.name}<br/>词频: ${params.data.count}<br/>情感: ${sentimentText} (${(s >= 0 ? '+' : '') + s.toFixed(2)})`
       },
     },
     visualMap: {
@@ -479,9 +488,9 @@ function renderTopicChart() {
         color: ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de'],
       },
     },
-    xAxis3D: { type: 'value', name: 'X' },
-    yAxis3D: { type: 'value', name: 'Y' },
-    zAxis3D: { type: 'value', name: 'Z' },
+    xAxis3D: { type: 'value', name: '词频' },
+    yAxis3D: { type: 'value', name: '情感倾向' },
+    zAxis3D: { type: 'value', name: '排名' },
     grid3D: {
       viewControl: {
         distance: 300,

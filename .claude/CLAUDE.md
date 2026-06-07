@@ -116,6 +116,10 @@ python deploy_scripts/start_all.py
 
 ### Git 提交规范
 - **提交前必须再次确认**：任何时候提到 git 提交（commit、push），在操作前必须向用户确认是否要执行。用户说"可以"才执行，不误操作。
+- **分支工作流**：
+  1. 本地提交始终在 `liushuai` 分支进行，**不在 master 直接提交**
+  2. 推送流程：`git checkout master` → `git pull origin master`（拉最新）→ `git merge liushuai`（合并）→ `git push origin master`（推送）→ `git checkout liushuai`（切回开发分支）
+  3. merge 有冲突时，用 `--theirs` 保留 liushuai 版本，或手动合并后提交
 
 ### 问答方式
 - 在回答问题前，向我进行确认，杜绝擅自进行修改

@@ -99,45 +99,25 @@
       </el-card>
     </div>
 
-    <!-- 数字人模型预览（按需加载，避免 WebGL 阻塞主线程） -->
+    <!-- 数字人模型预览（常驻渲染） -->
     <div class="neon-border">
       <el-card class="preview-card" shadow="never">
         <template #header>
           <div class="card-header">
             <span>数字人模型预览</span>
-            <el-button
-              :type="iframeVisible ? 'warning' : 'primary'"
-              size="small"
-              @click="togglePreview"
-            >
-              {{ iframeVisible ? '关闭预览' : '加载预览' }}
-            </el-button>
+            <span class="preview-model-label">当前模型：{{ getModelLabel(formData.model_identifier) }}</span>
           </div>
         </template>
-        <div class="model-preview-full" v-if="iframeVisible">
-          <h4>当前预览：{{ getModelLabel(formData.model_identifier) }}</h4>
-          <el-alert
-            type="warning"
-            :closable="false"
-            show-icon
-            style="margin-bottom: 12px;"
-          >
-            预览会占用较多 GPU 资源，切换页面前建议先关闭预览以保证流畅体验。
-          </el-alert>
-          <div class="preview-iframe-wrapper">
-            <iframe
-              ref="iframeRef"
-              :src="previewIframeSrc"
-              frameborder="0"
-              width="100%"
-              height="500px"
-              scrolling="no"
-              allow="autoplay; microphone; camera"
-            ></iframe>
-          </div>
-        </div>
-        <div v-else class="preview-placeholder">
-          <p>点击「加载预览」查看数字人模型效果（会占用 GPU 资源）</p>
+        <div class="preview-iframe-wrapper">
+          <iframe
+            ref="iframeRef"
+            :src="previewIframeSrc"
+            frameborder="0"
+            width="100%"
+            height="850px"
+            scrolling="no"
+            allow="autoplay; microphone; camera"
+          ></iframe>
         </div>
       </el-card>
     </div>
@@ -218,27 +198,15 @@ watch(
   },
 )
 
-// ================== 数字人预览（按需加载，避免 WebGL 阻塞主线程） ==================
+// ================== 数字人预览（常驻渲染，页面加载即显示） ==================
 const FLASK_BASE = 'http://localhost:5000'
 const iframeRef = ref(null)
-const iframeVisible = ref(false)
-const previewIframeSrc = ref('')
-
-function togglePreview() {
-  iframeVisible.value = !iframeVisible.value
-  if (iframeVisible.value) {
-    previewIframeSrc.value = `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`
-  } else {
-    previewIframeSrc.value = ''
-  }
-}
+const previewIframeSrc = ref(`${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`)
 
 watch(
   () => formData.model_identifier,
-  () => {
-    if (iframeVisible.value) {
-      previewIframeSrc.value = `${FLASK_BASE}/preview?model=${formData.model_identifier}&t=${Date.now()}`
-    }
+  (newModel) => {
+    previewIframeSrc.value = `${FLASK_BASE}/preview?model=${newModel}&t=${Date.now()}`
   },
 )
 
@@ -504,37 +472,21 @@ onBeforeUnmount(() => {
 }
 
 /* 预览区域 */
-.model-preview-full {
-  width: 100%;
-}
-.model-preview-full h4 {
-  margin: 0 0 15px 0;
-  color: #fff;
-  font-size: 16px;
-}
 .preview-iframe-wrapper {
   border: 1px solid #333;
   border-radius: 6px;
   overflow: hidden;
-  background: #2b2b2b;
+  background: #0f172a;
 }
 .preview-iframe-wrapper iframe {
   display: block;
   width: 100%;
-  height: 1000px;
 }
 
-/* 预览占位 */
-.preview-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 200px;
-  background: #2b2b2b;
-  border: 2px dashed #444;
-  border-radius: 8px;
+.preview-model-label {
+  font-size: 13px;
   color: #aaa;
-  font-size: 14px;
+  font-weight: normal;
 }
 
 /* 语音选择按钮 */
