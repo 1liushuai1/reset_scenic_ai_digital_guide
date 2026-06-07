@@ -26,6 +26,7 @@ urlpatterns = [
     path('api/users/', include('apps.users.urls')),
     path('api/chat/', include('apps.chat.urls')),
     path('api/myadmin/', include('apps.myadmin.urls')),
+    path('api/heatmap/', include('apps.heatmap.urls')),
 ]
 
 # 开发环境下托管 media 文件（头像等上传资源）

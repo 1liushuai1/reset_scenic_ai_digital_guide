@@ -2367,6 +2367,7 @@
         let sessionId = null;
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
         const FLASK_BASE_URL = "";
+        const ADMIN_BASE_URL = "http://localhost:3000";
         let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
@@ -2956,7 +2957,7 @@
                         addMessage("好的，正在为您打开管理后台。", false);
                         await speakText("好的，正在为您打开管理后台。");
                         setTimeout(() => {
-                            window.open('http://localhost:3000/myadmin', '_blank');
+                            window.open(ADMIN_BASE_URL + '/myadmin', '_blank');
                         }, 500);
                         updateStatus("导游在线");
                         setInputEnabled(true);
@@ -3589,7 +3590,7 @@
                         });
                         // 跳转完整后台
                         html += '<div style="margin-top:14px;text-align:right">';
-                        html += '<button class="smw-action-btn primary" onclick="window.open(\'http://localhost:3000/myadmin/heatmap\',\'_blank\')">📋 查看完整热力图</button>';
+                        html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/heatmap\',\'_blank\')">📋 查看完整热力图</button>';
                         html += '</div>';
                         html += '</div></div>';
                     }
@@ -3672,9 +3673,9 @@
                 }
                 // 快速操作按钮
                 html += '<div class="admin-card-actions">';
-                html += '<button class="smw-action-btn primary" onclick="window.open(\'http://localhost:3000/myadmin\',\'_blank\')">📋 打开完整后台</button>';
-                html += '<button class="smw-action-btn secondary" onclick="window.open(\'http://localhost:3000/myadmin/report\',\'_blank\')">📈 查看数据报表</button>';
-                html += '<button class="smw-action-btn secondary" onclick="window.open(\'http://localhost:3000/myadmin/knowledge\',\'_blank\')">📚 知识库管理</button>';
+                html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin\',\'_blank\')">📋 打开完整后台</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/report\',\'_blank\')">📈 查看数据报表</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/knowledge\',\'_blank\')">📚 知识库管理</button>';
                 html += '</div>';
                 html += '</div></div>';
                 html += '</div>';

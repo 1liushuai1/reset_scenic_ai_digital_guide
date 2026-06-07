@@ -310,4 +310,16 @@ onBeforeUnmount(() => {
   color: #606266;
   margin-bottom: 6px;
 }
+
+/* 暗色模式适配 */
+:deep(.dark) .panel-header h3,
+:deep(.dark) .panel-header p,
+:deep(.dark) .panel-info,
+:deep(.dark) .ctrl-label {
+  color: #c0c4cc !important;
+}
+:deep(.dark) .side-panel,
+:deep(.dark) .side-panel .el-divider {
+  border-color: #4c4d4f;
+}
 </style>

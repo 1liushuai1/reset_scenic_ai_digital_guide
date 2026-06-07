@@ -1,5 +1,21 @@
 # 工作日志
 
+## 2026-06-07
+
+### feat: 热力图模块升级 (`0b67cad`)
+- **基础加固**：坐标范围校验（lat: ±90, lng: ±180）、分页（100条/页）、全局限流（30次/分钟）、app_label 显式声明
+- **AI 人流分析**：6个景区 POI 坐标基准、Haversine 距离聚类（300m 阈值）、Qwen-Plus LLM 运营建议生成（`POST /api/heatmap/analyze/`）
+- **系统联动**：管理后台智能助手热力关键词匹配、Dashboard 热力摘要卡片、数字人 SMW `crowd` 指令
+- 涉及文件：`backend/apps/heatmap/`（models/serializers/views/urls）、`backend/apps/myadmin/views.py`、`backend/apps/users/middlewares.py`、`backend/settings.py`、`admin_ui/.../HeatmapView.vue`、`digital_human/templates/index.html`
+
+### fix: 热力图模块 bug 修复 (`f03785d`)
+- `showCrowdAnalysis()` 新增管理员权限守卫，非管理员提示权限不足（之前 403 错误不友好）
+- 签到接口独立 `CheckinRateThrottle`（60次/分），与全局 `AnonRateThrottle`（30次/分）配额分离
+- `_call_llm()` 重试循环新增 `logger.warning` 日志，不再静默重试
+- `DashboardView` 会话/互动统计合并为2次聚合查询（原~12次独立 count）
+- `escapeHtml()` 扩展引号转义（`&quot;` / `&#39;`），修复暗色卡片中引号可注入问题
+- 涉及文件：`digital_human/templates/index.html`、`backend/apps/heatmap/views.py`、`backend/apps/myadmin/views.py`、`backend/settings.py`
+
 ## 2026-06-06
 
 ### feat: LLM从DeepSeek迁移到阿里云Qwen-Plus (`bfbad07`)
