@@ -376,11 +376,13 @@ const handleCurrentChange = (page) => {
 // 工具函数
 const getCategoryTagType = (category) => {
   const types = {
-    技术: 'primary',
-    产品: 'success',
-    市场: 'warning',
-    运营: 'info',
-    其他: 'default',
+    scenic_intro: 'primary',
+    history_culture: 'success',
+    attraction: 'warning',
+    service: 'info',
+    ticket: 'primary',
+    transport: 'success',
+    other: 'default',
   }
   return types[category] || 'default'
 }

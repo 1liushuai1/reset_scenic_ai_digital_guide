@@ -51,7 +51,7 @@ const routes = [
         meta: { title: '数字人配置' },
       },
       { path: 'report', name: 'AdminReport', component: ReportView, meta: { title: '数据分析' } },
-      { path: 'heatmap', name: 'AdminHeatmap', component: HeatmapView, meta: { title: '景区热力图' } },
+      { path: 'heatmap', name: 'AdminHeatmap', component: HeatmapView, meta: { title: '热力图' } },
     ],
   },
   // 炫酷版管理后台（路径前缀 /myadmin2）
@@ -80,7 +80,7 @@ const routes = [
         meta: { title: '数字人配置' },
       },
       { path: 'report', name: 'AdminReport2', component: ReportView2, meta: { title: '数据分析' } },
-      { path: 'heatmap', name: 'AdminHeatmap2', component: HeatmapView, meta: { title: '景区热力图' } },
+      { path: 'heatmap', name: 'AdminHeatmap2', component: HeatmapView, meta: { title: '热力图' } },
     ],
   },
   {

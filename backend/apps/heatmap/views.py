@@ -78,6 +78,9 @@ def cluster_checkins_to_spots(checkins, spots=None, radius_km=None):
 def _call_llm(prompt):
     """调用 Qwen-Plus 进行分析（非流式）"""
     api_key = getattr(settings, 'DASHSCOPE_API_KEY', '')
+    if not api_key:
+        logger.error('DASHSCOPE_API_KEY not configured, cannot call LLM')
+        raise ValueError('DASHSCOPE_API_KEY 未配置')
     url = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
     headers = {
         'Authorization': f'Bearer {api_key}',
@@ -236,4 +239,5 @@ class HeatmapAnalyzeView(APIView):
             return Response(response_data)
 
         except Exception as e:
-            return Response({'error': str(e)}, status=500)
+            logger.error(f'HeatmapAnalyzeView failed: {e}')
+            return Response({'error': '人流分析服务暂时不可用，请稍后重试'}, status=500)

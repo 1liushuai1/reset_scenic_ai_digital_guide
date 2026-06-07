@@ -7,7 +7,7 @@ class HeatmapCheckin(models.Model):
     id = ShortUUIDField(primary_key=True, editable=False)
     latitude = models.FloatField(verbose_name='纬度')
     longitude = models.FloatField(verbose_name='经度')
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='上报时间')
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True, verbose_name='上报时间')
 
     class Meta:
         db_table = 'heatmap_checkin'
