@@ -49,22 +49,10 @@
 
 ## 代码质量
 
-### Q1 - Cookie 工具函数重复4处
-- 当前问题：`getCookie`/`deleteCookie` 在 `request.js`、`admin.js`、`router/index.js`、`Login.vue` 各写一遍
-- 目标：抽取到 `src/utils/cookie.js` 统一引用
-- 涉及：admin_ui 多个文件
-
 ### Q2 - 遗留调试代码清理
 - 当前问题：前后端大量 `console.error`、`console.log`、`print()` 未清理
 - 目标：前端移除或改用统一日志，后端改用 `logger.debug()`
 - 涉及：`admin_ui/src/api/admin.js`、`chat.js`、`ChatWindow.vue`、`router/index.js`、`backend/apps/chat/views.py`、`backend/apps/users/views.py`、`middlewares.py`、`authentications.py`
-
-### Q3 - 测试文件散落根目录
-- 当前问题：`testa.py`(35KB)、`dump.rdb`(Redis快照)、`test_tts_output.mp3` 在项目根目录
-- 目标：移入对应目录或删除
-- 涉及：项目根目录
-
----
 
 ## 长期重构（低优先级）
 
