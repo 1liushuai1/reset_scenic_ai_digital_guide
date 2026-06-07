@@ -1090,7 +1090,10 @@
         }
         .smw-spot-card {
             background: linear-gradient(135deg, rgba(26,92,122,0.04), rgba(45,138,181,0.06));
-            border: 1px solid #e8ecf0;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            border: 1px solid rgba(255,255,255,0.25);
             border-radius: 12px;
             padding: 14px 8px;
             text-align: center;
@@ -1098,19 +1101,45 @@
             transition: all 0.2s;
             font-size: 13px;
             font-weight: 600;
-            color: #334155;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+            position: relative;
+            min-height: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        /* 图片遮罩层，确保文字始终可读 */
+        .smw-spot-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            z-index: 0;
+            transition: background 0.2s;
         }
         .smw-spot-card:hover {
-            background: #1a5c7a;
-            color: #fff;
-            border-color: #1a5c7a;
+            border-color: #fff;
             transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(26,92,122,0.25);
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+        }
+        .smw-spot-card:hover::before {
+            background: rgba(26,92,122,0.7);
         }
         .smw-spot-card .spot-icon {
             display: block;
             font-size: 22px;
             margin-bottom: 6px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+        .smw-spot-card .spot-name {
+            position: relative;
+            z-index: 1;
         }
 
         /* 实用信息区 */
@@ -1701,9 +1730,16 @@
     <!-- 服务小窗浮层（独立浮窗，不遮挡主界面） -->
     <div class="smw-panel" id="smwPanel">
         <div class="smw-header" id="smwHeader">
-            <div class="smw-title"><i class="fa-solid fa-hand-sparkles"></i> 导游服务</div>
+            <div class="smw-title">
+                <img src="/static/机器人1.png" alt="图标" style="width:24px;height:24px;vertical-align:middle;margin-right:4px;">
+                导游服务
+            </div>
             <div style="display:flex;align-items:center;gap:8px;">
-                <button class="smw-mode-btn" id="smwModeBtn" title="切换到指令模式">⚡</button>
+                <button class="smw-mode-btn" id="smwModeBtn" title="切换到指令模式">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="16" height="16">
+    <path d="M1018.52 663.55a47.54 47.54 0 0 1-9.87 12.21 42.72 42.72 0 0 1-7.75 5.49l-281.31 150.16v168.08c0 16.82-22.53 23.99-39.06 23.99a25.01 25.01 0 0 1-7.31-1.02 31.89 31.89 0 0 1-9.36-4.32l-1.24-.8a27.43 27.43 0 0 1-2.2-1.9l-1.1-1.1a25.75 25.75 0 0 1-4.46-5.85 24.65 24.65 0 0 1-2.49-5.34 25.23 25.23 0 0 1-1.39-5.85 29.7 29.7 0 0 1-.29-4.39V481.79a29.48 29.48 0 0 1 4.9-16.82 32.77 32.77 0 0 1 8.63-8.78 29.62 29.62 0 0 1 12.65-4.83 41.69 41.69 0 0 1 36.64 1.46l281.31 150.24a44.11 44.11 0 0 1 22.67 32.99 107.37 107.37 0 0 1 .44 4.39 43.67 43.67 0 0 1-5.49 23.11zM531.9 739.11H219a36.5 36.5 0 0 1-11.85-1.83 43.15 43.15 0 0 1-15.5-8.78 40.38 40.38 0 0 1-13.46-30.21 41.55 41.55 0 0 1 13.46-30.21 41.55 41.55 0 0 1 27.36-10.68h312.91a41.47 41.47 0 0 1 31.52 14.99 40.74 40.74 0 0 1-31.45 66.71zM219 387.59a39.64 39.64 0 0 1-20.99-5.85 40.59 40.59 0 0 1-19.75-34.96c0-22.45 18.29-40.74 40.74-40.74h172.76a40.96 40.96 0 0 1 28.82 69.56 40.23 40.23 0 0 1-26.84 11.92 38.03 38.03 0 0 1-1.97.07H219zM572.71 523.05a40.52 40.52 0 0 1-16.53 32.7 39.86 39.86 0 0 1-22.24 8.05H219a41.47 41.47 0 0 1-28.82-11.92 40.3 40.3 0 0 1-12-28.82 40.96 40.96 0 0 1 40.81-40.81h312.91a41.4 41.4 0 0 1 34.96 19.82 41.18 41.18 0 0 1 5.85 20.99zM735.02 322.85H631.59c-71.46 0-141.6-69.05-141.6-139.34 0-.07-.51-34.82 0-101.67H119.22c-32.99 0-36.57 40.45-36.57 57.78v701.08c0 17.33 3.58 57.71 36.57 57.71h412.6a45.71 45.71 0 0 1 11.85 1.76 35.55 35.55 0 0 1 9.14 4.1 47.84 47.84 0 0 1 7.9 6.14 40.52 40.52 0 0 1 11.56 34.82 40.01 40.01 0 0 1-13.02 24.28 36.72 36.72 0 0 1-9.95 6.58 41.69 41.69 0 0 1-17.48 3.95H127.85a128.37 128.37 0 0 1-94.72-41.99 128.88 128.88 0 0 1-32.91-79.72A127.93 127.93 0 0 1 0 852.12V128.29A128 128 0 0 1 127.85.29h382.32c33.28-.51 61.73-.22 72.56 0h7.83l2.34 2.56 224.84 243.27v3.15c0 30.06.15 42.79.29 50.69l.07 129.83-83.09-45.71v-61.22zM572.71 94.87V183.59c0 27.43 15.07 57.12 57.56 57.78h72.63L572.71 94.87z" fill="currentColor"/>
+  </svg>
+</button>
                 <button class="smw-close-btn" id="smwCloseBtn">✕</button>
             </div>
         </div>
@@ -1971,6 +2007,7 @@
             {
                 id: 1, name: '灵山大佛', anchor: 'grand-buddha', image: '/static/灵山.jpg',
                 tag: '标志景点', icon: 'fa-landmark',
+                icon_img: '/static/灵山大佛2.jpg',
                 desc: '灵山大佛坐落于无锡马山秦履峰南麓的小灵山，是一座高达88米的释迦牟尼青铜立像，总用铜量约725吨。大佛由著名雕塑家吴显林先生担任总设计师，南京晨光集团承建铸造，历时三年完成。佛像面含微笑、双目垂视、右手施无畏印、左手与愿印，整体造型庄严肃穆、气度恢弘。大佛基座内设有佛教文化博览馆，游客可乘电梯登至大佛脚下，抚摸佛脚以祈求平安吉祥——此即民间所说的「抱佛脚」。',
                 quickInfo: [
                     { icon: 'fa-ruler-vertical', label: '高度', value: '88米（含基座101.5米）' },
@@ -1983,6 +2020,7 @@
             {
                 id: 2, name: '灵山梵宫', anchor: 'brahma-palace', image: '/static/灵山2.jpg',
                 tag: '建筑奇观', icon: 'fa-building-columns',
+                 icon_img: '/static/灵山4.jpg',
                 desc: '灵山梵宫位于灵山大佛东侧，建筑面积达7万余平方米，建筑群以对称布局展开，外观融合了汉传佛教的稳重与藏传佛教的华美，气势磅礴、金碧辉煌，被誉为「东方卢浮宫」。梵宫内部中央穹顶大厅高达60余米，穹顶之上彩绘着佛教飞天、莲花、祥云等图案。大型情境音乐史诗《灵山吉祥颂》在此常年上演。自2009年第二届世界佛教论坛在梵宫成功举办以来，这里已成为世界佛教文化交流的核心枢纽。',
                 quickInfo: [
                     { icon: 'fa-maximize', label: '建筑面积', value: '7万余平方米' },
@@ -1995,6 +2033,7 @@
             {
                 id: 3, name: '九龙灌浴', anchor: 'nine-dragons', image: '/static/灵山3.jpg',
                 tag: '动态表演', icon: 'fa-dragon',
+                icon_img: '/static/九龙灌浴.jpg',
                 desc: '九龙灌浴位于灵山胜境中轴广场，是根据佛教典籍《佛本行集经》中释迦牟尼诞生典故打造的大型动态音乐群雕。整个雕塑群高达27米，以青铜铸造，重达260余吨，是目前世界上规模最大的佛教动态雕塑群。每天定时演出时，莲花缓缓绽放，一尊高达7.2米、通体鎏金的太子佛像从中升起，九条巨龙同时喷出数十米高的水柱为太子沐浴——完美再现了「九龙灌浴」这一佛教经典场景。',
                 quickInfo: [
                     { icon: 'fa-ruler-vertical', label: '高度', value: '27米（总高）' },
@@ -2007,6 +2046,7 @@
             {
                 id: 4, name: '五印坛城', anchor: 'five-mudras', image: '/static/灵山4.jpg',
                 tag: '藏传建筑', icon: 'fa-archway',
+                icon_img: '/static/灵山6.jpg',
                 desc: '五印坛城位于灵山胜境西南侧的湖心岛上，是一座典型的藏传佛教风格建筑，由灵山景区与西藏自治区联合建造，旨在促进汉藏佛教文化交流。五印坛城以西藏布达拉宫和扎什伦布寺的建筑风格为蓝本，整体建筑红白相间、金顶辉煌。坛城内供奉着五方佛及众多藏传佛教的珍贵佛像、唐卡和法器。登上坛城顶层平台，可以俯瞰整个灵山胜境的全貌及太湖的壮阔景色。',
                 quickInfo: [
                     { icon: 'fa-archway', label: '风格', value: '藏传佛教建筑' },
@@ -2018,6 +2058,7 @@
             {
                 id: 5, name: '天下第一掌', anchor: 'giant-hand', image: '/static/灵山5.jpg',
                 tag: '特色景点', icon: 'fa-hand',
+                 icon_img: '/static/天下第一掌.jpg',
                 desc: '天下第一掌是灵山大佛右手1:1比例的复制品，高达11.7米，宽5.5米，仅一只手指就有1米粗。巨掌掌心向外，施「与愿印」——寓意满足众生一切美好愿望。这尊巨大的铜掌立于灵山大佛前广场，是游客必到的打卡点之一。民间传说「摸佛手有福气」，因此每天都有大量游客排队抚摸佛手，祈求吉祥如意。佛手表面因常年被游客抚摸而光滑明亮，见证了无数人内心美好的期许。',
                 quickInfo: [
                     { icon: 'fa-ruler-vertical', label: '高度', value: '11.7米' },
@@ -2029,6 +2070,7 @@
             {
                 id: 6, name: '阿育王柱', anchor: 'ashoka-pillar', image: '/static/灵山6.jpg',
                 tag: '历史遗迹', icon: 'fa-monument',
+                 icon_img: '/static/阿育王柱.jpg',
                 desc: '阿育王柱位于灵山胜境入口广场，高16.9米，由整块花岗岩雕凿而成，是国内最高的阿育王柱。阿育王是古印度孔雀王朝的第三代国王，在佛教史上被誉为「护法圣王」。灵山的阿育王柱顶部置有四只背对背蹲踞的雄狮雕像，面向四方，象征着佛法传播于四面八方。柱身刻有梵文经咒和中文译文，内容为佛教的核心教义——慈悲、智慧、平等、和谐。',
                 quickInfo: [
                     { icon: 'fa-ruler-vertical', label: '高度', value: '16.9米' },
@@ -2046,6 +2088,7 @@
                 shortName: '历史文化',
                 sub: '6小时深度游',
                 icon: 'fa-scroll',
+                icon_img: '/static/历史文化.svg',
                 stops: ['南门入园', '灵山大照壁', '胜境广场', '佛手广场', '祥符禅寺', '杏坛广场', '佛前广场', '灵山大佛', '灵山梵宫', '五印坛城', '三圣殿', '出口'],
                 highlights: [
                     '灵山大照壁尺寸与浮雕',
@@ -2068,6 +2111,7 @@
                 shortName: '自然风光',
                 sub: '5小时全景游',
                 icon: 'fa-tree',
+                icon_img: '/static/自然风光.svg',
                 stops: ['南门入园', '佛足坛', '九龙灌浴', '菩提大道', '灵山大佛', '曼飞龙塔', '灵山精舍', '梵宫广场', '出口'],
                 highlights: [
                     '菩提大道景观植物',
@@ -2089,6 +2133,7 @@
                 shortName: '亲子家庭',
                 sub: '4小时轻松游',
                 icon: 'fa-child',
+                icon_img: '/static/亲子游.svg',
                 stops: ['南门入园', '九龙灌浴', '佛手广场', '百子戏弥勒', '梵宫', '五印坛城', '出口'],
                 highlights: [
                     '九龙灌浴佛陀诞生故事',
@@ -2150,6 +2195,10 @@
         }
 
         // ========== 服务小窗逻辑 ==========
+        // SVG 图标：终端图标（切换到指令模式）/ 对话图标（切换回对话模式）
+        const ICON_TERMINAL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="16" height="16"><path d="M1018.52 663.55a47.54 47.54 0 0 1-9.87 12.21 42.72 42.72 0 0 1-7.75 5.49l-281.31 150.16v168.08c0 16.82-22.53 23.99-39.06 23.99a25.01 25.01 0 0 1-7.31-1.02 31.89 31.89 0 0 1-9.36-4.32l-1.24-.8a27.43 27.43 0 0 1-2.2-1.9l-1.1-1.1a25.75 25.75 0 0 1-4.46-5.85 24.65 24.65 0 0 1-2.49-5.34 25.23 25.23 0 0 1-1.39-5.85 29.7 29.7 0 0 1-.29-4.39V481.79a29.48 29.48 0 0 1 4.9-16.82 32.77 32.77 0 0 1 8.63-8.78 29.62 29.62 0 0 1 12.65-4.83 41.69 41.69 0 0 1 36.64 1.46l281.31 150.24a44.11 44.11 0 0 1 22.67 32.99 107.37 107.37 0 0 1 .44 4.39 43.67 43.67 0 0 1-5.49 23.11zM531.9 739.11H219a36.5 36.5 0 0 1-11.85-1.83 43.15 43.15 0 0 1-15.5-8.78 40.38 40.38 0 0 1-13.46-30.21 41.55 41.55 0 0 1 13.46-30.21 41.55 41.55 0 0 1 27.36-10.68h312.91a41.47 41.47 0 0 1 31.52 14.99 40.74 40.74 0 0 1-31.45 66.71zM219 387.59a39.64 39.64 0 0 1-20.99-5.85 40.59 40.59 0 0 1-19.75-34.96c0-22.45 18.29-40.74 40.74-40.74h172.76a40.96 40.96 0 0 1 28.82 69.56 40.23 40.23 0 0 1-26.84 11.92 38.03 38.03 0 0 1-1.97.07H219zM572.71 523.05a40.52 40.52 0 0 1-16.53 32.7 39.86 39.86 0 0 1-22.24 8.05H219a41.47 41.47 0 0 1-28.82-11.92 40.3 40.3 0 0 1-12-28.82 40.96 40.96 0 0 1 40.81-40.81h312.91a41.4 41.4 0 0 1 34.96 19.82 41.18 41.18 0 0 1 5.85 20.99zM735.02 322.85H631.59c-71.46 0-141.6-69.05-141.6-139.34 0-.07-.51-34.82 0-101.67H119.22c-32.99 0-36.57 40.45-36.57 57.78v701.08c0 17.33 3.58 57.71 36.57 57.71h412.6a45.71 45.71 0 0 1 11.85 1.76 35.55 35.55 0 0 1 9.14 4.1 47.84 47.84 0 0 1 7.9 6.14 40.52 40.52 0 0 1 11.56 34.82 40.01 40.01 0 0 1-13.02 24.28 36.72 36.72 0 0 1-9.95 6.58 41.69 41.69 0 0 1-17.48 3.95H127.85a128.37 128.37 0 0 1-94.72-41.99 128.88 128.88 0 0 1-32.91-79.72A127.93 127.93 0 0 1 0 852.12V128.29A128 128 0 0 1 127.85.29h382.32c33.28-.51 61.73-.22 72.56 0h7.83l2.34 2.56 224.84 243.27v3.15c0 30.06.15 42.79.29 50.69l.07 129.83-83.09-45.71v-61.22zM572.71 94.87V183.59c0 27.43 15.07 57.12 57.56 57.78h72.63L572.71 94.87z" fill="currentColor"/></svg>';
+        const ICON_CHAT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+
         function openServiceWindow() {
             console.log("[服务小窗] openServiceWindow 被调用");
             const panel = document.getElementById('smwPanel');
@@ -2162,10 +2211,10 @@
             // 始终以对话模式打开
             smwMode = 'chat';
             const btn = document.getElementById('smwModeBtn');
-            btn.innerHTML = '⚡';
+            btn.innerHTML = ICON_TERMINAL;
             btn.classList.remove('command');
             btn.title = '切换到指令模式';
-            document.querySelector('.smw-title').innerHTML = '<i class="fa-solid fa-hand-sparkles"></i> 导游服务';
+          document.querySelector('.smw-title').innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;"> 导游服务';
             document.getElementById('smwInput').classList.remove('cmd-mode');
             showSpotList();
             panel.classList.add('active');
@@ -2183,15 +2232,15 @@
             html += '<div class="smw-section-label"><i class="fa-solid fa-map-location-dot"></i> 景点导览</div>';
             html += '<div class="smw-spot-grid">';
             SCENIC_SPOTS.forEach(spot => {
-                html += `<div class="smw-spot-card" onclick="showSpotDetail(${spot.id})">
-                    <span class="spot-icon"><i class="fa-solid ${spot.icon}"></i></span>${spot.name}
+                html += `<div class="smw-spot-card" onclick="showSpotDetail(${spot.id})" style="background-image: url('${spot.icon_img}')">
+                  <span class="spot-name">${spot.name}</span>
                 </div>`;
             });
             html += '</div>';
             html += '<div class="smw-section-label"><i class="fa-solid fa-route"></i> 游览路线推荐</div>';
             TOUR_ROUTES.forEach(route => {
                 html += `<div class="smw-route-card ${route.type}" onclick="showRouteDetail(${route.id})">
-                    <div class="smw-route-icon"><i class="fa-solid ${route.icon}"></i></div>
+                    <div class="smw-route-icon"><img src="${route.icon_img}" alt="" style="width:22px;height:22px;"></div>
                     <div class="smw-route-info">
                         <div class="smw-route-name">${route.name}</div>
                         <div class="smw-route-sub">${route.sub}</div>
@@ -2210,9 +2259,9 @@
             html += '</div>';
             html += '<div class="smw-section-label"><i class="fa-solid fa-bolt"></i> 快捷服务</div>';
             html += '<div class="smw-quick-grid">';
-            html += '<button class="smw-quick-btn route" onclick="quickAsk(\'我想在灵山祈福许愿，有什么推荐？\')">🙏 祈福许愿</button>';
-            html += '<button class="smw-quick-btn food" onclick="quickAsk(\'灵山附近有什么特色美食？\')">🍜 美食推荐</button>';
-            html += '<button class="smw-quick-btn contact" onclick="quickAsk(\'灵山景区的联系方式是什么？\')">📞 联系我们</button>';
+            html += '<button class="smw-quick-btn route" onclick="quickAsk(\'我想在灵山祈福许愿，有什么推荐？\')">祈福许愿</button>';
+            html += '<button class="smw-quick-btn food" onclick="quickAsk(\'灵山附近有什么特色美食？\')">美食推荐</button>';
+            html += '<button class="smw-quick-btn contact" onclick="quickAsk(\'灵山景区的联系方式是什么？\')">联系我们</button>';
             html += '</div>';
             body.innerHTML = html;
         }
@@ -2223,7 +2272,7 @@
             const body = document.getElementById('smwBody');
             let html = '';
             html += `<button class="smw-detail-back" onclick="smwGoBack()"><i class="fa-solid fa-arrow-left"></i> 返回景点列表</button>`;
-            html += `<img src="${spot.image}" class="smw-detail-img" alt="${spot.name}" onerror="this.src='/static/灵山.jpg'">`;
+            html += `<img src="${spot.icon_img}" class="smw-detail-img" alt="${spot.name}" onerror="this.src='/static/灵山.jpg'">`;
             html += `<div class="smw-detail-name">${spot.name}</div>`;
             html += `<span class="smw-detail-tag"><i class="fa-solid ${spot.icon}"></i> ${spot.tag}</span>`;
             html += '<div class="smw-detail-quickinfo">';
@@ -3706,7 +3755,7 @@
                 const input = document.getElementById('smwInput');
                 const titleEl = document.querySelector('.smw-title');
                 if (smwMode === 'command') {
-                    btn.innerHTML = '💬';
+                    btn.innerHTML = ICON_CHAT;
                     btn.classList.add('command');
                     btn.title = '返回对话模式';
                     titleEl.innerHTML = '<i class="fa-solid fa-bolt"></i> 指令中心';
@@ -3714,10 +3763,10 @@
                     input.innerText = '';
                     renderCommandPanel();
                 } else {
-                    btn.innerHTML = '⚡';
+                    btn.innerHTML = ICON_TERMINAL;
                     btn.classList.remove('command');
                     btn.title = '切换到指令模式';
-                    titleEl.innerHTML = '<i class="fa-solid fa-hand-sparkles"></i> 导游服务';
+                   titleEl.innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:24px;height:24px;vertical-align:middle;margin-right:4px;"> 导游服务';
                     input.classList.remove('cmd-mode');
                     input.innerText = '';
                     showSpotList();
