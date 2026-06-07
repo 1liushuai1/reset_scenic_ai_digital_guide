@@ -168,13 +168,15 @@ AUTH_USER_MODEL = 'users.TUser'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': ['apps.users.authentications.UserTokenAuthentication'],
-    # # 默认分页类：PageNumberPagination（页码分页）
-    # 'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    # # 每页默认显示 10 条数据
-    # 'PAGE_SIZE': 10
     'DEFAULT_RENDERER_CLASSES': [
-        'rest_framework.renderers.JSONRenderer',  # 只使用 JSON 渲染器
+        'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {
+        'anon': '30/minute',
+    },
 }
 
 # CORS settings — 从环境变量读取，逗号分隔

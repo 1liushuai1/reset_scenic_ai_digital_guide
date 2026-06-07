@@ -395,7 +395,26 @@ class AdminAssistantView(views.APIView):
                 'message': msg,
             })
 
-        # e) 默认帮助
+        # e) 热力图 / 人流分析
+        if any(kw in text for kw in ('热力图', '人流', '哪个景点人多', '拥挤', '客流', '签到')):
+            from apps.heatmap.views import cluster_checkins_to_spots
+            from apps.heatmap.models import HeatmapCheckin
+            today_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
+            total = today_checkins.count()
+            if total > 0:
+                spots = cluster_checkins_to_spots(today_checkins)
+                top = spots[0] if spots else None
+                spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
+                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
+            else:
+                msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
+            return Response({
+                'action': 'redirect',
+                'message': msg,
+                'redirect_url': '/myadmin/heatmap',
+            })
+
+        # f) 默认帮助
         return Response({
             'action': 'show_message',
             'message': (
@@ -403,7 +422,8 @@ class AdminAssistantView(views.APIView):
                 '1. "今日访问量" — 查看今日访问人次\n'
                 '2. "上周报告" — 跳转到上周数据分析报告\n'
                 '3. "导出情感报告" — 导出当前数据报告\n'
-                '4. "热门问题" — 查看今日高频问题 Top3'
+                '4. "热门问题" — 查看今日高频问题 Top3\n'
+                '5. "热力图" — 查看景区人流热力分布'
             ),
         })
 
@@ -491,6 +511,19 @@ class DashboardView(views.APIView):
                 latency_ms__isnull=False
             ).aggregate(avg=Avg('latency_ms'))['avg']
 
+            # 6. 热力图摘要
+            from apps.heatmap.models import HeatmapCheckin
+            from apps.heatmap.views import cluster_checkins_to_spots
+            today_heat_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
+            heat_total = today_heat_checkins.count()
+            heat_spots = cluster_checkins_to_spots(today_heat_checkins) if heat_total > 0 else []
+            heat_summary = {
+                'total_checkins_today': heat_total,
+                'hot_spot': heat_spots[0]['name'] if heat_spots else None,
+                'hot_spot_count': heat_spots[0]['count'] if heat_spots else 0,
+                'spot_count': len(heat_spots),
+            }
+
             return Response({
                 'today_visitors': today_visitors,
                 'yesterday_visitors': yesterday_visitors,
@@ -502,6 +535,7 @@ class DashboardView(views.APIView):
                 'yesterday_avg_latency': round(yesterday_latency, 2) if yesterday_latency is not None else None,
                 'hot_questions': hot_questions,
                 'satisfaction_trend': satisfaction_trend,
+                'heat_summary': heat_summary,
             })
 
         except Exception as e:

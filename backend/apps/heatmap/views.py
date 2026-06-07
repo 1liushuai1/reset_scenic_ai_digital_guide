@@ -1,0 +1,229 @@
+from datetime import timedelta
+from math import radians, sin, cos, sqrt, atan2
+
+import requests
+from django.conf import settings
+from django.utils import timezone
+from rest_framework import status
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from .models import HeatmapCheckin
+from .serializers import HeatmapCheckinSerializer
+from apps.myadmin.permissions import IsSuperUser
+
+
+# ========== 灵山胜境景区 POI 坐标基准 ==========
+SCENIC_SPOTS = [
+    {'name': '灵山大佛',   'lat': 31.4265, 'lng': 120.1012},
+    {'name': '灵山梵宫',   'lat': 31.4260, 'lng': 120.0995},
+    {'name': '九龙灌浴',   'lat': 31.4258, 'lng': 120.0987},
+    {'name': '五印坛城',   'lat': 31.4271, 'lng': 120.1003},
+    {'name': '阿育王柱',   'lat': 31.4252, 'lng': 120.0978},
+    {'name': '天下第一掌', 'lat': 31.4255, 'lng': 120.0980},
+]
+
+CLUSTER_RADIUS_KM = 0.3  # 签到算入景点范围的距离阈值
+
+
+def haversine_km(lat1, lng1, lat2, lng2):
+    """计算两个 GPS 坐标之间的球面距离（公里）"""
+    r = 6371.0
+    dlat = radians(lat2 - lat1)
+    dlng = radians(lng2 - lng1)
+    a = sin(dlat / 2) ** 2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(dlng / 2) ** 2
+    return r * 2 * atan2(sqrt(a), sqrt(1 - a))
+
+
+def cluster_checkins_to_spots(checkins, spots=None, radius_km=None):
+    """
+    将签到点按距离分配到最近景点。
+    返回按人数降序排列的景点列表 [{name, count, lat, lng}, ...]。
+    """
+    if spots is None:
+        spots = SCENIC_SPOTS
+    if radius_km is None:
+        radius_km = CLUSTER_RADIUS_KM
+
+    spot_counts = {s['name']: {'count': 0, 'lat': s['lat'], 'lng': s['lng']} for s in spots}
+
+    for c in checkins:
+        c_lat = c.latitude if hasattr(c, 'latitude') else c['latitude']
+        c_lng = c.longitude if hasattr(c, 'longitude') else c['longitude']
+        best_spot = None
+        best_dist = float('inf')
+        for s in spots:
+            d = haversine_km(c_lat, c_lng, s['lat'], s['lng'])
+            if d < best_dist:
+                best_dist = d
+                best_spot = s['name']
+        if best_dist <= radius_km and best_spot:
+            spot_counts[best_spot]['count'] += 1
+
+    result = [{'name': k, **v} for k, v in spot_counts.items()]
+    result.sort(key=lambda x: x['count'], reverse=True)
+    return result
+
+
+def _call_llm(prompt):
+    """调用 Qwen-Plus 进行分析（非流式）"""
+    api_key = getattr(settings, 'DASHSCOPE_API_KEY', '')
+    url = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
+    headers = {
+        'Authorization': f'Bearer {api_key}',
+        'Content-Type': 'application/json',
+    }
+    data = {
+        'model': 'qwen-plus-latest',
+        'messages': [
+            {'role': 'system', 'content': '你是灵山胜境景区运营分析助手。用简洁专业的中文回答，不超过200字。'},
+            {'role': 'user', 'content': prompt},
+        ],
+        'temperature': 0.4,
+        'max_tokens': 300,
+    }
+    for attempt in range(3):
+        try:
+            resp = requests.post(url, headers=headers, json=data, timeout=30)
+            resp.raise_for_status()
+            return resp.json()['choices'][0]['message']['content'].strip()
+        except Exception as e:
+            if attempt == 2:
+                raise e
+    return None
+
+
+class CheckinPagination(PageNumberPagination):
+    page_size = 100
+    page_size_query_param = 'page_size'
+    max_page_size = 500
+
+
+class CheckinCreateView(APIView):
+    """用户上传位置签到（无需登录）"""
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = HeatmapCheckinSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CheckinListView(APIView):
+    """管理后台获取所有签到记录"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+    pagination_class = CheckinPagination
+
+    def get(self, request):
+        checkins = HeatmapCheckin.objects.all()
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(checkins, request)
+        serializer = HeatmapCheckinSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+
+
+class CheckinPublicListView(APIView):
+    """公开接口：小程序端获取所有签到记录（无需超管权限）"""
+    permission_classes = [AllowAny]
+    pagination_class = CheckinPagination
+
+    def get(self, request):
+        checkins = HeatmapCheckin.objects.all()
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(checkins, request)
+        serializer = HeatmapCheckinSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
+
+
+class CheckinClearView(APIView):
+    """管理后台清空所有签到记录"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def delete(self, request):
+        count, _ = HeatmapCheckin.objects.all().delete()
+        return Response({'deleted': count}, status=status.HTTP_200_OK)
+
+
+class HeatmapAnalyzeView(APIView):
+    """AI 人流分析：读取签到分布 + LLM 生成运营建议"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def post(self, request):
+        try:
+            now = timezone.now()
+            hour_ago = now - timedelta(hours=1)
+            two_hours_ago = now - timedelta(hours=2)
+
+            # 当前窗口签到（最近1小时）
+            recent = HeatmapCheckin.objects.filter(created_at__gte=hour_ago)
+            # 上一窗口签到（1-2小时前）
+            previous = HeatmapCheckin.objects.filter(
+                created_at__gte=two_hours_ago,
+                created_at__lt=hour_ago,
+            )
+
+            total_recent = recent.count()
+
+            if total_recent == 0:
+                return Response({
+                    'analysis': '当前暂无签到数据（最近1小时内无签到记录），请稍后再试。',
+                    'spots': [],
+                    'total_checkins': 0,
+                })
+
+            # 聚类到景点
+            current_spots = cluster_checkins_to_spots(recent)
+            prev_spots = cluster_checkins_to_spots(previous)
+
+            # 计算变化量
+            prev_map = {s['name']: s['count'] for s in prev_spots}
+            for s in current_spots:
+                prev_count = prev_map.get(s['name'], 0)
+                s['change'] = s['count'] - prev_count
+                if prev_count > 0:
+                    s['change_pct'] = round((s['change'] / prev_count) * 100, 1)
+                else:
+                    s['change_pct'] = 100 if s['count'] > 0 else 0
+
+            # 构建 prompt
+            spot_lines = '\n'.join([
+                f"- {s['name']}：{s['count']}人"
+                + (f"（{'+' if s['change'] >= 0 else ''}{s['change']}，"
+                   f"{'+' if s['change_pct'] >= 0 else ''}{s['change_pct']}%"
+                   f"）" if s['change'] != 0 else "（持平）")
+                for s in current_spots
+            ])
+            top_spot = current_spots[0] if current_spots else None
+
+            prompt = (
+                f"灵山胜境景区最近1小时签到数据（按距离聚类到景区主要景点）：\n"
+                f"{spot_lines}\n\n"
+                f"总签到 {total_recent} 人次。"
+                f"请分析：哪些区域人流密集需要关注？"
+                f"有无异常增长或减少的景点？给出1-2条具体的游客分流或管理建议。"
+            )
+
+            analysis = ''
+            ai_error = None
+            try:
+                analysis = _call_llm(prompt)
+            except Exception as e:
+                ai_error = str(e)
+
+            response_data = {
+                'analysis': analysis or 'AI 分析暂时不可用，请稍后重试。',
+                'spots': current_spots,
+                'total_checkins': total_recent,
+                'top_spot': top_spot['name'] if top_spot else None,
+            }
+            if ai_error:
+                response_data['ai_error'] = ai_error
+
+            return Response(response_data)
+
+        except Exception as e:
+            return Response({'error': str(e)}, status=500)
