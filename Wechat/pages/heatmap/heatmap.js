@@ -34,27 +34,33 @@ Page({
     const app = getApp();
     const baseUrl = app ? app.globalData.apiBaseUrl : 'http://127.0.0.1:8000';
 
+    wx.showLoading({ title: '加载热力图...' });
+
     wx.request({
-      url: baseUrl + '/api/heatmap/checkins/public/',
+      url: baseUrl + '/api/heatmap/checkins/public/?page_size=200',
       method: 'GET',
+      timeout: 5000,
       success(res) {
-        if (res.data && res.data.results && res.data.results.length > 0) {
-          // 空间聚类 → 热力点
-          const heatPoints = heatmapUtil.checkinsToHeatPoints(res.data.results, 50);
+        if (res.statusCode === 200 && res.data && res.data.results && res.data.results.length > 0) {
+          const raw = res.data.results.slice(0, 200);
+          const heatPoints = raw.length <= 100
+            ? heatmapUtil.checkinsToHeatPoints(raw, 50)
+            : raw.map(p => ({ latitude: p.latitude, longitude: p.longitude, intensity: 0.6 }));
           that._heatPoints = heatPoints;
           const circles = that._buildCircles(heatPoints, that.data.heatOpacity / 100);
-          that.setData({
-            heatCircles: circles,
-            heatPointsCount: heatPoints.length
-          });
+          that.setData({ heatCircles: circles, heatPointsCount: heatPoints.length });
+          wx.showToast({ title: `加载 ${raw.length} 条真实数据`, icon: 'success', duration: 1500 });
         } else {
-          // 无真实数据，模拟兜底
+          wx.showToast({ title: `无数据(状态${res.statusCode})，使用模拟`, icon: 'none', duration: 1500 });
           that._useDemoData();
         }
       },
-      fail() {
-        // 网络失败，模拟兜底
+      fail(err) {
+        wx.showToast({ title: `请求失败: ${err.errMsg || '未知'}`, icon: 'none', duration: 2000 });
         that._useDemoData();
+      },
+      complete() {
+        wx.hideLoading();
       }
     });
   },
@@ -63,10 +69,7 @@ Page({
     const points = heatmapUtil.generateDemoHeatData(DEFAULT_LAT, DEFAULT_LNG, 40);
     this._heatPoints = points;
     const circles = this._buildCircles(points, this.data.heatOpacity / 100);
-    this.setData({
-      heatCircles: circles,
-      heatPointsCount: points.length
-    });
+    this.setData({ heatCircles: circles, heatPointsCount: points.length });
   },
 
   _buildCircles(points, alphaFactor) {
@@ -94,9 +97,15 @@ Page({
     }
   },
 
-  /* ========== 定位 ========== */
+  /* ========== 定位（节流+上传+坐标确认） ========== */
 
   onLocateUser() {
+    if (this._locateCooldown) {
+      wx.showToast({ title: '请稍后再试', icon: 'none', duration: 1000 });
+      return;
+    }
+    this._locateCooldown = true;
+
     const that = this;
     wx.getLocation({
       type: 'gcj02',
@@ -104,17 +113,20 @@ Page({
       success(res) {
         const { latitude, longitude } = res;
         that.setData({ latitude, longitude, scale: 16 });
-        that.mapCtx.moveToLocation({ latitude, longitude });
+        try { that.mapCtx.moveToLocation({ latitude, longitude }); } catch (e) {}
 
-        // 上传并刷新真实数据
         const app = getApp();
         wx.request({
           url: (app ? app.globalData.apiBaseUrl : 'http://127.0.0.1:8000') + '/api/heatmap/checkin/',
           method: 'POST',
           data: { latitude, longitude },
-          success() {
-            wx.showToast({ title: '已定位并上传', icon: 'success', duration: 1200 });
-            that.fetchRealData(); // 上传后刷新热力图
+          success(data) {
+            if (data.data && data.data.duplicate) {
+              wx.showToast({ title: '操作频繁，请稍后再试', icon: 'none', duration: 1500 });
+            } else {
+              wx.showToast({ title: `已上传 (${latitude.toFixed(4)}, ${longitude.toFixed(4)})`, icon: 'success', duration: 2000 });
+            }
+            that.fetchRealData();
           },
           fail() {
             wx.showToast({ title: '已定位（上传失败）', icon: 'none', duration: 1500 });
@@ -122,8 +134,20 @@ Page({
         });
       },
       fail(err) {
-        console.log('定位失败:', err);
-        wx.showToast({ title: '定位失败，请检查权限', icon: 'none', duration: 1500 });
+        const errMsg = err.errMsg || '';
+        if (errMsg.includes('auth deny') || errMsg.includes('authorize')) {
+          wx.showModal({
+            title: '需要定位权限',
+            content: '请在设置中开启定位权限',
+            confirmText: '去设置',
+            success(r) { if (r.confirm) wx.openSetting(); },
+          });
+        } else {
+          wx.showToast({ title: '定位失败，请检查GPS', icon: 'none', duration: 1500 });
+        }
+      },
+      complete() {
+        setTimeout(() => { that._locateCooldown = false; }, 5000);
       }
     });
   },
@@ -131,15 +155,8 @@ Page({
   /* ========== 重置 & 刷新 ========== */
 
   onResetView() {
-    this.setData({
-      latitude: DEFAULT_LAT,
-      longitude: DEFAULT_LNG,
-      scale: 15
-    });
-    this.mapCtx.moveToLocation({
-      latitude: DEFAULT_LAT,
-      longitude: DEFAULT_LNG
-    });
+    this.setData({ latitude: DEFAULT_LAT, longitude: DEFAULT_LNG, scale: 15 });
+    try { this.mapCtx.moveToLocation({ latitude: DEFAULT_LAT, longitude: DEFAULT_LNG }); } catch (e) {}
     wx.showToast({ title: '已重置', icon: 'none', duration: 1200 });
   },
 
@@ -151,9 +168,6 @@ Page({
   onRegionChange() {},
 
   onShareAppMessage() {
-    return {
-      title: '景区热力图',
-      path: '/pages/heatmap/heatmap'
-    };
+    return { title: '景区热力图', path: '/pages/heatmap/heatmap' };
   }
 });

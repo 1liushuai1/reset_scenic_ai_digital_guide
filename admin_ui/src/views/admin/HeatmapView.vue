@@ -1,9 +1,10 @@
 <template>
   <div class="heatmap-view">
-    <!-- 地图占满左侧 -->
     <div class="map-wrap">
       <div class="map-container" ref="mapContainer"></div>
-      <!-- 图例 -->
+      <div class="map-info">
+        <span>{{ heatPoints.length }} 个热力点 | 缩放 {{ zoom }} 级</span>
+      </div>
       <div class="legend">
         <span class="legend-label">热</span>
         <div class="legend-bar"></div>
@@ -11,61 +12,56 @@
       </div>
     </div>
 
-    <!-- 右侧控制面板 -->
     <div class="side-panel">
-      <div class="panel-header">
-        <h3>🔥 景区热力图</h3>
-        <p>灵山胜境人流热力分布</p>
-        <p class="panel-info">{{ heatPoints.length }} 个热力点 | 缩放 {{ zoom }} 级</p>
-      </div>
-
       <div class="panel-body">
-        <div class="ctrl-item">
-          <el-switch v-model="heatmapVisible" active-text="热力图" @change="onToggleHeatmap" />
+        <div class="block-card view-block">
+          <div class="block-title">视图设置</div>
+          <div class="ctrl-item">
+            <el-switch v-model="heatmapVisible" active-text="热力图" @change="onToggleHeatmap" />
+          </div>
+          <div class="ctrl-item">
+            <el-switch v-model="showBoundary" active-text="定位有效范围" @change="onToggleBoundary" />
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-label">透明度</span>
+            <el-slider v-model="opacity" :min="20" :max="100" :show-tooltip="false" @input="onOpacityChange" />
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-label">半径</span>
+            <el-slider v-model="radius" :min="15" :max="80" :show-tooltip="false" @input="onRadiusChange" />
+          </div>
+          <div class="ctrl-item">
+            <span class="ctrl-label">模糊度</span>
+            <el-slider v-model="blur" :min="10" :max="50" :show-tooltip="false" @input="onBlurChange" />
+          </div>
         </div>
 
-        <div class="ctrl-item">
-          <span class="ctrl-label">透明度</span>
-          <el-slider
-            v-model="opacity"
-            :min="20"
-            :max="100"
-            :show-tooltip="false"
-            @input="onOpacityChange"
-          />
+        <div class="block-card data-block">
+          <div class="block-title">模拟数据</div>
+          <div class="btn-item">
+            <el-button @click="onGlobalSimulate" style="width: 100%">全局模拟</el-button>
+            <span class="btn-desc">在8个热门区域批量生成40个签到点</span>
+          </div>
+          <div class="btn-item">
+            <el-button @click="addingMode = !addingMode" style="width: 100%">
+              {{ addingMode ? '停止添加' : '单点添加' }}
+            </el-button>
+            <span class="btn-desc" v-if="!addingMode">开启后点击地图任意位置签到</span>
+            <span class="btn-desc active" v-else>点击地图即可添加，再次点击关闭</span>
+          </div>
+          <div class="btn-item">
+            <el-button @click="onRefresh" :icon="RefreshRight" style="width: 100%">刷新数据</el-button>
+            <span class="btn-desc">从后端拉取最新签到数据</span>
+          </div>
+          <div class="btn-item">
+            <el-button @click="onResetView" style="width: 100%">重置视角</el-button>
+            <span class="btn-desc">地图回到灵山胜境中心位置</span>
+          </div>
+          <div class="btn-item">
+            <el-button @click="onClearData" style="width: 100%">清空数据</el-button>
+            <span class="btn-desc">删除数据库中所有签到记录</span>
+          </div>
         </div>
-
-        <div class="ctrl-item">
-          <span class="ctrl-label">半径</span>
-          <el-slider
-            v-model="radius"
-            :min="15"
-            :max="80"
-            :show-tooltip="false"
-            @input="onRadiusChange"
-          />
-        </div>
-
-        <div class="ctrl-item">
-          <span class="ctrl-label">模糊度</span>
-          <el-slider
-            v-model="blur"
-            :min="10"
-            :max="50"
-            :show-tooltip="false"
-            @input="onBlurChange"
-          />
-        </div>
-
-        <el-divider />
-
-        <el-button type="primary" @click="onRefresh" :icon="RefreshRight" style="width: 100%">
-          刷新数据
-        </el-button>
-
-        <el-button @click="onResetView" style="width: 100%; margin-top: 8px">
-          重置视角
-        </el-button>
       </div>
     </div>
   </div>
@@ -75,14 +71,14 @@
 import { ref, onMounted, onBeforeUnmount, nextTick, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { RefreshRight } from '@element-plus/icons-vue'
+import { ElMessageBox, ElMessage } from 'element-plus'
+import api from '@/api/request.js'
 import axios from 'axios'
 import L from 'leaflet'
 import 'leaflet.heat'
 import 'leaflet/dist/leaflet.css'
 
 const route = useRoute()
-const isDark = computed(() => route.path.startsWith('/myadmin2'))
-
 const CENTER = { lat: 31.425, lng: 120.10 }
 const DEFAULT_ZOOM = 16
 
@@ -93,11 +89,18 @@ const radius = ref(35)
 const blur = ref(20)
 const zoom = ref(DEFAULT_ZOOM)
 const heatPoints = ref([])
+const addingMode = ref(false)
+const showBoundary = ref(true)
 
 let map = null
 let heatLayer = null
+let boundaryRect = null
+let _simulating = false
 
-// ============ 模拟数据 ============
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
+  return match ? decodeURIComponent(match[2]) : null
+}
 
 function generateDemoHeatData(centerLat, centerLng, count = 40) {
   const points = []
@@ -111,7 +114,6 @@ function generateDemoHeatData(centerLat, centerLng, count = 40) {
     { latOffset: -0.003, lngOffset: 0.0015,  intensity: 0.55, spread: 0.00045 },
     { latOffset: 0.001,  lngOffset: 0.003,   intensity: 0.5,  spread: 0.0005 },
   ]
-
   hotspots.forEach(hotspot => {
     const n = Math.floor(count / hotspots.length)
     for (let i = 0; i < n; i++) {
@@ -123,203 +125,134 @@ function generateDemoHeatData(centerLat, centerLng, count = 40) {
   return points
 }
 
-// ============ 地图 ============
-
 function initMap() {
   const tileUrl = 'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}'
-
-  map = L.map(mapContainer.value, {
-    center: [CENTER.lat, CENTER.lng],
-    zoom: DEFAULT_ZOOM,
-    zoomControl: false,
-    attributionControl: false,
-  })
-
-  L.tileLayer(tileUrl, {
-    subdomains: ['1', '2', '3', '4'],
-    maxZoom: 18,
-  }).addTo(map)
-
+  map = L.map(mapContainer.value, { center: [CENTER.lat, CENTER.lng], zoom: DEFAULT_ZOOM, zoomControl: false, attributionControl: false })
+  L.tileLayer(tileUrl, { subdomains: ['1', '2', '3', '4'], maxZoom: 18 }).addTo(map)
   map.on('zoomend', () => { zoom.value = map.getZoom() })
+
+  boundaryRect = L.rectangle(
+    [[31.415, 120.088], [31.435, 120.112]],
+    { color: '#E74C3C', weight: 2, dashArray: '8 4', fill: false, interactive: false }
+  ).bindTooltip('有效坐标范围', { permanent: false }).addTo(map)
+
+  map.on('click', (e) => {
+    if (!addingMode.value) return
+    const { lat, lng } = e.latlng
+    ElMessageBox.confirm(
+      `在 (${lat.toFixed(6)}, ${lng.toFixed(6)}) 添加模拟签到？`,
+      '模拟用户签到',
+      { confirmButtonText: '确认添加', cancelButtonText: '取消', type: 'info' }
+    ).then(async () => {
+      try {
+        await api.post('/api/heatmap/checkin/', { latitude: lat, longitude: lng })
+        ElMessage.success('签到点已添加')
+        refreshData()
+      } catch (e) {
+        ElMessage.warning(e.response?.detail || '添加失败')
+      }
+    }).catch(() => {})
+  })
 
   refreshData()
 }
 
 async function refreshData() {
-  // 先尝试从后端获取真实数据
   try {
-    const res = await axios.get('/api/heatmap/checkins/public/?page_size=500')
-    if (res.data && res.data.results && res.data.results.length > 0) {
-      // 真实数据：每个签到点强度固定，leaflet.heat 自动根据密度渲染
-      heatPoints.value = res.data.results.map(p => ({
-        lat: p.latitude,
-        lng: p.longitude,
-        intensity: 0.6,
-      }))
+    const res = await api.get('/api/heatmap/checkins/public/?page_size=500')
+    if (res.results && res.results.length > 0) {
+      heatPoints.value = res.results.map(p => ({ lat: p.latitude, lng: p.longitude, intensity: 0.6 }))
       renderHeatLayer(heatPoints.value)
       return
     }
   } catch (e) {
-    console.log('获取真实热力图数据失败，使用模拟数据')
+    ElMessage.warning('后端未连接，使用模拟数据')
   }
-  // 无真实数据时用模拟数据兜底
   heatPoints.value = generateDemoHeatData(CENTER.lat, CENTER.lng, 40)
   renderHeatLayer(heatPoints.value)
 }
 
-// ============ 热力图层 ============
-
 function renderHeatLayer(points) {
   if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null }
   if (!points.length || !heatmapVisible.value) return
-
   heatLayer = L.heatLayer(points.map(p => [p.lat, p.lng, p.intensity]), {
-    radius: radius.value,
-    blur: blur.value,
-    maxZoom: 18,
-    max: 1.0,
+    radius: radius.value, blur: blur.value, maxZoom: 18, max: 1.0,
     gradient: { 0.0: '#0000ff', 0.25: '#00ffff', 0.5: '#00ff00', 0.75: '#ffff00', 1.0: '#ff0000' },
     minOpacity: opacity.value / 100 * 0.3,
   }).addTo(map)
 }
 
-// ============ 控制 ============
-
 function onToggleHeatmap(val) {
   if (val) renderHeatLayer(heatPoints.value)
   else if (heatLayer) { map.removeLayer(heatLayer); heatLayer = null }
 }
-
+function onToggleBoundary(val) {
+  if (val && boundaryRect) boundaryRect.addTo(map)
+  else if (boundaryRect) map.removeLayer(boundaryRect)
+}
 function onOpacityChange() { if (heatLayer) heatLayer.setOptions({ minOpacity: opacity.value / 100 * 0.3 }) }
 function onRadiusChange() { renderHeatLayer(heatPoints.value) }
 function onBlurChange() { renderHeatLayer(heatPoints.value) }
-
 function onRefresh() { refreshData() }
+function onResetView() { map.setView([CENTER.lat, CENTER.lng], DEFAULT_ZOOM) }
 
-function onResetView() {
-  map.setView([CENTER.lat, CENTER.lng], DEFAULT_ZOOM)
+async function onGlobalSimulate() {
+  if (_simulating) return
+  _simulating = true
+  try {
+    await ElMessageBox.confirm('将在景区8个热门区域批量生成40个模拟签到点，确定继续？', '全局模拟', { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' })
+  } catch { _simulating = false; return }
+  const points = generateDemoHeatData(CENTER.lat, CENTER.lng, 40)
+  try {
+    const res = await api.post('/api/heatmap/checkin/batch/', { points })
+    ElMessage.success(`已生成 ${res.created} 个模拟签到点`)
+    refreshData()
+  } catch { ElMessage.error('批量生成失败') }
+  _simulating = false
 }
 
-// ============ 生命周期 ============
+async function onClearData() {
+  let password = ''
+  try {
+    const result = await ElMessageBox.prompt('请输入管理员密码以确认清空', '确认清空', {
+      confirmButtonText: '确认清空', cancelButtonText: '取消', type: 'warning',
+      inputType: 'password', inputPlaceholder: '请输入密码',
+      inputValidator(val) { if (!val) return '密码不能为空'; return true },
+    })
+    password = result.value
+  } catch { return }
+  let telephone = ''
+  try { const userInfo = JSON.parse(getCookie('user_info') || '{}'); telephone = userInfo.telephone || '' } catch { telephone = '' }
+  try { await axios.post('/api/users/login/', { telephone, password }, { timeout: 5000 }) }
+  catch (e) { ElMessage.error(e.response?.data?.error || '密码错误'); return }
+  try { await api.delete('/api/heatmap/checkins/clear/'); ElMessage.success('数据已清空'); refreshData() }
+  catch { ElMessage.error('清空失败') }
+}
 
-onMounted(async () => {
-  await nextTick()
-  initMap()
-})
-
-onBeforeUnmount(() => {
-  if (map) { map.remove(); map = null }
-})
+onMounted(async () => { await nextTick(); initMap() })
+onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 </script>
 
 <style scoped>
-.heatmap-view {
-  display: flex;
-  height: calc(100vh - 100px);
-  gap: 0;
-}
-
-/* 地图区域 */
-.map-wrap {
-  flex: 1;
-  position: relative;
-  min-width: 0;
-}
-
-.map-container {
-  width: 100%;
-  height: 100%;
-  background: #e8e4db;
-}
-
-/* 图例 */
-.legend {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 7px;
-  background: rgba(0, 0, 0, 0.75);
-  border-radius: 10px;
-  z-index: 1000;
-}
-.legend-label {
-  font-size: 10px;
-  color: rgba(255, 255, 255, 0.7);
-}
-.legend-bar {
-  width: 10px;
-  height: 140px;
-  border-radius: 5px;
-  background: linear-gradient(180deg, #f00, #ff0, #0f0, #0ff, #00f);
-}
-
-/* 右侧面板 */
-.side-panel {
-  width: 240px;
-  flex-shrink: 0;
-  background: #fff;
-  border-left: 1px solid #ebeef5;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-}
-
-:deep(.dark) .side-panel,
-.side-panel.dark {
-  background: #1e1e1e;
-  border-color: #333;
-}
-
-.panel-header {
-  padding: 20px 16px 12px;
-  border-bottom: 1px solid #ebeef5;
-}
-.panel-header h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #303133;
-}
-.panel-header p {
-  margin: 0;
-  font-size: 12px;
-  color: #909399;
-}
-.panel-info {
-  margin-top: 8px !important;
-  font-size: 12px;
-  color: #c0c4cc !important;
-}
-
-.panel-body {
-  padding: 16px;
-  flex: 1;
-}
-
-.ctrl-item {
-  margin-bottom: 18px;
-}
-.ctrl-label {
-  display: block;
-  font-size: 13px;
-  color: #606266;
-  margin-bottom: 6px;
-}
-
-/* 暗色模式适配 */
-:deep(.dark) .panel-header h3,
-:deep(.dark) .panel-header p,
-:deep(.dark) .panel-info,
-:deep(.dark) .ctrl-label {
-  color: #c0c4cc !important;
-}
-:deep(.dark) .side-panel,
-:deep(.dark) .side-panel .el-divider {
-  border-color: #4c4d4f;
-}
+.heatmap-view { display: flex; height: calc(100vh - 100px); gap: 0; }
+.map-wrap { flex: 1; position: relative; min-width: 0; }
+.map-container { width: 100%; height: 100%; background: #e8e4db; }
+.map-info { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.7); padding: 6px 14px; border-radius: 6px; z-index: 1000; display: flex; align-items: center; height: 28px; }
+.map-info span { font-size: 12px; color: rgba(255,255,255,0.85); }
+.legend { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 7px; background: rgba(0,0,0,0.75); border-radius: 10px; z-index: 1000; }
+.legend-label { font-size: 10px; color: rgba(255,255,255,0.7); }
+.legend-bar { width: 10px; height: 140px; border-radius: 5px; background: linear-gradient(180deg, #f00, #ff0, #0f0, #0ff, #00f); }
+.side-panel { width: 240px; flex-shrink: 0; background: #fff; border-left: 1px solid #ebeef5; display: flex; flex-direction: column; overflow-y: auto; }
+.panel-body { padding: 16px; flex: 1; }
+.block-card { padding: 16px; border-radius: 10px; margin-bottom: 14px; }
+.view-block, .data-block { background: #fff; border: 2px solid #DCDFE6; }
+.block-title { font-size: 13px; font-weight: 600; color: #909399; margin-bottom: 12px; }
+.ctrl-item { margin-bottom: 18px; }
+.ctrl-label { display: block; font-size: 13px; color: #606266; margin-bottom: 6px; }
+.btn-item { margin-bottom: 12px; }
+.btn-desc { display: block; margin-top: 4px; font-size: 11px; color: #F56C6C; text-align: center; line-height: 1.4; }
+.btn-desc.active { color: #E6A23C; }
+.data-block :deep(.el-button) { border-width: 2px; border-color: #409EFF; background: #409EFF; color: #fff; }
+.data-block :deep(.el-button:hover) { background: #66B1FF; border-color: #66B1FF; }
+.data-block :deep(.el-button:active) { background: #3A8EE6; }
 </style>

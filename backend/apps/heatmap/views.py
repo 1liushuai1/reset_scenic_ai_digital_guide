@@ -114,11 +114,32 @@ class CheckinPagination(PageNumberPagination):
 
 
 class CheckinCreateView(APIView):
-    """用户上传位置签到（无需登录）"""
+    """用户上传位置签到（无需登录），自动去重 + 坐标校验"""
     permission_classes = [AllowAny]
     throttle_classes = [CheckinRateThrottle]
 
     def post(self, request):
+        lat = request.data.get('latitude')
+        lng = request.data.get('longitude')
+
+        # 坐标校验
+        if lat is None or lng is None:
+            return Response({'error': '缺少 latitude 或 longitude'}, status=status.HTTP_400_BAD_REQUEST)
+        try: lat, lng = float(lat), float(lng)
+        except (TypeError, ValueError): return Response({'error': '坐标必须为数字'}, status=status.HTTP_400_BAD_REQUEST)
+        if not (31.415 <= lat <= 31.435 and 120.088 <= lng <= 120.112):
+            return Response({'error': f'坐标 ({lat}, {lng}) 超出灵山景区范围'}, status=status.HTTP_400_BAD_REQUEST)
+
+        # 去重：同一坐标(±0.00001°) 1分钟内不重复写入
+        one_minute_ago = timezone.now() - timedelta(minutes=1)
+        recent = HeatmapCheckin.objects.filter(
+            created_at__gte=one_minute_ago,
+            latitude__gte=lat - 0.00001, latitude__lte=lat + 0.00001,
+            longitude__gte=lng - 0.00001, longitude__lte=lng + 0.00001,
+        )
+        if recent.exists():
+            return Response({'detail': '签到过于频繁，请稍后再试', 'duplicate': True}, status=status.HTTP_200_OK)
+
         serializer = HeatmapCheckinSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -159,6 +180,29 @@ class CheckinClearView(APIView):
     def delete(self, request):
         count, _ = HeatmapCheckin.objects.all().delete()
         return Response({'deleted': count}, status=status.HTTP_200_OK)
+
+
+class CheckinBatchCreateView(APIView):
+    """管理后台批量创建模拟签到点（上限200个）"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+    MAX_BATCH_SIZE = 200
+
+    def post(self, request):
+        points = request.data.get('points', [])
+        if not points:
+            return Response({'error': '请提供 points 数组'}, status=status.HTTP_400_BAD_REQUEST)
+        if len(points) > self.MAX_BATCH_SIZE:
+            return Response({'error': f'单次最多添加 {self.MAX_BATCH_SIZE} 个签到点'}, status=status.HTTP_400_BAD_REQUEST)
+        created = 0
+        for p in points:
+            serializer = HeatmapCheckinSerializer(data={
+                'latitude': p.get('lat') or p.get('latitude'),
+                'longitude': p.get('lng') or p.get('longitude'),
+            })
+            if serializer.is_valid():
+                serializer.save()
+                created += 1
+        return Response({'created': created}, status=status.HTTP_201_CREATED)
 
 
 class HeatmapAnalyzeView(APIView):
