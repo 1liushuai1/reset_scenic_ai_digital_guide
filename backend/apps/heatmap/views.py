@@ -1,5 +1,6 @@
 from datetime import timedelta
 from math import radians, sin, cos, sqrt, atan2
+import logging
 
 import requests
 from django.conf import settings
@@ -8,11 +9,18 @@ from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import AnonRateThrottle
 from rest_framework.views import APIView
 
 from .models import HeatmapCheckin
 from .serializers import HeatmapCheckinSerializer
 from apps.myadmin.permissions import IsSuperUser
+
+logger = logging.getLogger(__name__)
+
+
+class CheckinRateThrottle(AnonRateThrottle):
+    scope = 'checkin'
 
 
 # ========== 灵山胜境景区 POI 坐标基准 ==========
@@ -90,6 +98,7 @@ def _call_llm(prompt):
             resp.raise_for_status()
             return resp.json()['choices'][0]['message']['content'].strip()
         except Exception as e:
+            logger.warning(f'_call_llm attempt {attempt + 1}/3 failed: {e}')
             if attempt == 2:
                 raise e
     return None
@@ -104,6 +113,7 @@ class CheckinPagination(PageNumberPagination):
 class CheckinCreateView(APIView):
     """用户上传位置签到（无需登录）"""
     permission_classes = [AllowAny]
+    throttle_classes = [CheckinRateThrottle]
 
     def post(self, request):
         serializer = HeatmapCheckinSerializer(data=request.data)

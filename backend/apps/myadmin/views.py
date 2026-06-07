@@ -443,35 +443,37 @@ class DashboardView(views.APIView):
             week_ago = today - timedelta(days=7)
             two_weeks_ago = today - timedelta(days=14)
 
-            # 1. 今日访问人次（独立会话数）
-            today_sessions = Session.objects.filter(start_time__date=today)
-            today_visitors = today_sessions.count()
-
-            # 1a. 昨日访问人次（环比基准）
-            yesterday_sessions = Session.objects.filter(start_time__date=yesterday)
-            yesterday_visitors = yesterday_sessions.count()
-
-            # 2. 本周访问人次
-            week_sessions = Session.objects.filter(start_time__date__gte=week_ago)
-            week_visitors = week_sessions.count()
-
-            # 2a. 上周访问人次（环比基准）
-            last_week_sessions = Session.objects.filter(
-                start_time__date__gte=two_weeks_ago,
-                start_time__date__lt=week_ago
+            # 1. 会话统计（一次聚合查询替代4次独立count）
+            session_stats = Session.objects.filter(
+                start_time__date__gte=two_weeks_ago
+            ).aggregate(
+                today_visitors=Count('pk', filter=Q(start_time__date=today)),
+                yesterday_visitors=Count('pk', filter=Q(start_time__date=yesterday)),
+                week_visitors=Count('pk', filter=Q(start_time__date__gte=week_ago)),
+                last_week_visitors=Count('pk', filter=Q(
+                    start_time__date__gte=two_weeks_ago,
+                    start_time__date__lt=week_ago,
+                )),
             )
-            last_week_visitors = last_week_sessions.count()
 
-            # 3. 今日互动
-            today_interactions = Interaction.objects.filter(created_at__date=today)
-            today_interaction_count = today_interactions.count()
+            # 2. 互动统计（一次聚合查询替代4次独立查询）
+            interaction_stats = Interaction.objects.filter(
+                created_at__date__gte=yesterday
+            ).aggregate(
+                today_interaction_count=Count('pk', filter=Q(created_at__date=today)),
+                yesterday_interaction_count=Count('pk', filter=Q(created_at__date=yesterday)),
+                today_avg_latency=Avg('latency_ms', filter=Q(
+                    created_at__date=today, latency_ms__isnull=False,
+                )),
+                yesterday_avg_latency=Avg('latency_ms', filter=Q(
+                    created_at__date=yesterday, latency_ms__isnull=False,
+                )),
+            )
 
-            # 3a. 昨日互动
-            yesterday_interactions = Interaction.objects.filter(created_at__date=yesterday)
-            yesterday_interaction_count = yesterday_interactions.count()
-
-            # 4. 热门问题（按输入内容分组统计）
-            hot_questions_data = today_interactions.exclude(input_content__isnull=True).exclude(input_content='').values(
+            # 3. 热门问题（按输入内容分组统计）
+            hot_questions_data = Interaction.objects.filter(
+                created_at__date=today,
+            ).exclude(input_content__isnull=True).exclude(input_content='').values(
                 'input_content'
             ).annotate(
                 count=Count('id')
@@ -483,7 +485,7 @@ class DashboardView(views.APIView):
                 for item in hot_questions_data
             ]
 
-            # 5. 满意度趋势（按日期平均延迟）
+            # 4. 满意度趋势（按日期平均延迟）
             satisfaction_data = Interaction.objects.filter(
                 created_at__date__gte=week_ago,
                 latency_ms__isnull=False
@@ -501,17 +503,7 @@ class DashboardView(views.APIView):
                 for item in satisfaction_data
             ]
 
-            # 5a. 今日平均延迟
-            today_latency = today_interactions.filter(
-                latency_ms__isnull=False
-            ).aggregate(avg=Avg('latency_ms'))['avg']
-
-            # 5b. 昨日平均延迟（环比基准）
-            yesterday_latency = yesterday_interactions.filter(
-                latency_ms__isnull=False
-            ).aggregate(avg=Avg('latency_ms'))['avg']
-
-            # 6. 热力图摘要
+            # 5. 热力图摘要
             from apps.heatmap.models import HeatmapCheckin
             from apps.heatmap.views import cluster_checkins_to_spots
             today_heat_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
@@ -525,14 +517,14 @@ class DashboardView(views.APIView):
             }
 
             return Response({
-                'today_visitors': today_visitors,
-                'yesterday_visitors': yesterday_visitors,
-                'week_visitors': week_visitors,
-                'last_week_visitors': last_week_visitors,
-                'today_interaction_count': today_interaction_count,
-                'yesterday_interaction_count': yesterday_interaction_count,
-                'today_avg_latency': round(today_latency, 2) if today_latency is not None else None,
-                'yesterday_avg_latency': round(yesterday_latency, 2) if yesterday_latency is not None else None,
+                'today_visitors': session_stats['today_visitors'],
+                'yesterday_visitors': session_stats['yesterday_visitors'],
+                'week_visitors': session_stats['week_visitors'],
+                'last_week_visitors': session_stats['last_week_visitors'],
+                'today_interaction_count': interaction_stats['today_interaction_count'],
+                'yesterday_interaction_count': interaction_stats['yesterday_interaction_count'],
+                'today_avg_latency': round(interaction_stats['today_avg_latency'], 2) if interaction_stats['today_avg_latency'] is not None else None,
+                'yesterday_avg_latency': round(interaction_stats['yesterday_avg_latency'], 2) if interaction_stats['yesterday_avg_latency'] is not None else None,
                 'hot_questions': hot_questions,
                 'satisfaction_trend': satisfaction_trend,
                 'heat_summary': heat_summary,
