@@ -313,7 +313,8 @@
       border-radius: 50px;
       font-size: 0.9rem;
       letter-spacing: 0.08em;
-      color: var(--accent-light);
+      color: var(--accent-light
+      );
       margin-bottom: 1.8rem;
       backdrop-filter: blur(4px);
     }
@@ -484,8 +485,9 @@
       line-height: 1.8;
     }
 
+    /* 关键修改：背景改为纯白 */
     .digital-guide-section {
-      background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
+      background: var(--white);
       text-align: center;
     }
 
@@ -804,66 +806,6 @@
       border-radius: calc(var(--radius-lg) - 4px);
     }
 
-    .site-footer {
-      background: #1a1f2e;
-      color: rgba(255, 255, 255, 0.6);
-      padding: 5rem 8% 2rem;
-    }
-
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr repeat(3, 1fr);
-      gap: 3rem;
-      margin-bottom: 3.5rem;
-    }
-
-    .footer-col h4 {
-      font-size: 1.05rem;
-      margin-bottom: 1.4rem;
-      color: var(--white);
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    .footer-brand p {
-      margin-top: 1rem;
-      line-height: 1.7;
-      font-size: 0.9rem;
-    }
-
-    .footer-col ul {
-      list-style: none;
-    }
-
-    .footer-col ul li {
-      margin-bottom: 0.8rem;
-    }
-
-    .footer-col ul li a {
-      color: rgba(255, 255, 255, 0.5);
-      text-decoration: none;
-      font-size: 0.9rem;
-      transition: color var(--transition);
-    }
-
-    .footer-col ul li a:hover {
-      color: var(--accent-light);
-    }
-
-    .footer-col ul li i {
-      width: 18px;
-      margin-right: 6px;
-      color: var(--primary-light);
-    }
-
-    .copyright {
-      text-align: center;
-      padding-top: 2rem;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.85rem;
-      color: rgba(255, 255, 255, 0.35);
-    }
-
     .fade-up {
       opacity: 0;
       transform: translateY(30px);
@@ -919,10 +861,6 @@
         grid-template-columns: 1fr;
         max-width: 500px;
       }
-
-      .footer-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
     }
 
     @media (max-width: 768px) {
@@ -952,10 +890,6 @@
 
       .guide-features,
       .admin-cards-container {
-        grid-template-columns: 1fr;
-      }
-
-      .footer-grid {
         grid-template-columns: 1fr;
       }
 
@@ -1231,46 +1165,6 @@
       <a href="http://localhost:3000/myadmin" class="view-all-btn">进入完整后台 →</a>
     </div>
   </section>
-
-  <footer class="site-footer">
-    <div class="footer-grid">
-      <div class="footer-col footer-brand">
-        <h4>灵山胜境</h4>
-        <p>无锡灵山胜境，国家 5A 级旅游景区，世界佛教论坛永久会址。以 AI 数字人技术打造智慧导览新体验，让每一次旅行都充满温度与深度。</p>
-      </div>
-      <div class="footer-col">
-        <h4>景区服务</h4>
-        <ul>
-          <li><a href="#">门票预订</a></li>
-          <li><a href="#">开放时间</a></li>
-          <li><a href="#">交通指南</a></li>
-          <li><a href="#">景区地图</a></li>
-          <li><a href="#">游客须知</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>数字人服务</h4>
-        <ul>
-          <li><a href="#">AI 导游介绍</a></li>
-          <li><a href="#">使用教程</a></li>
-          <li><a href="#">常见问题</a></li>
-          <li><a href="#">意见反馈</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>联系我们</h4>
-        <ul>
-          <li><i class="fa-solid fa-phone"></i> 客服热线：400-123-4567</li>
-          <li><i class="fa-solid fa-location-dot"></i> 江苏省无锡市滨湖区</li>
-          <li><i class="fa-solid fa-clock"></i> 服务时间：08:00 - 18:00</li>
-          <li><i class="fa-solid fa-envelope"></i> service@lingshan.com</li>
-        </ul>
-      </div>
-    </div>
-    <div class="copyright">
-      &copy; 2026 灵山胜境智慧导览系统 | AI 数字人导游项目 · 版权所有
-    </div>
-  </footer>
 
   <!-- ========== 一键返回顶部按钮（新增） ========== -->
   <button class="back-to-top" id="backToTop" title="返回顶部">
