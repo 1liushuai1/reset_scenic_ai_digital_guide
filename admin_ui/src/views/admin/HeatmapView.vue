@@ -1,5 +1,5 @@
 <template>
-  <div class="heatmap-view">
+  <div class="heatmap-view" :class="{ dark: isDark }">
     <div class="map-wrap">
       <div class="map-container" ref="mapContainer"></div>
       <div class="map-info">
@@ -79,6 +79,7 @@ import 'leaflet.heat'
 import 'leaflet/dist/leaflet.css'
 
 const route = useRoute()
+const isDark = computed(() => route.path.startsWith('/myadmin2'))
 const CENTER = { lat: 31.425, lng: 120.10 }
 const DEFAULT_ZOOM = 16
 
@@ -149,7 +150,7 @@ function initMap() {
         ElMessage.success('签到点已添加')
         refreshData()
       } catch (e) {
-        ElMessage.warning(e.response?.detail || '添加失败')
+        ElMessage.warning(e.response?.data?.detail || '添加失败')
       }
     }).catch(() => {})
   })
@@ -255,4 +256,10 @@ onBeforeUnmount(() => { if (map) { map.remove(); map = null } })
 .data-block :deep(.el-button) { border-width: 2px; border-color: #409EFF; background: #409EFF; color: #fff; }
 .data-block :deep(.el-button:hover) { background: #66B1FF; border-color: #66B1FF; }
 .data-block :deep(.el-button:active) { background: #3A8EE6; }
+
+/* 暗黑模式 */
+.dark .side-panel { background: #1e1e1e; border-color: #333; }
+.dark .view-block, .dark .data-block { background: #252525; border-color: #444; }
+.dark .block-title { color: #aaa; }
+.dark .ctrl-label { color: #bbb; }
 </style>

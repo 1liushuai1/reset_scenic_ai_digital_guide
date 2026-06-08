@@ -81,9 +81,7 @@ Wechat/
 │   ├── api.js                 # API 请求封装（JWT、SSE解析）
 │   ├── auth.js                # 认证工具（Token管理）
 │   ├── util.js                # 通用工具函数
-│   ├── heatmap.js             # 热力图工具（颜色映射/4层同心圆/空间聚类）
-│   ├── poi-manager.js         # POI管理器（景点坐标/最近匹配）
-│   └── storage.js             # 本地存储（签到记录/配置持久化）
+│   └── heatmap.js             # 热力图工具（颜色映射/4层同心圆/空间聚类/模拟数据）
 ├── pages/
 │   ├── index/                 # 首页 - 景区概览
 │   ├── chat/                  # AI导游 - 核心聊天
