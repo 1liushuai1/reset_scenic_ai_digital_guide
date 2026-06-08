@@ -156,9 +156,10 @@ function toggleFullscreen() {
 }
 
 // 监听全屏状态变化，更新 isFullscreen
-document.addEventListener('fullscreenchange', () => {
+const onFullscreenChange = () => {
   isFullscreen.value = !!document.fullscreenElement
-})
+}
+document.addEventListener('fullscreenchange', onFullscreenChange)
 
 function generateDemoHeatData(centerLat, centerLng, count = 40) {
   const points = []
@@ -378,7 +379,7 @@ onBeforeUnmount(() => {
     map.remove()
     map = null
   }
-  document.removeEventListener('fullscreenchange', () => {})
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
 })
 </script>
 

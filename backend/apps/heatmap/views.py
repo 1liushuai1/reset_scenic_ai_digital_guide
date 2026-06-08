@@ -195,9 +195,11 @@ class CheckinBatchCreateView(APIView):
             return Response({'error': f'单次最多添加 {self.MAX_BATCH_SIZE} 个签到点'}, status=status.HTTP_400_BAD_REQUEST)
         created = 0
         for p in points:
+            lat = p.get('lat') if p.get('lat') is not None else p.get('latitude')
+            lng = p.get('lng') if p.get('lng') is not None else p.get('longitude')
             serializer = HeatmapCheckinSerializer(data={
-                'latitude': p.get('lat') or p.get('latitude'),
-                'longitude': p.get('lng') or p.get('longitude'),
+                'latitude': lat,
+                'longitude': lng,
             })
             if serializer.is_valid():
                 serializer.save()
