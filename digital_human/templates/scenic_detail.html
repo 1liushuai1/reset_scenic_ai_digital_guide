@@ -153,6 +153,7 @@
       text-align: center;
       position: relative;
       overflow: hidden;
+      margin-top: -7px; /* 👈 这里已修改，消除白色缝隙 */
     }
 
     .detail-hero::after {
@@ -512,38 +513,6 @@
       color: rgba(255, 255, 255, 0.8);
     }
 
-    /* ========== 导航按钮 ========== */
-    .nav-buttons {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 3rem;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .nav-btn {
-      padding: 0.8rem 1.8rem;
-      background: var(--primary-light);
-      color: #fff;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: all var(--transition);
-      box-shadow: 0 4px 14px rgba(45, 138, 181, 0.3);
-    }
-
-    .nav-btn:hover {
-      background: var(--primary);
-      transform: translateY(-3px);
-      box-shadow: 0 8px 22px rgba(45, 138, 181, 0.4);
-    }
-
     /* ========== 一键返回顶部 ========== */
     .back-to-top {
       position: fixed;
@@ -618,11 +587,11 @@
       灵山胜境
     </a>
     <div style="display:flex;align-items:center;gap:8px;">
-      <a href="/" class="back-btn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent;" onclick="if(document.referrer&&document.referrer.includes(location.host)){history.back();return false;}">
-        <i class="fa-solid fa-robot"></i> AI导游
-      </a>
       <a href="/navigate" class="back-btn">
         <i class="fa-solid fa-arrow-left"></i> 返回首页
+      </a>
+      <a href="/guide" class="back-btn">
+        AI导游 <i class="fa-solid fa-arrow-right"></i>
       </a>
     </div>
   </div>
@@ -661,7 +630,7 @@
           灵山胜境位于江苏省无锡市太湖之滨、马山国家旅游度假区内，占地面积约 30 公顷，是中国著名佛教文化主题景区、国家 5A 级旅游景区。景区以佛教文化为核心，集自然山水、建筑艺术、人文景观与现代科技于一体，展现了中国传统文化的博大精深与佛教艺术的庄严华美。
         </p>
         <p>
-          灵山的历史可追溯至唐代。相传玄奘法师西天取经归来后，游历至此见山形酷似西天灵鹫山，遂赐名「小灵山」，灵山之名由此而来。1997 年，88 米高的灵山大佛落成开光，成为中国佛教界的一大盛事。此后，灵山梵宫、九龙灌浴、五印坛城等一系列宏伟建筑相继建成，使灵山胜境成为集礼佛朝圣、文化体验、旅游观光于一体的世界级佛教文化圣地。
+          灵山的历史可追溯至唐代。相传玄奘法师西天取经归来后，游历至此见山形酷似西天灵鹫山，遂赐名「小灵山」，灵山之名由此而来。1997 年，88 米高的灵山大佛落成开光，成为中国佛教界的一大盛事。此后，灵山梵宫、九龙灌浴、五印坛城等一系列宏伟建筑相继建成，使灵山胜境成为集礼佛朝圣、文化体验、旅游观光于一体的世界级佛教文化圣地.
         </p>
         <p>
           2009 年，灵山梵宫被确定为世界佛教论坛永久会址，至今已成功举办多届世界佛教论坛，吸引了来自全球数十个国家和地区的高僧大德、专家学者共聚一堂，交流佛法、探讨文化，极大地提升了灵山在国际佛教界的影响力。
@@ -1018,16 +987,6 @@
           </p>
         </div>
       </div>
-    </div>
-
-    <!-- 导航按钮 -->
-    <div class="nav-buttons fade-in">
-      <a href="/navigate" class="nav-btn">
-        <i class="fa-solid fa-arrow-left"></i> 返回导航首页
-      </a>
-      <a href="/guide" class="nav-btn">
-        开启 AI 导览 <i class="fa-solid fa-arrow-right"></i>
-      </a>
     </div>
 
   </div>

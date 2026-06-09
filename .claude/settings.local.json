@@ -71,7 +71,12 @@
       "Bash(C:/Users/Lenovo/Desktop/total_repository/scenic_ai_digital_guide/digital_human/digital_human_venv/Scripts/python:*)",
       "PowerShell(git checkout *)",
       "PowerShell(git stash *)",
-      "PowerShell(git *)"
+      "PowerShell(git *)",
+      "Bash(mysql *)",
+      "PowerShell(cd C:\\\\Users\\\\ys263\\\\Desktop\\\\reset_scenic_ai_digital_guide\\\\backend; $env:DB_NAME=\"scenic_ai_guide\"; $env:DB_USER=\"root\"; $env:DB_PASSWORD=\"123456\"; $env:DB_HOST=\"127.0.0.1\"; $env:DB_PORT=\"3306\"; python -c \"import django; import os; os.environ.setdefault\\('DJANGO_SETTINGS_MODULE', 'scenic_ai_digital_guide.settings'\\); django.setup\\(\\); from apps.users.models import TUser; users = TUser.objects.all\\(\\); [print\\(f'uid={u.uid}, name={u.realname}, tel={u.telephone}, email={u.email}, superuser={u.is_superuser}'\\) for u in users]\")",
+      "PowerShell(python -c \"import pymysql; c=pymysql.connect\\(host='127.0.0.1',port=3306,user='root',password='123456',database='scenic_ai_guide',charset='utf8mb4'\\); cur=c.cursor\\(\\); cur.execute\\('SELECT uid, realname, telephone, email, is_superuser FROM users_tuser'\\); [print\\(f'uid={r[0]}, name={r[1]}, tel={r[2]}, email={r[3]}, superuser={r[4]}'\\) for r in cur]; c.close\\(\\)\")",
+      "PowerShell(python -c \"import mysql.connector; print\\('mysql-connector available'\\)\" 2>&1; python -c \"import MySQLdb; print\\('MySQLdb available'\\)\" 2>&1)",
+      "PowerShell(python -c \"import MySQLdb; c=MySQLdb.connect\\(host='127.0.0.1',port=3306,user='root',passwd='123456',db='scenic_ai_guide',charset='utf8mb4'\\); cur=c.cursor\\(\\); cur.execute\\('SELECT uid, realname, telephone, email, is_superuser FROM users_tuser'\\); rows=cur.fetchall\\(\\); [print\\(f'uid={r[0]}, name={r[1]}, tel={r[2]}, email={r[3]}, superuser={r[4]}'\\) for r in rows]; c.close\\(\\)\")"
     ]
   }
 }

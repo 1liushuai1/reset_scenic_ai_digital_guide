@@ -51,7 +51,7 @@
           </div>
           <div class="header-right">
             <el-button type="primary" size="small" class="version-btn" @click="toggleVersion">
-              切换简约版
+              白天模式
             </el-button>
             <el-button type="text" class="logout-btn" @click="handleLogout">
               <el-icon><SwitchButton /></el-icon>
@@ -73,7 +73,15 @@
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessageBox, ElMessage } from 'element-plus'
-import { Odometer, Document, User, DataAnalysis, TrendCharts, SwitchButton, Fold } from '@element-plus/icons-vue'
+import {
+  Odometer,
+  Document,
+  User,
+  DataAnalysis,
+  TrendCharts,
+  SwitchButton,
+  Fold,
+} from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 
 const route = useRoute()
@@ -126,13 +134,18 @@ const handleLogout = async () => {
   width: 100%;
   height: 100vh;
   overflow: hidden;
-  background: #121212;
+  background: #1e1e1e;
 }
 .layout-container {
   height: 100%;
 }
 
-/* 侧边栏 */
+/* 主容器统一背景 */
+.main-container {
+  background: #1e1e1e;
+}
+
+/* 侧边栏：右侧加白色细线 */
 .admin-sidebar {
   height: 100vh;
   background: #1e1e1e;
@@ -140,6 +153,7 @@ const handleLogout = async () => {
   overflow-y: auto;
   overflow-x: hidden;
   transition: width 0.3s ease;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-header {
@@ -240,7 +254,7 @@ const handleLogout = async () => {
   height: calc(100vh - 60px);
   padding: 20px;
   overflow: auto;
-  background: #121212;
+  background: #1e1e1e;
 }
 </style>
 

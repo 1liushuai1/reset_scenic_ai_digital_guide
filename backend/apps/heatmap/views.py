@@ -199,15 +199,29 @@ class CheckinBatchCreateView(APIView):
         if len(points) > self.MAX_BATCH_SIZE:
             return Response({'error': f'单次最多添加 {self.MAX_BATCH_SIZE} 个签到点'}, status=status.HTTP_400_BAD_REQUEST)
         created = 0
+        ids = []
         for p in points:
             serializer = HeatmapCheckinSerializer(data={
                 'latitude': p.get('lat') or p.get('latitude'),
                 'longitude': p.get('lng') or p.get('longitude'),
             })
             if serializer.is_valid():
-                serializer.save()
+                obj = serializer.save()
                 created += 1
-        return Response({'created': created}, status=status.HTTP_201_CREATED)
+                ids.append(obj.id)
+        return Response({'created': created, 'ids': ids}, status=status.HTTP_201_CREATED)
+
+
+class CheckinBatchUndoView(APIView):
+    """管理后台撤销批量模拟签到（按 ID 列表删除）"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def post(self, request):
+        ids = request.data.get('ids', [])
+        if not ids:
+            return Response({'error': '请提供 ids 数组'}, status=status.HTTP_400_BAD_REQUEST)
+        count, _ = HeatmapCheckin.objects.filter(id__in=ids).delete()
+        return Response({'deleted': count}, status=status.HTTP_200_OK)
 
 
 class HeatmapAnalyzeView(APIView):

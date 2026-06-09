@@ -1,34 +1,41 @@
 <template>
   <div class="admin-layout">
     <el-container>
-      <!-- 侧边栏 -->
-      <el-aside width="200px" class="admin-sidebar">
+      <!-- 侧边栏：支持折叠 -->
+      <el-aside :width="isCollapsed ? '64px' : '200px'" class="admin-sidebar">
         <div class="sidebar-header">
-          <h2>管理后台</h2>
+          <h2 v-if="!isCollapsed">管理后台</h2>
+          <el-icon v-else class="collapsed-logo"><Odometer /></el-icon>
         </div>
-        <!-- ✅ 修正：菜单路径改为 /myadmin/... -->
+
+        <!-- 菜单 -->
         <el-menu :default-active="activeMenu" class="admin-menu" @select="handleMenuSelect">
           <el-menu-item index="/myadmin/dashboard">
             <el-icon><Odometer /></el-icon>
-            <span>仪表盘</span>
+            <span v-if="!isCollapsed">仪表盘</span>
           </el-menu-item>
           <el-menu-item index="/myadmin/knowledge">
             <el-icon><Document /></el-icon>
-            <span>知识库管理</span>
+            <span v-if="!isCollapsed">知识库管理</span>
           </el-menu-item>
           <el-menu-item index="/myadmin/digital-human">
             <el-icon><User /></el-icon>
-            <span>数字人配置</span>
+            <span v-if="!isCollapsed">数字人配置</span>
           </el-menu-item>
           <el-menu-item index="/myadmin/report">
             <el-icon><DataAnalysis /></el-icon>
-            <span>数据分析</span>
+            <span v-if="!isCollapsed">数据分析</span>
           </el-menu-item>
           <el-menu-item index="/myadmin/heatmap">
             <el-icon><TrendCharts /></el-icon>
-            <span>景区热力图</span>
+            <span v-if="!isCollapsed">景区热力图</span>
           </el-menu-item>
         </el-menu>
+
+        <!-- 折叠按钮：和黑夜版同款 -->
+        <div class="collapse-btn" @click="toggleCollapse">
+          <el-icon><Fold /></el-icon>
+        </div>
       </el-aside>
 
       <!-- 主内容区 -->
@@ -42,7 +49,6 @@
             </el-breadcrumb>
           </div>
           <div class="header-right">
-            <!-- ✅ 修正：切换到炫酷版（/myadmin → /myadmin2） -->
             <el-button
               type="primary"
               size="small"
@@ -68,13 +74,24 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Odometer, Document, User, DataAnalysis, TrendCharts, SwitchButton } from '@element-plus/icons-vue'
+import {
+  Odometer,
+  Document,
+  User,
+  DataAnalysis,
+  TrendCharts,
+  SwitchButton,
+  Fold,
+} from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 
 const route = useRoute()
 const router = useRouter()
+
+// 侧边栏折叠状态
+const isCollapsed = ref(false)
 
 const activeMenu = computed(() => route.path)
 
@@ -110,7 +127,7 @@ function handleMenuSelect(index) {
   }
 }
 
-// 切换到炫酷版（将 /myadmin 替换为 /myadmin2，保留子路径）
+// 切换到炫酷版
 function toggleVersion() {
   const newPath = route.path.replace('/myadmin', '/myadmin2')
   router.push(newPath)
@@ -121,10 +138,14 @@ function handleLogout() {
   document.cookie = 'user_info=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/'
   window.location.href = 'http://localhost:5000/login'
 }
+
+// 切换侧边栏折叠状态
+function toggleCollapse() {
+  isCollapsed.value = !isCollapsed.value
+}
 </script>
 
 <style scoped>
-/* 保留您原有的普通版样式（布局、滚动、侧边栏等） */
 .admin-layout {
   height: 100vh;
   overflow: hidden;
@@ -137,16 +158,24 @@ function handleLogout() {
   color: white;
   height: 100vh;
   overflow-y: auto;
+  transition: width 0.3s ease;
+  position: relative;
 }
 .sidebar-header {
   padding: 20px;
   text-align: center;
   border-bottom: 1px solid #34495e;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .sidebar-header h2 {
   color: white;
   margin: 0;
   font-size: 18px;
+}
+.collapsed-logo {
+  font-size: 24px;
+  color: white;
 }
 .admin-menu {
   border-right: none;
@@ -154,6 +183,7 @@ function handleLogout() {
 }
 .admin-menu :deep(.el-menu-item) {
   color: #bdc3c7;
+  overflow: hidden;
 }
 .admin-menu :deep(.el-menu-item.is-active) {
   background-color: #34495e;
@@ -161,6 +191,26 @@ function handleLogout() {
 }
 .admin-menu :deep(.el-menu-item:hover) {
   background-color: #34495e;
+}
+/* 折叠按钮样式（和黑夜版保持一致） */
+.collapse-btn {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #34495e;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.collapse-btn:hover {
+  background: #4a6584;
 }
 .admin-header {
   display: flex;
