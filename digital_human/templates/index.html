@@ -1630,6 +1630,7 @@
             <select id="modelSelect" class="sidebar-select" title="选择模型">
                 <option value="kei_vowels_pro">kei_vowels_pro</option>
                 <option value="Hiyori">Hiyori</option>
+                <option value="March7th">March7th</option>
                 <option value="haru_greeter_pro_jp" selected>haru_greeter_pro_jp</option>
                 <option value="pachan">pachan</option>
                 <option value="tsumiki">tsumiki</option>
@@ -3391,6 +3392,10 @@
             });
 
             // 侧边栏返回导航页
+            // 游客（非管理员）不显示返回导航页按钮
+            if (!isUserAdmin()) {
+                $("#sidebarBackToNav").hide();
+            }
             $("#sidebarBackToNav").click(function () {
                 window.location.href = "http://localhost:5000/navigate";
             });
