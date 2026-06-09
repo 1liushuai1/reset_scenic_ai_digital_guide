@@ -2417,7 +2417,7 @@
         let sessionId = null;
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
         const FLASK_BASE_URL = "";
-        const ADMIN_BASE_URL = "http://localhost:3000";
+        const ADMIN_BASE_URL = window.location.protocol + '//' + window.location.hostname + ':3000';
         let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
@@ -3588,6 +3588,7 @@
                 html += '<div class="smw-help-row"><b>🎨 外观设置</b><span>换背景 · 换音色</span></div>';
                 if (isUserAdmin()) {
                     html += '<div class="smw-help-row" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3)"><b>🔐 管理员</b><span>打开后台 · 管理后台 · 后台管理</span></div>';
+                    html += '<div class="smw-help-row" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3)"><b>👥 人流分析</b><span>哪个景点人多 · 热力图 · 客流 · 签到</span></div>';
                 }
                 html += '</div></div>';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">💡 您可以直接在下方输入框输入指令，也可以说"帮助"随时查看此列表。</div></div>';

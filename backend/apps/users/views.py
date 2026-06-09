@@ -23,7 +23,6 @@ class LoginView(APIView):
             token = generate_jwt(user)
             return Response({'token': token,'user':UserSerializer(user).data})
         else:
-            print(serializer.errors)
             return Response({"message":"参数验证失败"}, status=status.HTTP_400_BAD_REQUEST)
 
 
@@ -39,7 +38,6 @@ class ResetPwdView(APIView):
             request.user.save()
             return Response({"code":200})
         else:
-            print(serializer.errors)
             detail = list(serializer.errors.values())[0][0]
             return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 
@@ -52,7 +50,6 @@ class RegisterView(APIView):
             token = generate_jwt(user)
             return Response({'token': token, 'user': UserSerializer(user).data})
         else:
-            print(serializer.errors)
             detail = list(serializer.errors.values())[0][0] if serializer.errors else "参数验证失败"
             return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 

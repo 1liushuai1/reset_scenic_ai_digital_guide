@@ -85,7 +85,6 @@ const initSession = async () => {
     sessionId.value = response.session_id
     addMessage('bot', '您好！我是 AI 数字导览助手，请问有什么可以帮助您的？')
   } catch (error) {
-    console.error('初始化会话失败:', error)
     sessionError.value = true
   } finally {
     loadingSession.value = false
@@ -117,7 +116,6 @@ const handleSendMessage = async () => {
     const response = await sendMessage(sessionId.value, text)
     addMessage('bot', response.answer)
   } catch (error) {
-    console.error('API 调用失败:', error)
     addMessage('bot', '抱歉，处理您的请求时出现了问题。请稍后重试。')
   } finally {
     loading.value = false

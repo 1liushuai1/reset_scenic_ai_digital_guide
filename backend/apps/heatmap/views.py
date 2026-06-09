@@ -246,14 +246,18 @@ class HeatmapAnalyzeView(APIView):
                 if prev_count > 0:
                     s['change_pct'] = round((s['change'] / prev_count) * 100, 1)
                 else:
-                    s['change_pct'] = 100 if s['count'] > 0 else 0
+                    s['change_pct'] = None  # 上一时段无数据，百分比无意义
 
             # 构建 prompt
+            def _format_change(s):
+                if s['change'] == 0:
+                    return '（持平）'
+                sign = '+' if s['change'] >= 0 else ''
+                pct_str = f'{sign}{s["change_pct"]}%' if s['change_pct'] is not None else '新增'
+                return f'（{sign}{s["change"]}，{pct_str}）'
+
             spot_lines = '\n'.join([
-                f"- {s['name']}：{s['count']}人"
-                + (f"（{'+' if s['change'] >= 0 else ''}{s['change']}，"
-                   f"{'+' if s['change_pct'] >= 0 else ''}{s['change_pct']}%"
-                   f"）" if s['change'] != 0 else "（持平）")
+                f"- {s['name']}：{s['count']}人{_format_change(s)}"
                 for s in current_spots
             ])
             top_spot = current_spots[0] if current_spots else None

@@ -131,6 +131,8 @@ const showBoundary = ref(true)
 // 新增：全屏状态
 const isFullscreen = ref(false)
 
+const DEFAULT_HEAT_INTENSITY = 0.6
+
 let map = null
 let heatLayer = null
 let boundaryRect = null
@@ -181,7 +183,7 @@ function generateDemoHeatData(centerLat, centerLng, count = 40) {
       points.push({
         lat,
         lng,
-        intensity: Math.round(hotspot.intensity * (0.6 + Math.random() * 0.4) * 100) / 100,
+        intensity: Math.round(hotspot.intensity * (0.7 + Math.random() * 0.3) * 100) / 100,
       })
     }
   })
@@ -242,7 +244,7 @@ async function refreshData() {
       heatPoints.value = res.results.map((p) => ({
         lat: p.latitude,
         lng: p.longitude,
-        intensity: 0.6,
+        intensity: DEFAULT_HEAT_INTENSITY,
       }))
       renderHeatLayer(heatPoints.value)
       return

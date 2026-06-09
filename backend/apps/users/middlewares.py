@@ -29,7 +29,6 @@ class LoginCheckMiddleware(MiddlewareMixin):
             '/api/chat/history/',
             '/api/chat/feedback/',
             '/api/chat/sessions/',
-            '/api/chat/',
             '/api/heatmap/checkin/',
             '/api/heatmap/checkins/public/',
         ]
@@ -97,6 +96,5 @@ class LoginCheckMiddleware(MiddlewareMixin):
             request.auth = None
         except exceptions.AuthenticationFailed:
             return JsonResponse(data={"detail": "请先登录！"}, status=HTTP_403_FORBIDDEN)
-        except Exception as e:
-            print(e)
+        except Exception:
             return JsonResponse(data={"detail": "请先登录！"}, status=HTTP_403_FORBIDDEN)

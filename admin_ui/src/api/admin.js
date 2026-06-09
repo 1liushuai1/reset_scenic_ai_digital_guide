@@ -1,6 +1,9 @@
 // 在 src/api/admin.js 中封装管理后台 API（基于现有文件优化，函数名按您的要求调整）：
 
 import axios from 'axios'
+import createLogger from '@/utils/logger'
+
+const log = createLogger('admin')
 
 // Cookie 工具
 function getCookie(name) {
@@ -39,14 +42,15 @@ api.interceptors.response.use(
     if (error.response) {
       if (error.response.status === 401) {
         // 未认证，清除 Cookie 并跳转统一登录页
+        log.warn('401 未认证，跳转登录')
         deleteCookie('jwt')
         deleteCookie('user_info')
         window.location.href = 'http://localhost:5000/login'
       } else if (error.response.status === 403) {
         // 未登录或权限不足，清除 Cookie 并跳转登录页
+        log.warn('403 权限不足，跳转登录')
         deleteCookie('jwt')
         deleteCookie('user_info')
-        console.error('认证失败，请重新登录')
         window.location.href = 'http://localhost:5000/login'
       }
     }
@@ -74,7 +78,6 @@ export const getKnowledgeList = async (params = {}) => {
     })
     return response
   } catch (error) {
-    console.error('获取知识库列表失败:', error)
     throw error
   }
 }
@@ -93,7 +96,6 @@ export const uploadKnowledge = async (formData) => {
     })
     return response
   } catch (error) {
-    console.error('上传知识文档失败:', error)
     throw error
   }
 }
@@ -107,7 +109,6 @@ export const deleteKnowledge = async (id) => {
   try {
     await api.delete(`/knowledge/${id}/`)
   } catch (error) {
-    console.error('删除知识文档失败:', error)
     throw error
   }
 }
@@ -125,7 +126,6 @@ export const getDigitalHuman = async () => {
     const response = await api.get('/digital_human/')
     return response
   } catch (error) {
-    console.error('获取数字人配置失败:', error)
     throw error
   }
 }
@@ -140,7 +140,6 @@ export const updateDigitalHuman = async (data) => {
     const response = await api.put('/digital_human/1/', data)
     return response
   } catch (error) {
-    console.error('更新数字人配置失败:', error)
     throw error
   }
 }
@@ -165,7 +164,6 @@ export const getReport = async (params = {}) => {
     })
     return response
   } catch (error) {
-    console.error('获取分析报告失败:', error)
     throw error
   }
 }
@@ -179,7 +177,6 @@ export const getDashboard = async () => {
     const response = await api.get('/dashboard/')
     return response
   } catch (error) {
-    console.error('获取仪表盘数据失败:', error)
     throw error
   }
 }
@@ -194,7 +191,6 @@ export const sendAssistantMessage = async (text) => {
     const response = await api.post('/assistant/', { text })
     return response
   } catch (error) {
-    console.error('助手请求失败:', error)
     throw error
   }
 }

@@ -17,7 +17,6 @@ export const startSession = async () => {
     const response = await api.post('/start/')
     return response.data
   } catch (error) {
-    console.error('启动会话失败:', error)
     throw error
   }
 }
@@ -36,7 +35,6 @@ export const sendMessage = async (sessionId, question) => {
     })
     return response.data
   } catch (error) {
-    console.error('发送消息失败:', error)
     throw error
   }
 }

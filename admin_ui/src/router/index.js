@@ -1,4 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import createLogger from '@/utils/logger'
+
+const log = createLogger('router')
 
 // 管理员布局和页面（一般版）
 import AdminLayout from '@/views/admin/AdminLayout.vue'
@@ -141,7 +144,7 @@ router.beforeEach((to) => {
         return false
       }
     } catch (error) {
-      console.error('解析用户信息失败:', error)
+      log.error('解析用户信息失败:', error)
       deleteCookie('jwt')
       deleteCookie('user_info')
       window.location.href = 'http://localhost:5000/login'
