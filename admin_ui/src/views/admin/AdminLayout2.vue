@@ -1,7 +1,7 @@
 <template>
   <div class="admin-layout">
     <el-container class="layout-container">
-      <el-aside :width="isCollapsed ? '64px' : '220px'" class="admin-sidebar">
+      <el-aside :width="isCollapsed ? '64px' : '200px'" class="admin-sidebar">
         <div class="sidebar-header">
           <h2 v-if="!isCollapsed">管理后台</h2>
           <el-icon v-else class="collapsed-logo"><Odometer /></el-icon>
@@ -13,6 +13,7 @@
           :collapse="isCollapsed"
           @select="handleMenuSelect"
         >
+
           <el-menu-item index="/myadmin2/dashboard">
             <el-icon><Odometer /></el-icon>
             <span>仪表盘</span>

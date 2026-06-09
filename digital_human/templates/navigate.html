@@ -679,12 +679,21 @@
       background: var(--white);
     }
 
+    /* 优化后的布局：上3下2，居中对称 */
     .admin-cards-container {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 2rem;
       max-width: 1200px;
       margin: 0 auto 3rem auto;
+    }
+
+    .admin-row {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      width: 100%;
     }
 
     .admin-card {
@@ -695,7 +704,9 @@
       transition: all var(--transition);
       border: 1px solid var(--border-light);
       text-align: left;
-      text-decoration: none; /* 去掉卡片整体下划线 */
+      text-decoration: none;
+      flex: 1;
+      max-width: 280px;
     }
 
     .admin-card:hover {
@@ -737,14 +748,14 @@
       font-weight: 600;
       margin-bottom: 0.6rem;
       color: var(--text-dark);
-      text-decoration: none; /* 去掉标题下划线 */
+      text-decoration: none;
     }
 
     .admin-card-desc {
       font-size: 0.9rem;
       color: var(--text-muted);
       line-height: 1.7;
-      text-decoration: none; /* 去掉描述文字下划线 */
+      text-decoration: none;
     }
 
     .view-all-btn {
@@ -852,14 +863,23 @@
     }
 
     @media (max-width: 1024px) {
-      .guide-features,
-      .admin-cards-container {
+      .guide-features {
         grid-template-columns: repeat(2, 1fr);
       }
 
       .scenic-grid {
         grid-template-columns: 1fr;
         max-width: 500px;
+      }
+
+      /* 后台卡片响应式适配 */
+      .admin-row {
+        flex-direction: column;
+        align-items: center;
+      }
+      .admin-card {
+        max-width: 350px;
+        width: 100%;
       }
     }
 
@@ -888,8 +908,7 @@
         font-size: 1.9rem;
       }
 
-      .guide-features,
-      .admin-cards-container {
+      .guide-features {
         grid-template-columns: 1fr;
       }
 
@@ -1116,49 +1135,66 @@
     </div>
 
     <div class="admin-cards-container">
-      <a href="http://localhost:3000/myadmin/dashboard" class="admin-card fade-up">
-        <div class="admin-card-image" style="background: linear-gradient(135deg, #1a5c7a, #2d8ab5);">
-          <i class="fa-solid fa-gauge-high"></i>
-          <span class="admin-card-badge">数据看板</span>
-        </div>
-        <div class="admin-card-content">
-          <h3 class="admin-card-title">运营仪表盘</h3>
-          <p class="admin-card-desc">实时监控景区客流、收入、设备状态等核心指标，数据驱动决策</p>
-        </div>
-      </a>
+      <!-- 上排：3个卡片 -->
+      <div class="admin-row">
+        <a href="http://localhost:3000/myadmin/dashboard" class="admin-card fade-up">
+          <div class="admin-card-image" style="background: linear-gradient(135deg, #1a5c7a, #2d8ab5);">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span class="admin-card-badge">数据看板</span>
+          </div>
+          <div class="admin-card-content">
+            <h3 class="admin-card-title">运营仪表盘</h3>
+            <p class="admin-card-desc">实时监控景区客流、收入、设备状态等核心指标，数据驱动决策</p>
+          </div>
+        </a>
 
-      <a href="http://localhost:3000/myadmin/knowledge" class="admin-card fade-up">
-        <div class="admin-card-image" style="background: linear-gradient(135deg, #3a6fb5, #5b8fd4);">
-          <i class="fa-solid fa-book-open"></i>
-          <span class="admin-card-badge">内容管理</span>
-        </div>
-        <div class="admin-card-content">
-          <h3 class="admin-card-title">知识库管理</h3>
-          <p class="admin-card-desc">景点知识、导览词、常见问答统一维护，支持富文本编辑与向量检索</p>
-        </div>
-      </a>
+        <a href="http://localhost:3000/myadmin/knowledge" class="admin-card fade-up">
+          <div class="admin-card-image" style="background: linear-gradient(135deg, #3a6fb5, #5b8fd4);">
+            <i class="fa-solid fa-book-open"></i>
+            <span class="admin-card-badge">内容管理</span>
+          </div>
+          <div class="admin-card-content">
+            <h3 class="admin-card-title">知识库管理</h3>
+            <p class="admin-card-desc">景点知识、导览词、常见问答统一维护，支持富文本编辑与向量检索</p>
+          </div>
+        </a>
 
-      <a href="http://localhost:3000/myadmin/digital-human" class="admin-card fade-up">
-        <div class="admin-card-image" style="background: linear-gradient(135deg, #8b6baa, #b088d4);">
-          <i class="fa-solid fa-user-astronaut"></i>
-          <span class="admin-card-badge">形象配置</span>
-        </div>
-        <div class="admin-card-content">
-          <h3 class="admin-card-title">数字人配置</h3>
-          <p class="admin-card-desc">自定义数字人形象、音色风格与对话逻辑，打造专属景区导游形象</p>
-        </div>
-      </a>
+        <a href="http://localhost:3000/myadmin/digital-human" class="admin-card fade-up">
+          <div class="admin-card-image" style="background: linear-gradient(135deg, #8b6baa, #b088d4);">
+            <i class="fa-solid fa-user-astronaut"></i>
+            <span class="admin-card-badge">形象配置</span>
+          </div>
+          <div class="admin-card-content">
+            <h3 class="admin-card-title">数字人配置</h3>
+            <p class="admin-card-desc">自定义数字人形象、音色风格与对话逻辑，打造专属景区导游形象</p>
+          </div>
+        </a>
+      </div>
 
-      <a href="http://localhost:3000/myadmin/report" class="admin-card fade-up">
-        <div class="admin-card-image" style="background: linear-gradient(135deg, #4a90c4, #6db3d8);">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span class="admin-card-badge">分析报表</span>
-        </div>
-        <div class="admin-card-content">
-          <h3 class="admin-card-title">数据分析</h3>
-          <p class="admin-card-desc">游客行为分析、热门景点排行、导览使用情况等多维度数据报告</p>
-        </div>
-      </a>
+      <!-- 下排：2个卡片，居中对齐 -->
+      <div class="admin-row">
+        <a href="http://localhost:3000/myadmin/report" class="admin-card fade-up">
+          <div class="admin-card-image" style="background: linear-gradient(135deg, #4a90c4, #6db3d8);">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span class="admin-card-badge">分析报表</span>
+          </div>
+          <div class="admin-card-content">
+            <h3 class="admin-card-title">数据分析</h3>
+            <p class="admin-card-desc">游客行为分析、热门景点排行、导览使用情况等多维度数据报告</p>
+          </div>
+        </a>
+
+        <a href="http://localhost:3000/myadmin/heatmap" class="admin-card fade-up">
+          <div class="admin-card-image" style="background: linear-gradient(135deg, #d97706, #fbbf24);">
+            <i class="fa-solid fa-temperature-three-quarters"></i>
+            <span class="admin-card-badge">客流监控</span>
+          </div>
+          <div class="admin-card-content">
+            <h3 class="admin-card-title">景区热力图</h3>
+            <p class="admin-card-desc">实时展示景区各区域客流密度热力分布，助力人流疏导与安全管理</p>
+          </div>
+        </a>
+      </div>
     </div>
 
     <div style="text-align: center;">

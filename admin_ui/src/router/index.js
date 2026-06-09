@@ -29,7 +29,7 @@ const routes = [
   {
     path: '/myadmin',
     component: AdminLayout,
-    meta: { requiresAdmin: true },
+    meta: { requiresAdmin: true, title: '管理后台' },
     children: [
       { path: '', redirect: '/myadmin/dashboard' },
       {
@@ -58,7 +58,7 @@ const routes = [
   {
     path: '/myadmin2',
     component: AdminLayout2,
-    meta: { requiresAdmin: true },
+    meta: { requiresAdmin: true, title: '管理后台' }, // ✅ 这里加上了 title
     children: [
       { path: '', redirect: '/myadmin2/dashboard' },
       {
