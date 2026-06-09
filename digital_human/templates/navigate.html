@@ -1221,12 +1221,15 @@
       const user = getUserInfo();
       if (!user) { window.location.href = '/login'; return; }
       if (user.is_guest) { window.location.href = '/guide'; return; }
-      // 管理员显示后台管理入口
+      // 管理员显示后台管理入口，普通用户强制隐藏
+      var navLink = document.getElementById('adminNavLink');
+      var section = document.getElementById('admin-system');
       if (user.is_superuser) {
-        var navLink = document.getElementById('adminNavLink');
-        var section = document.getElementById('admin-system');
         if (navLink) navLink.style.display = '';
         if (section) section.style.display = '';
+      } else {
+        if (navLink) navLink.style.display = 'none';
+        if (section) section.style.display = 'none';
       }
     }
 
