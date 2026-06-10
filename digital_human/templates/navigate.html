@@ -399,26 +399,27 @@
       pointer-events: none;
     }
 
+    /* 【调整后的按钮样式：缩小尺寸 + 恢复原配色】 */
     .carousel-btn {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.15);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       width: 48px;
       height: 48px;
       border-radius: 50%;
       cursor: pointer;
-      font-size: 1.3rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px);
       transition: all var(--transition);
       pointer-events: auto;
     }
 
     .carousel-btn:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.28);
       border-color: rgba(255, 255, 255, 0.5);
+      transform: scale(1.08);
     }
 
     .carousel-indicators {
@@ -920,6 +921,12 @@
         padding: 0.5rem 1rem;
         font-size: 0.85rem;
       }
+
+      /* 移动端按钮尺寸适配 */
+      .carousel-btn {
+        width: 40px;
+        height: 40px;
+      }
     }
   </style>
 </head>
@@ -982,8 +989,16 @@
     </div>
 
     <div class="carousel-controls">
-      <button class="carousel-btn" id="prevBtn" aria-label="上一张">&lt;</button>
-      <button class="carousel-btn" id="nextBtn" aria-label="下一张">&gt;</button>
+      <button class="carousel-btn" id="prevBtn" aria-label="上一张">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 18L9 12L15 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="carousel-btn" id="nextBtn" aria-label="下一张">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 18L15 12L9 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
     </div>
 
     <div class="carousel-indicators" id="indicators"></div>

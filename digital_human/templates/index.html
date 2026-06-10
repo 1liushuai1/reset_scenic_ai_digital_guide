@@ -931,7 +931,7 @@
             left: 26%;
             top: 18%;
             width: 360px;
-            max-height: 500px;
+            height:500px;
             background: rgba(255, 255, 255, 0.97);
             backdrop-filter: blur(20px);
             border-radius: 20px;
@@ -1003,9 +1003,8 @@
         }
         .smw-mode-btn:hover { background: rgba(59,130,246,0.18); transform: scale(1.1); }
         .smw-mode-btn.command {
-            background: rgba(239,68,68,0.08);
-            color: #ef4444;
-            animation: cmd-pulse 2s ease-in-out infinite;
+            background: rgba(59,130,246,0.08);
+            color: #3b82f6;
         }
         @keyframes cmd-pulse {
             0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
@@ -3570,7 +3569,7 @@
                         'spot': '🏛️', 'route': '🗺️', 'help': '📖',
                         'error': '⚠️'
                     };
-                    const icon = iconMap[type] || '🤖';
+                    const icon = iconMap[type] || '';
                     bubble.innerHTML = `<div class="smw-chat-bubble bot"><span class="smw-chat-icon">${icon}</span> ${msg}</div>`;
                 }
                 container.appendChild(bubble);
@@ -3580,15 +3579,15 @@
             // 指令帮助：在聊天区内展示可用指令列表
             function showCmdHelp() {
                 let html = '<div class="smw-chat-list">';
-                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot"><span class="smw-chat-icon">🤖</span> 您好，欢迎来到指令中心！以下是目前支持的指令：</div></div>';
+                html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot"><span class="smw-chat-icon"></span> 您好，欢迎来到指令中心！以下是目前支持的指令：</div></div>';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot help-bubble">';
-                html += '<div class="smw-help-row"><b>📋 信息查询</b><span>门票 · 时间 · 交通 · 电话 · 餐饮 · 须知</span></div>';
-                html += '<div class="smw-help-row"><b>🏛️ 景点速查</b><span>灵山大佛 · 灵山梵宫 · 九龙灌浴 · 五印坛城 · 天下第一掌 · 阿育王柱</span></div>';
-                html += '<div class="smw-help-row"><b>🗺️ 游览路线</b><span>历史路线 · 自然风光 · 亲子路线</span></div>';
-                html += '<div class="smw-help-row"><b>🎨 外观设置</b><span>换背景 · 换音色</span></div>';
+                html += '<div class="smw-help-row"><b>信息查询</b><span>门票 · 时间 · 交通 · 电话 · 餐饮 · 须知</span></div>';
+                html += '<div class="smw-help-row"><b>景点速查</b><span>灵山大佛 · 灵山梵宫 · 九龙灌浴 · 五印坛城 · 天下第一掌 · 阿育王柱</span></div>';
+                html += '<div class="smw-help-row"><b>游览路线</b><span>历史路线 · 自然风光 · 亲子路线</span></div>';
+                html += '<div class="smw-help-row"><b>外观设置</b><span>换背景 · 换音色</span></div>';
                 if (isUserAdmin()) {
-                    html += '<div class="smw-help-row" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3)"><b>🔐 管理员</b><span>打开后台 · 管理后台 · 后台管理</span></div>';
-                    html += '<div class="smw-help-row" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3)"><b>👥 人流分析</b><span>哪个景点人多 · 热力图 · 客流 · 签到</span></div>';
+                    html += '<div class="smw-help-row" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3)"><b>管理员</b><span>打开后台 · 管理后台 · 后台管理</span></div>';
+                    html += '<div class="smw-help-row" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3)"><b>人流分析</b><span>哪个景点人多 · 热力图 · 客流 · 签到</span></div>';
                 }
                 html += '</div></div>';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">💡 您可以直接在下方输入框输入指令，也可以说"帮助"随时查看此列表。</div></div>';
@@ -3627,13 +3626,13 @@
                     // 开场语 + AI分析 → 聊天气泡
                     const analysisText = data.analysis || '暂无分析结果';
                     html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">';
-                    html += '<span class="smw-chat-icon">🗺️</span> ' + escapeHtml(analysisText);
+                    html += '<span class="smw-chat-icon"></span> ' + escapeHtml(analysisText);
                     html += '</div></div>';
 
                     // 各景点数据 → 卡片
                     if (data.spots && data.spots.length > 0) {
                         html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot admin-dashboard-card">';
-                        html += '<div class="admin-card-header">📍 景点人流量</div>';
+                        html += '<div class="admin-card-header">景点人流量</div>';
                         data.spots.forEach(s => {
                             const c = s.change || 0;
                             const changeStr = c !== 0 ? ((c > 0 ? '+' : '') + c) : '-';
@@ -3645,7 +3644,7 @@
                         });
                         // 跳转完整后台
                         html += '<div style="margin-top:14px;text-align:right">';
-                        html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/heatmap\',\'_blank\')">📋 查看完整热力图</button>';
+                        html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/heatmap\',\'_blank\')"> 查看完整热力图</button>';
                         html += '</div>';
                         html += '</div></div>';
                     }
@@ -3712,7 +3711,7 @@
                 html += '</div></div>';
                 // 数据概览卡片
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot admin-dashboard-card">';
-                html += '<div class="admin-card-header">📋 景区运营数据</div>';
+                html += '<div class="admin-card-header"> 景区运营数据</div>';
                 html += '<div class="admin-card-metrics">';
                 html += '<div class="admin-metric"><span class="admin-metric-val">' + todayVisitors + '</span><span class="admin-metric-label">今日访客</span></div>';
                 html += '<div class="admin-metric"><span class="admin-metric-val">' + weekVisitors + '</span><span class="admin-metric-label">本周访客</span></div>';
@@ -3728,9 +3727,9 @@
                 }
                 // 快速操作按钮
                 html += '<div class="admin-card-actions">';
-                html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin\',\'_blank\')">📋 打开完整后台</button>';
-                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/report\',\'_blank\')">📈 查看数据报表</button>';
-                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/knowledge\',\'_blank\')">📚 知识库管理</button>';
+                html += '<button class="smw-action-btn primary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin\',\'_blank\')"> 打开完整后台</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/report\',\'_blank\')"> 查看数据报表</button>';
+                html += '<button class="smw-action-btn secondary" onclick="window.open(ADMIN_BASE_URL + \'/myadmin/knowledge\',\'_blank\')"> 知识库管理</button>';
                 html += '</div>';
                 html += '</div></div>';
                 html += '</div>';
@@ -3746,10 +3745,10 @@
                 let html = '';
                 html += '<div class="smw-chat-list">';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">';
-                html += '<span class="smw-chat-icon">🤖</span> 您好，欢迎来到指令中心！<br>有什么可以帮助您的吗？';
+                html += '<span class="smw-chat-icon"></span> 您好，欢迎来到指令中心！<br>有什么可以帮助您的吗？';
                 html += '</div></div>';
                 html += '<div class="smw-chat-msg">';
-                html += '<button class="smw-help-btn" onclick="showCmdHelp()">📋 查看可用指令</button>';
+                html += '<button class="smw-help-btn" onclick="showCmdHelp()"> 查看可用指令</button>';
                 html += '</div>';
                 html += '</div>';
                 body.innerHTML = html;
