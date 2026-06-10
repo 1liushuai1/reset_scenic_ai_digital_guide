@@ -388,6 +388,16 @@ scenic_ai_digital_guide/
 - 登录用户最多 5 个活跃会话，超出自动结束最旧的
 - `select_for_update()` 行级锁防止并发竞态
 
+### 多模态情感分析
+
+用户语音 → FunASR 识别文字同时提取语音情感（emotion2vec）→ 与文本情感分析结果融合 → 实时驱动 Live2D 表情
+
+| 组件 | 模型 | 说明 |
+|------|------|------|
+| 语音情感 | emotion2vec (iic/emotion2vec_plus_large) | 阿里达摩院自监督语音情感模型，输出 8 种情绪 + 置信度，~1.9GB |
+| 文本情感 | DeepSeek/qwen-plus LLM | 11 种细腻情感标签（happy/sad/angry/surprised/worried/neutral 等）|
+| 降级路径 | librosa 声学特征 | emotion2vec 加载失败时自动切换规则映射（positive/negative/neutral）|
+
 ### TTS 缓存
 
 - Key：`MD5(文本 + 音色 ID)`

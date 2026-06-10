@@ -1989,7 +1989,7 @@
                 const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
                     text: text,
                     voice_id: currentVoiceId
-                }, { timeout: 30000 });
+                }, { timeout: 45000 });
                 if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
                     const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
                     console.log("[TTS] 音频URL:", audioUrl);
@@ -2415,6 +2415,7 @@
         };
 
         let sessionId = null;
+        let currentVoiceEmotion = null;  // P3: 语音情感特征，来自 ASR 端点
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
         const FLASK_BASE_URL = "";
         const ADMIN_BASE_URL = window.location.protocol + '//' + window.location.hostname + ':3000';
@@ -2488,14 +2489,12 @@
 
         async function initSession() {
             try {
-                // 检测导航类型：浏览器回退时恢复会话，刷新/正常导航时开新会话
-                const navType = (performance.getEntriesByType('navigation')[0] || {}).type;
-                const isBackForward = (navType === 'back_forward');
+                // 有已存储的会话ID → 尝试恢复（刷新、回退均保留聊天记录）
                 const storedId = localStorage.getItem("chatSessionId");
 
-                if (storedId && isBackForward) {
+                if (storedId) {
                     sessionId = storedId;
-                    console.log("浏览器回退，尝试恢复会话:", sessionId);
+                    console.log("尝试恢复会话:", sessionId);
                     try {
                         const url = DJANGO_BASE_URL + "/api/chat/history/?session_id=" + encodeURIComponent(storedId) + "&limit=1";
                         const resp = await axios.get(url, { headers: getAuthHeader(), timeout: 5000 });
@@ -2508,11 +2507,6 @@
                         console.warn("会话已失效，创建新会话:", e.message);
                     }
                     // 会话无效 → 清理并继续创建新会话
-                    localStorage.removeItem("chatSessionId");
-                    sessionId = null;
-                } else if (storedId && !isBackForward) {
-                    // 刷新或正常导航 → 丢弃旧会话，开全新会话
-                    console.log("页面刷新/导航，丢弃旧会话，创建新会话");
                     localStorage.removeItem("chatSessionId");
                     sessionId = null;
                 }
@@ -2546,6 +2540,9 @@
                 currentAbortController.abort();
                 currentAbortController = null;
             }
+            // 重置数字人表情和动作到中性（防止上一会话的动作僵死）
+            setModelEmotion("neutral");
+            playModelMotion("introduction_end");
 
             localStorage.removeItem("chatSessionId");
             await initSession();
@@ -2612,6 +2609,9 @@
                 currentAbortController.abort();
                 currentAbortController = null;
             }
+            // 重置数字人表情和动作到中性（防止切会话时动作僵死）
+            setModelEmotion("neutral");
+            playModelMotion("introduction_end");
 
             // 切换到目标会话
             sessionId = sessionIdToLoad;
@@ -2767,7 +2767,7 @@
                 if (dist < 8) {
                     console.log("[数字人] 检测到点击，打开服务小窗");
                     hideHintBubble();
-                    playModelMotion("agree");
+                    playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
                     stopSpeaking();
                     speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
                     openServiceWindow();
@@ -3046,10 +3046,16 @@
                     sseController.abort();
                     currentAbortController = null;
                 }, 60000);
+                const reqBody = {
+                    session_id: sessionId,
+                    question: text,
+                    voice_emotion: currentVoiceEmotion,  // P3: 多模态语音情感
+                };
+                currentVoiceEmotion = null;  // 用完即清，避免污染下一轮
                 const resp = await fetch(DJANGO_BASE_URL + "/api/chat/stream/", {
                     method: "POST",
                     headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
-                    body: JSON.stringify({ session_id: sessionId, question: text }),
+                    body: JSON.stringify(reqBody),
                     signal: sseController.signal,
                 });
                 clearTimeout(sseTimeout);
@@ -3089,9 +3095,10 @@
                                 }
                                 updateMessageStreaming(answerMsgEl, answerText);
                             } else if (msg.type === "emotion") {
-                                // 接收后端情感分析结果，用于驱动 Live2D 表情
+                                // 接收后端情感分析结果，实时驱动 Live2D 表情
                                 currentEmotion = msg.emotion || "neutral";
                                 currentEmotionIntensity = msg.intensity || 0.5;
+                                setModelEmotion(currentEmotion);
                                 console.log("[情感] 收到:", currentEmotion, "强度:", currentEmotionIntensity);
                             } else if (msg.type === "meta") {
                                 interactionId = msg.interaction_id;
@@ -3265,6 +3272,7 @@
 
                         if (res.data.success && res.data.text) {
                             document.getElementById("textInput").innerText = res.data.text;
+                            currentVoiceEmotion = res.data.voice_emotion || null;  // P3
                             updateStatus("识别成功，请点击发送");
                             adjustInterestPosition();
                         } else {
@@ -3420,7 +3428,7 @@
             // 点击引导气泡：点击气泡等同于点击数字人
             $("#clickHint").click(function () {
                 hideHintBubble();
-                playModelMotion("agree");
+                playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
                 stopSpeaking();
                 speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
                 openServiceWindow();
