@@ -241,6 +241,32 @@
       background: #0b2a2a;
     }
 
+    /* 验证码 */
+    .captcha-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .captcha-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .captcha-img {
+      height: 40px;
+      width: 100px;
+      cursor: pointer;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .captcha-refresh {
+      font-size: 12px;
+      color: #2563eb;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .form-footer {
       width: 100%;
       display: flex;
@@ -357,6 +383,15 @@
             <i class="fa-solid fa-eye"></i>
           </span>
         </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-shield-halved icon"></i>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="user-captcha" placeholder="请输入验证码" maxlength="6" autocomplete="off">
+            <img class="captcha-img" id="user-captcha-img" src="" alt="验证码" title="点击刷新" onclick="refreshCaptcha('user')">
+            <span class="captcha-refresh" onclick="refreshCaptcha('user')">换一张</span>
+          </div>
+          <div class="error-msg" id="user-captcha-err">请输入验证码</div>
+        </div>
         <button class="login-btn" onclick="userLogin()">登 录</button>
       </div>
 
@@ -374,6 +409,15 @@
           <span class="password-toggle" onclick="togglePwd('admin-pwd',this)">
             <i class="fa-solid fa-eye"></i>
           </span>
+        </div>
+        <div class="form-group">
+          <label><i class="fa-solid fa-shield-halved icon"></i>验证码</label>
+          <div class="captcha-row">
+            <input type="text" id="admin-captcha" placeholder="请输入验证码" maxlength="6" autocomplete="off">
+            <img class="captcha-img" id="admin-captcha-img" src="" alt="验证码" title="点击刷新" onclick="refreshCaptcha('admin')">
+            <span class="captcha-refresh" onclick="refreshCaptcha('admin')">换一张</span>
+          </div>
+          <div class="error-msg" id="admin-captcha-err">请输入验证码</div>
         </div>
         <button class="login-btn" onclick="adminLogin()">进入后台</button>
       </div>
@@ -393,6 +437,26 @@
     // ==================== 配置 ====================
     const DJANGO_BASE = "http://localhost:8000";
 
+    // ==================== 验证码状态 ====================
+    const captchaState = { user: null, admin: null };
+
+    async function fetchCaptcha(prefix) {
+      try {
+        const { data } = await axios.get(`${DJANGO_BASE}/api/users/captcha/`);
+        captchaState[prefix] = data.captcha_key;
+        const img = document.getElementById(`${prefix}-captcha-img`);
+        if (img) img.src = data.captcha_image;
+      } catch (_) {
+        // 静默降级，登录时服务端会再次校验
+      }
+    }
+
+    function refreshCaptcha(prefix) {
+      document.getElementById(`${prefix}-captcha`).value = '';
+      document.getElementById(`${prefix}-captcha-err`).style.display = 'none';
+      fetchCaptcha(prefix);
+    }
+
     // ==================== 切换面板 ====================
     const tabs = document.querySelectorAll(".tab-switch button");
     const forms = {
@@ -408,6 +472,9 @@
         btn.classList.add("active");
         Object.values(forms).forEach(f => f.classList.remove("active"));
         forms[t].classList.add("active");
+        // 切到需验证码的标签时自动加载
+        if (t === 'user' && !captchaState.user) fetchCaptcha('user');
+        if (t === 'admin' && !captchaState.admin) fetchCaptcha('admin');
       });
     });
 
@@ -460,6 +527,7 @@
     async function userLogin() {
       const tel = document.getElementById("user-tel").value.trim();
       const pwd = document.getElementById("user-pwd").value.trim();
+      const captcha = document.getElementById("user-captcha").value.trim();
       let ok = true;
 
       if (!isPhone(tel)) {
@@ -476,6 +544,13 @@
         document.getElementById("user-pwd-err").style.display = "none";
       }
 
+      if (!captcha || !captchaState.user) {
+        document.getElementById("user-captcha-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("user-captcha-err").style.display = "none";
+      }
+
       if (!ok) return;
 
       const btn = document.querySelector("#form-user .login-btn");
@@ -484,15 +559,17 @@
 
       try {
         const { data } = await axios.post(`${DJANGO_BASE}/api/users/login/`, {
-          telephone: tel, password: pwd
+          telephone: tel, password: pwd,
+          captcha_key: captchaState.user, captcha_code: captcha
         });
         setCookie("jwt", data.token, 7);
         setCookie("user_info", JSON.stringify(data.user), 7);
         toast("登录成功");
         setTimeout(() => window.location.href = "/navigate", 600);
       } catch (e) {
-        const msg = e.response?.data?.message || "登录失败";
+        const msg = e.response?.data?.detail || e.response?.data?.message || "登录失败";
         toast(msg, true);
+        refreshCaptcha('user');
         btn.disabled = false;
         btn.textContent = "登 录";
       }
@@ -502,6 +579,7 @@
     async function adminLogin() {
       const tel = document.getElementById("admin-tel").value.trim();
       const pwd = document.getElementById("admin-pwd").value.trim();
+      const captcha = document.getElementById("admin-captcha").value.trim();
       let ok = true;
 
       if (!isPhone(tel)) {
@@ -518,6 +596,13 @@
         document.getElementById("admin-pwd-err").style.display = "none";
       }
 
+      if (!captcha || !captchaState.admin) {
+        document.getElementById("admin-captcha-err").style.display = "block";
+        ok = false;
+      } else {
+        document.getElementById("admin-captcha-err").style.display = "none";
+      }
+
       if (!ok) return;
 
       const btn = document.querySelector("#form-admin .login-btn");
@@ -526,11 +611,13 @@
 
       try {
         const { data } = await axios.post(`${DJANGO_BASE}/api/users/login/`, {
-          telephone: tel, password: pwd
+          telephone: tel, password: pwd,
+          captcha_key: captchaState.admin, captcha_code: captcha
         });
         const u = data.user;
         if (!u.is_superuser) {
           toast("非管理员账号", true);
+          refreshCaptcha('admin');
           btn.disabled = false;
           btn.textContent = "进入后台";
           return;
@@ -540,7 +627,9 @@
         toast("管理员登录成功");
         setTimeout(() => window.location.href = "/navigate", 500);
       } catch (e) {
-        toast(e.response?.data?.message || "登录失败", true);
+        const msg = e.response?.data?.detail || e.response?.data?.message || "登录失败";
+        toast(msg, true);
+        refreshCaptcha('admin');
         btn.disabled = false;
         btn.textContent = "进入后台";
       }
@@ -565,6 +654,10 @@
         else location.href = "/navigate";
       } catch (_) { }
     })();
+
+    // ==================== 初始化验证码 ====================
+    // 默认显示用户登录tab，预加载验证码
+    fetchCaptcha('user');
   </script>
 </body>
 

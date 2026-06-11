@@ -8,4 +8,5 @@ urlpatterns = [
     path("register/",views.RegisterView.as_view(),name="register"),
     path("resetpwd/",views.ResetPwdView.as_view(),name="resetpwd"),
     path("profile/",views.UserProfileView.as_view(),name="profile"),
+    path("captcha/",views.CaptchaView.as_view(),name="captcha"),
 ]

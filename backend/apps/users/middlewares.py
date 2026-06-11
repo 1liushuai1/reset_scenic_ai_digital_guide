@@ -21,6 +21,7 @@ class LoginCheckMiddleware(MiddlewareMixin):
         self.white_list = [
             '/api/users/login/',
             '/api/users/register/',
+            '/api/users/captcha/',
         ]
         # 游客可访问但登录用户优先识别身份的路径
         self.guest_allowed = [

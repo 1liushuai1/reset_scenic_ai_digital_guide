@@ -162,6 +162,32 @@
             cursor:not-allowed;
         }
 
+        /* 验证码 */
+        .captcha-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .captcha-row input {
+            flex: 1;
+            min-width: 0;
+        }
+        .captcha-img {
+            height: 44px;
+            width: 100px;
+            cursor: pointer;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+        .captcha-refresh {
+            font-size: 12px;
+            color: #2563eb;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         .link-row {
             text-align:center;
             margin-top:22px;
@@ -264,6 +290,16 @@
             <div class="error-msg" id="pwd2-error">两次密码输入不一致</div>
         </div>
 
+        <div class="form-group">
+            <label>验证码</label>
+            <div class="captcha-row">
+                <input type="text" id="captcha" placeholder="请输入验证码" maxlength="6" autocomplete="off">
+                <img class="captcha-img" id="captcha-img" src="" alt="验证码" title="点击刷新" onclick="refreshCaptcha()">
+                <span class="captcha-refresh" onclick="refreshCaptcha()">换一张</span>
+            </div>
+            <div class="error-msg" id="captcha-error">请输入验证码</div>
+        </div>
+
         <button class="btn-register" onclick="doRegister()">注 册</button>
 
     </div>
@@ -273,6 +309,25 @@
     <script>
         const DJANGO_BASE_URL = 'http://localhost:8000';
 
+        // ==================== 验证码 ====================
+        let captchaKey = null;
+
+        async function fetchCaptcha() {
+            try {
+                const { data } = await axios.get(`${DJANGO_BASE_URL}/api/users/captcha/`);
+                captchaKey = data.captcha_key;
+                const img = document.getElementById('captcha-img');
+                if (img) img.src = data.captcha_image;
+            } catch (_) {}
+        }
+
+        function refreshCaptcha() {
+            document.getElementById('captcha').value = '';
+            document.getElementById('captcha-error').style.display = 'none';
+            fetchCaptcha();
+        }
+
+        // ==================== Toast ====================
         function showToast(msg, isError = false) {
             const toast = document.getElementById('toast');
             toast.textContent = msg;
@@ -291,6 +346,7 @@
             const telephone = document.getElementById('telephone').value.trim();
             const password = document.getElementById('password').value.trim();
             const password2 = document.getElementById('password2').value.trim();
+            const captcha = document.getElementById('captcha').value.trim();
 
             let valid = true;
             if (realname.length < 2 || realname.length > 20) {
@@ -325,6 +381,12 @@
                 document.getElementById('pwd2-error').style.display = 'none';
                 document.getElementById('password2').classList.remove('error');
             }
+            if (!captcha || !captchaKey) {
+                document.getElementById('captcha-error').style.display = 'block';
+                valid = false;
+            } else {
+                document.getElementById('captcha-error').style.display = 'none';
+            }
             if (!valid) return;
 
             const btn = document.querySelector('.btn-register');
@@ -336,7 +398,9 @@
                     realname,
                     telephone,
                     password,
-                    password2
+                    password2,
+                    captcha_key: captchaKey,
+                    captcha_code: captcha
                 });
                 const { token, user } = res.data;
                 setCookie('jwt', token, 7);
@@ -348,6 +412,7 @@
             } catch (err) {
                 const msg = err.response?.data?.detail || err.response?.data?.message || '注册失败，请稍后重试';
                 showToast(msg, true);
+                refreshCaptcha();
                 btn.disabled = false;
                 btn.textContent = '注 册';
             }
@@ -356,6 +421,9 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') doRegister();
         });
+
+        // ==================== 初始化验证码 ====================
+        fetchCaptcha();
     </script>
 </body>
 

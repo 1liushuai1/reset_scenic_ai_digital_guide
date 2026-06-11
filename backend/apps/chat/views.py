@@ -98,18 +98,28 @@ except ImportError as e:
 # ═══════════════════════════════════════════════════════════════
 
 
-def _get_active_session(session_id):
+def _get_active_session(session_id, user=None):
     """
-    获取可用会话（永不过期，手动结束后自动复活）。
+    获取可用会话（永不过期，手动结束后自动复活），并校验归属。
+    参数:
+        session_id: 会话ID
+        user: 当前请求用户（None=匿名）
     返回: (session, error_type)
       - session: Session对象 或 None
-      - error_type: None(成功) | 'not_found'
+      - error_type: None(成功) | 'not_found' | 'forbidden'
     """
     with transaction.atomic():
         try:
             session = Session.objects.select_for_update().get(id=session_id)
         except Session.DoesNotExist:
             return None, 'not_found'
+
+        # 归属校验：登录用户的会话只允许本人访问
+        if session.user is not None:
+            if user is None or not user.is_authenticated:
+                return None, 'forbidden'
+            if session.user != user:
+                return None, 'forbidden'
 
         # 如果已手动结束，自动复活
         if session.status != 'active':
@@ -193,8 +203,11 @@ def stream_chat(request):
     if not session_id:
         return JsonResponse({"error": "缺少 session_id"}, status=400)
 
-    # 验证会话是否存在（手动结束后自动复活）
-    session, err = _get_active_session(session_id)
+    # 验证会话是否存在且归属当前用户
+    user = request.user if request.user.is_authenticated else None
+    session, err = _get_active_session(session_id, user)
+    if err == 'forbidden':
+        return JsonResponse({"error": "无权访问此会话"}, status=403)
     if not session:
         return JsonResponse({"error": "会话不存在"}, status=404)
 
@@ -413,6 +426,14 @@ def chat_history(request):
 
     qs = Interaction.objects.all()
     if session_id:
+        # 校验会话归属：防止用户通过 session_id 访问他人会话记录
+        try:
+            session = Session.objects.get(id=session_id)
+        except Session.DoesNotExist:
+            return JsonResponse({'interactions': []})
+        if session.user is not None:
+            if user is None or not user.is_authenticated or session.user != user:
+                return JsonResponse({'interactions': []})
         qs = qs.filter(session_id=session_id)
     elif user:
         qs = qs.filter(session__user=user)

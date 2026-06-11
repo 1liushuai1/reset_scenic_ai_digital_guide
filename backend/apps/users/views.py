@@ -6,24 +6,21 @@ from datetime import datetime
 from .authentications import generate_jwt
 from rest_framework import response, status
 from .serializers import ResetPwdSerializer
+from .captcha import generate_captcha
 
 
 class LoginView(APIView):
-    def post(self,request):
-        """
-        直接写 LoginSerializer(request.data)，相当于把request.data传给了序列化器的「第一个位置参数（instance）」，
-        而非「data 参数」—— 这会导致序列化器完全无法识别你要校验的前端数据。
-        """
+    def post(self, request):
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.validated_data['user']
-            #password= serializer.validated_data['password']
             last_login = datetime.now()
             user.save()
             token = generate_jwt(user)
-            return Response({'token': token,'user':UserSerializer(user).data})
+            return Response({'token': token, 'user': UserSerializer(user).data})
         else:
-            return Response({"message":"参数验证失败"}, status=status.HTTP_400_BAD_REQUEST)
+            detail = list(serializer.errors.values())[0][0] if serializer.errors else "参数验证失败"
+            return Response({"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
 
 
 class ResetPwdView(APIView):
@@ -70,5 +67,12 @@ class UserProfileView(APIView):
         else:
             detail = list(serializer.errors.values())[0][0] if serializer.errors else "参数验证失败"
             return Response(data={"detail": detail}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CaptchaView(APIView):
+    """GET /api/users/captcha/ — 获取图片验证码"""
+    def get(self, request):
+        data = generate_captcha()
+        return Response(data)
 
 
