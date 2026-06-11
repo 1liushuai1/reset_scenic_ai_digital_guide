@@ -14,6 +14,8 @@ import re
 import hashlib
 import platform as _platform
 from openai import OpenAI
+from voice_emotion import extract_voice_emotion
+
 app = Flask(__name__)
 CORS(app)
 
@@ -415,13 +417,22 @@ def speech_to_text():
         recognized_text = asr_result[0]["text"].strip() if asr_result else ""
         print(f"识别结果: {recognized_text}")
 
+        # ---- P3: 语音情感特征提取（多模态） ----
+        voice_emotion = extract_voice_emotion(temp_wav)
+        print(f"语音情感: {voice_emotion.get('emotion')}/{voice_emotion.get('intensity')} "
+              f"| 声学特征: {voice_emotion.get('features', {})}")
+
         if not recognized_text:
             recognized_text = "抱歉，没有识别到语音内容"
 
         total_elapsed = time.time() - total_start
         print(f"[耗时] /api/speech-to-text 总耗时: {total_elapsed:.2f}s (ffmpeg={ffmpeg_elapsed:.2f}s, asr={asr_elapsed:.2f}s)")
 
-        return jsonify({'success': True, 'text': recognized_text})
+        return jsonify({
+            'success': True,
+            'text': recognized_text,
+            'voice_emotion': voice_emotion,
+        })
 
     except subprocess.TimeoutExpired:
         print(f"ffmpeg 执行超时")

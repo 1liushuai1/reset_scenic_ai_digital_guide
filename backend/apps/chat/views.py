@@ -52,6 +52,36 @@ def label_emotion(text):
     else:
         return 'neutral'
 
+
+# ========== P3: 语音→文本情感映射 ==========
+# voice_emotion.py 输出两种格式：
+#   emotion2vec → happy/sad/angry/surprised/worried/neutral (精细标签)
+#   librosa 降级 → positive/negative/neutral (粗标签)
+# 融合时通过此映射判断语音与文本是否"情感一致"。
+
+VOICE_TO_TEXT_EMOTION = {
+    # ---- emotion2vec 精细标签（与文本侧直接对应） ----
+    'happy':      ['happy', 'excited', 'satisfied'],
+    'sad':        ['sad', 'disappointed'],
+    'angry':      ['angry'],
+    'surprised':  ['surprised', 'excited', 'curious'],
+    'worried':    ['worried', 'confused'],
+    'neutral':    ['neutral', 'curious'],
+    # ---- librosa 降级标签（粗标签→细标签） ----
+    'positive':   ['happy', 'excited', 'satisfied', 'surprised'],
+    'negative':   ['angry', 'sad', 'disappointed', 'worried', 'confused'],
+}
+
+# ========== 缓存过滤 ==========
+
+FAILURE_KEYWORDS = ['失败', '暂不可用', '出错了']
+
+
+def _is_failure_response(text: str) -> bool:
+    """检测响应文本是否为失败/错误内容（避免缓存毒化）"""
+    return any(kw in text for kw in FAILURE_KEYWORDS)
+
+
 # 导入 rag_service（backend/ 目录）
 _BACKEND_DIR = Path(__file__).resolve().parent.parent.parent  # apps/chat/views.py → backend/
 if str(_BACKEND_DIR) not in sys.path:
@@ -154,6 +184,7 @@ def stream_chat(request):
         data = json.loads(raw_body)
         question = data.get("question", "").strip()
         session_id = data.get("session_id", "")
+        voice_emotion = data.get("voice_emotion")  # P3: 来自Flask的语音情感特征
     except (json.JSONDecodeError, UnicodeDecodeError):
         return JsonResponse({"error": "无效的 JSON"}, status=400)
 
@@ -170,12 +201,12 @@ def stream_chat(request):
     cache_key = cache_service.make_key_md5("qa", question.strip())
 
     return StreamingHttpResponse(
-        _independent_stream_generator(session.id, question, cache_key, total_start),
+        _independent_stream_generator(session.id, question, cache_key, total_start, voice_emotion),
         content_type="text/event-stream"
     )
 
 
-def _independent_stream_generator(session_id: str, question: str, cache_key: str, total_start: float):
+def _independent_stream_generator(session_id: str, question: str, cache_key: str, total_start: float, voice_emotion: dict = None):
     """
     完全独立的 SSE 流式生成器。
     只接收原始值参数，内部重新查询所有数据，零闭包引用，彻底避免多线程竞态。
@@ -258,17 +289,44 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
 
         parallel_end = time.time()
         print(f"[流式] 并行阶段完成: {parallel_end - parallel_start:.1f}s "
-              f"(情感: {sentiment.get('emotion', '?')}/{sentiment.get('intensity', '?')})")
+              f"(文本情感: {sentiment.get('emotion', '?')}/{sentiment.get('intensity', '?')})")
+
+        # ---- P3: 多模态情感融合（文本 + 语音） ----
+        fused = dict(sentiment)  # 默认以文本情感为准
+        if voice_emotion and voice_emotion.get('emotion') and not voice_emotion.get('error'):
+            ve_emo = voice_emotion.get('emotion', 'neutral')
+            ve_int = voice_emotion.get('intensity', 0.5)
+            tx_emo = sentiment.get('emotion', 'neutral')
+            tx_int = sentiment.get('intensity', 0.5)
+
+            # 通过映射表判断语音与文本是否情感一致
+            compatible = VOICE_TO_TEXT_EMOTION.get(ve_emo, ['neutral'])
+
+            if tx_emo in compatible:
+                # 语音与文本情感一致 → 增强置信度
+                fused['intensity'] = round(min(tx_int * 0.7 + ve_int * 0.3 + 0.1, 1.0), 2)
+            elif tx_emo == 'neutral' and ve_emo != 'neutral':
+                # 文本中性但语音有情绪 → 语音信号主导，取映射表第一个代表性标签
+                fused['emotion'] = compatible[0]
+                fused['intensity'] = round(ve_int * 0.7, 2)
+            else:
+                # 文本与语音冲突 → 文本主导，降低强度
+                fused['intensity'] = round(max(tx_int * 0.7 - 0.1, 0.3), 2)
+
+            print(f"[融合] 文本={tx_emo}/{tx_int} + 语音={ve_emo}/{ve_int}"
+                  f" → 融合={fused['emotion']}/{fused['intensity']}")
+        elif voice_emotion and voice_emotion.get('error'):
+            print(f"[融合] 语音特征提取失败: {voice_emotion['error']}，使用纯文本情感")
 
         # 推送情感到前端（驱动 Live2D 表情）
-        yield f"data: {json.dumps({'type': 'emotion', 'emotion': sentiment.get('emotion', 'neutral'), 'intensity': sentiment.get('intensity', 0.5)}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'type': 'emotion', 'emotion': fused.get('emotion', 'neutral'), 'intensity': fused.get('intensity', 0.5)}, ensure_ascii=False)}\n\n"
 
         # --- 第3步: LLM 流式生成（使用预检索结果 + 情感调整 prompt）---
         llm_start = time.time()
         first_token_time = None
         print("[流式] LLM 流式生成启动...")
 
-        for token in rag.stream_answer(question, pre_results=results, sentiment=sentiment, history=history):
+        for token in rag.stream_answer(question, pre_results=results, sentiment=fused, history=history):
             if first_token_time is None:
                 first_token_time = time.time()
                 print(f"[流式] 首 token: {(first_token_time - llm_start) * 1000:.0f}ms")
@@ -286,10 +344,13 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                 input_type="text",
                 input_content=question,
                 output_text=full_text,
-                emotion_label=sentiment.get("emotion", "neutral"),
+                emotion_label=fused.get("emotion", "neutral"),
                 latency_ms=int((time.time() - total_start) * 1000),
             )
-            cache_service.set(cache_key, full_text, timeout=3600)
+            if not _is_failure_response(full_text):
+                cache_service.set(cache_key, full_text, timeout=3600)
+            else:
+                print(f"[缓存] 检测到失败响应，跳过缓存: {full_text[:80]}...")
             yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
 
         yield "data: [DONE]\n\n"
@@ -312,7 +373,7 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                     input_type="text",
                     input_content=question,
                     output_text=full_text,
-                    emotion_label=sentiment.get("emotion", "neutral"),
+                    emotion_label=fused.get("emotion", "neutral"),
                     latency_ms=int((time.time() - total_start) * 1000),
                 )
                 session.last_active = timezone.now()
