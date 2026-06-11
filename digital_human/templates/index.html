@@ -76,7 +76,7 @@
         /* ========== 侧边栏切换按钮 ========== */
         .sidebar-trigger {
             position: fixed;
-            top: 18px;
+            top: 8px;
             left: 18px;
             z-index: 110;
             width: 44px;
@@ -270,6 +270,20 @@
             z-index: 1;
         }
 
+        /* 数字人区域磨砂玻璃条 - 与聊天头部高度对齐 */
+.character-glass-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 54.5px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    z-index: 3;
+    pointer-events: none;
+}
+
         /* Live2D 画布透明 */
         #canvas {
             width: 100%;
@@ -282,7 +296,7 @@
             z-index: 2;
         }
 
-        /* ========== 聊天区域：完全透明 ========== */
+        /* ========== 聊天区域：完全透明（左侧发光分割线） ========== */
         .chat-area {
             width: 66.67%;
             height: 100%;
@@ -291,9 +305,10 @@
             display: flex;
             flex-direction: column;
             padding: 0;
-            border-left: none;
+            border-left: 3px solid rgba(255, 255, 255, 0.3);
             z-index: 3;
             position: relative;
+            box-shadow: -2px 0 16px rgba(255, 255, 255, 0.12), -1px 0 24px rgba(0, 240, 255, 0.08);
         }
 
 .chat-header {
@@ -312,7 +327,7 @@
         .chat-title {
             font-size: 20px;
             font-weight: 700;
-            color: #1e293b;
+            color:#9D00FF;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -557,88 +572,6 @@
                 opacity: 1;
                 transform: scale(1.2);
             }
-        }
-
-        /* ========== 可折叠个性化兴趣推荐模块（竖排单列） ========== */
-        .interest-recommend {
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 16px;
-            margin: 0 20px 12px;
-            border: 1px solid rgba(0, 240, 255, 0.4);
-            backdrop-filter: blur(6px);
-            box-shadow: 0 2px 10px rgba(0, 240, 255, 0.2);
-            overflow: hidden;
-            max-width: 170px;
-            /* 关键：固定在聊天区域左下角，不随滚动 */
-            position: absolute;
-            bottom: 75px;
-            left: 0px;
-            z-index: 20;
-            transition: bottom 0.2s ease;
-        }
-
-        .interest-header {
-            padding: 12px 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .interest-header .title {
-            font-size: 13px;
-            color: #3b82f6;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .interest-header .toggle-icon {
-            font-size: 16px;
-            color: #64748b;
-            transition: transform 0.3s ease;
-        }
-
-        .interest-header.collapsed .toggle-icon {
-            transform: rotate(-90deg);
-        }
-
-        .interest-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s ease;
-            padding: 0 15px;
-        }
-
-        .interest-content.expanded {
-            max-height: 200px;
-            padding-bottom: 12px;
-        }
-
-        .interest-tags {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            padding-top: 4px;
-        }
-
-        .interest-tag {
-            padding: 8px 14px;
-            background: rgba(59, 130, 246, 0.1);
-            border: 1px solid rgba(59, 130, 246, 0.4);
-            border-radius: 30px;
-            font-size: 13px;
-            color: #3b82f6;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-align: center;
-        }
-
-        .interest-tag:hover {
-            background: #3b82f6;
-            color: #fff;
-            transform: translateY(-1px);
         }
 
         .input-area {
@@ -1670,6 +1603,7 @@
         <!-- ========== Live2D 数字人区域 ========== -->
         <div class="character-area">
             <canvas id="canvas"></canvas>
+            <div class="character-glass-bar"></div>
         </div>
 
         <!-- ========== 聊天区域 ========== -->
@@ -1687,23 +1621,6 @@
                     <div class="message-bubble">导游：您好！我是您的AI数字人导游，有什么可以帮助您的吗？</div>
                 </div>
             </div>
-
-            <!-- 可折叠个性化兴趣推荐模块 -->
-            <div class="interest-recommend" id="interestRecommend">
-                <div class="interest-header" id="interestHeader">
-                    <div class="title">🧭 个性化兴趣推荐</div>
-                    <div class="toggle-icon">▼</div>
-                </div>
-                <div class="interest-content" id="interestContent">
-                    <div class="interest-tags">
-                        <div class="interest-tag" data-text="我对历史文化很感兴趣，请为我推荐专属游览路线和讲解重点。">历史文化</div>
-                        <div class="interest-tag" data-text="我喜欢自然风光，请推荐适合观景的游览路线和景点讲解重点。">自然风光</div>
-                        <div class="interest-tag" data-text="我想体验当地特色美食，请推荐美食游玩路线。">美食游玩</div>
-                        <div class="interest-tag" data-text="我喜欢拍照打卡，请推荐网红景点和最佳游览路线。">网红打卡</div>
-                    </div>
-                </div>
-            </div>
-
             <div class="input-area" id="inputArea">
                 <div class="input-box" id="textInput" contenteditable="true" placeholder="输入您的问题... (点击麦克风开始语音输入，识别后请点击发送)"></div>
                 <button class="input-btn btn-voice" id="voiceBtn">
@@ -1763,30 +1680,6 @@
     </div>
 
     <script>
-        // ========== 可折叠兴趣推荐模块交互 ==========
-        document.addEventListener('DOMContentLoaded', () => {
-            const header = document.getElementById('interestHeader');
-            const content = document.getElementById('interestContent');
-            if (header && content) {
-                header.addEventListener('click', () => {
-                    header.classList.toggle('collapsed');
-                    content.classList.toggle('expanded');
-                });
-                // 默认收起
-                header.classList.add('collapsed');
-                content.classList.remove('expanded');
-            }
-        });
-
-        // ========== 个性化标签点击：填充输入框并发送 ==========
-        $(document).on('click', '.interest-tag', function () {
-            const txt = $(this).data('text');
-            const input = $('#textInput');
-            if (txt) {
-                input.text(txt);
-                sendMessage();
-            }
-        });
 
         // ========== 左侧导航侧边栏展开/收起逻辑 ==========
         document.addEventListener('DOMContentLoaded', () => {
@@ -1833,32 +1726,6 @@
                 e.stopPropagation();
             });
         });
-
-        // ========== 监听输入框高度变化，自动调整兴趣推荐模块位置 ==========
-        const inputBox = document.getElementById('textInput');
-        const interestRecommend = document.getElementById('interestRecommend');
-        const inputArea = document.getElementById('inputArea');
-        let lastInputHeight = 0;
-
-        function adjustInterestPosition() {
-            const inputHeight = inputBox.offsetHeight;
-            const inputAreaHeight = inputArea.offsetHeight;
-            const baseBottom = 20; // input-area 的 margin-bottom
-            const offset = 12;     // 兴趣推荐和输入框之间的间距
-
-            // 计算新的 bottom 位置：输入框高度 + 间距
-            const newBottom = inputAreaHeight + offset;
-
-            if (newBottom !== lastInputHeight) {
-                interestRecommend.style.bottom = `${newBottom}px`;
-                lastInputHeight = newBottom;
-            }
-        }
-
-        // 监听输入事件，每次输入都调整位置
-        inputBox.addEventListener('input', adjustInterestPosition);
-        // 初始加载时也调整一次
-        adjustInterestPosition();
 
         // 检测背景图片
         (function checkBackground() {
@@ -2162,19 +2029,19 @@
             },
             transport: {
                 title: '交通指南',
-                html: '<p>🚌 公交：<strong>88路、89路</strong>直达</p><p>🚇 地铁：<strong>2号线梅园站</strong>转乘</p><p>🚗 自驾：沪宁高速<strong>无锡北出口</strong></p><p>🅿️ 停车场：P1-P4共<strong>3000车位</strong></p>'
+                html: '<p> 公交：<strong>88路、89路</strong>直达</p><p> 地铁：<strong>2号线梅园站</strong>转乘</p><p> 自驾：沪宁高速<strong>无锡北出口</strong></p><p> 停车场：P1-P4共<strong>3000车位</strong></p>'
             },
             contact: {
                 title: '联系方式',
-                html: '<p>📞 客服热线：<strong>400-168-0803</strong></p><p>🌐 官网：<strong>www.lingshan.com</strong></p><p>📍 地址：无锡市滨湖区马山灵山路1号</p>'
+                html: '<p> 客服热线：<strong>400-168-0803</strong></p><p> 官网：<strong>www.lingshan.com</strong></p><p> 地址：无锡市滨湖区马山灵山路1号</p>'
             },
             food: {
                 title: '餐饮服务',
-                html: '<p>🍽️ <strong>梵宫素斋</strong>（推荐）</p><p>🍃 灵山精舍素食餐厅</p><p>🍜 景区美食街</p><p>🏡 周边农家乐</p>'
+                html: '<p>  <strong>梵宫素斋</strong>（推荐）</p><p> 灵山精舍素食餐厅</p><p> 景区美食街</p><p> 周边农家乐</p>'
             },
             notice: {
                 title: '游览须知',
-                html: '<p>🔇 请保持安静、庄严肃穆</p><p>📷 殿内请勿拍照</p><p>🚭 禁止吸烟及携带荤食</p><p>⏱️ 建议游玩时长：<strong>4-6小时</strong></p>'
+                html: '<p> 请保持安静、庄严肃穆</p><p> 殿内请勿拍照</p><p> 禁止吸烟及携带荤食</p><p> 建议游玩时长：<strong>4-6小时</strong></p>'
             }
         };
 
