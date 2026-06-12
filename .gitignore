@@ -25,6 +25,7 @@ digital_human_venv/
 node_modules/
 dist/
 .vite/
+package-lock.json
 
 # ========================================
 # 环境变量（含密钥，绝对不能提交）
@@ -81,6 +82,16 @@ digital_human/static/model/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# ========================================
+# 内部开发文件（不对外发布）
+# ========================================
+.claude/
+WORK_LOG.md
+working.md
+stash_backup.diff
+reset_scenic_ai_digital_guide_new/
+tests/
 
 # ========================================
 # 文档导出产物（仅根目录，不排除 docinfo/ 下的知识库源文件）
