@@ -12,8 +12,9 @@ admin_ui (Vue 3 :3000) ──→ backend (Django :8000) ──→ MySQL + Redis 
 digital_human (Flask :5000) ───────┘
     │
     ├── Live2D 渲染（PIXI.js + Cubism 4 SDK）
-    ├── Edge-TTS 语音合成（微软免费云 TTS）
+    ├── Edge-TTS 语音合成（微软免费云 TTS，默认）+ Qwen-TTS（阿里云百炼，可选）
     ├── FunASR 语音识别（Paraformer + VAD + 标点恢复）
+    ├── emotion2vec 语音情感识别（阿里达摩院，~1.9GB）
     └── ffmpeg 音频处理
 
 小程序 (WeChat Mini Program) ──→ backend (Django :8000)
@@ -27,9 +28,10 @@ digital_human (Flask :5000) ───────┘
 
 | 功能 | 说明 |
 |------|------|
-| **多模态交互** | 文字输入 + 语音输入（FunASR），文字输出 + 语音输出（Edge-TTS） |
-| **RAG 增强问答** | ChromaDB 向量检索 + BM25 关键词检索 → RRF 融合 → DeepSeek 流式生成 |
-| **Live2D 数字人** | 8 种可切换 2D 虚拟角色，支持拖拽、动作触发、口型同步 |
+| **多模态交互** | 文字输入 + 语音输入（FunASR），文字输出 + 语音输出（Edge-TTS / Qwen-TTS，14 款精选音色） |
+| **多模态情感分析** | 语音情感（emotion2vec）+ 文本情感（LLM）→ 双通道融合 → Live2D 表情实时驱动 |
+| **RAG 增强问答** | ChromaDB 向量检索 + BM25 关键词检索 → RRF 融合 → Qwen-Plus 流式生成 |
+| **Live2D 数字人** | 3 款精选 Live2D 角色（March7th / Haru / Natori），支持拖拽、动作触发、口型同步、情感表情实时驱动 |
 | **多会话管理** | 会话永不过期，侧边栏历史查看与切换，消息点赞/踩反馈 |
 | **管理后台** | Vue 3 双主题，知识库文档上传与管理、数字人配置、数据仪表盘、分析报表、Excel 导出 |
 | **三级鉴权** | JWT（HS256）白名单/游客/强制三级，Flask 与 Django 共用密钥 |
@@ -74,9 +76,11 @@ DB_PORT=3306
 # Redis
 REDIS_URL=redis://127.0.0.1:6379/1
 
-# AI 大模型 API
-DEEPSEEK_API_KEY=你的DeepSeek_API_Key
-DEEPSEEK_API_BASE=https://api.deepseek.com/v1
+# AI 大模型 API（阿里云百炼 DashScope）
+DASHSCOPE_API_KEY=sk-你的阿里云API_Key
+
+# TTS 提供者: edge_tts (微软免费，默认) | qwen_tts (阿里云百炼)
+TTS_PROVIDER=edge_tts
 
 # HuggingFace 镜像（国内加速）
 HF_ENDPOINT=https://hf-mirror.com
@@ -89,7 +93,7 @@ CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000,http://127.0.0.
 
 > `.env` 已被 `.gitignore` 忽略，不会提交到仓库。
 >
-> ⚠️ **`DEEPSEEK_API_KEY` 必须填写**，否则 AI 对话和知识库问答无法正常工作。
+> ⚠️ **`DASHSCOPE_API_KEY` 必须填写**，否则 AI 对话和知识库问答无法正常工作。
 
 ### 3. 创建 Python 虚拟环境
 
@@ -173,10 +177,11 @@ python download_models.py --all
 
 | 组件 | 大小 | 来源 |
 |------|------|------|
-| Live2D 模型 (9个) | ~223MB | 阿里云 OSS |
+| Live2D 模型 (3个) | ~80MB | 阿里云 OSS |
 | ffmpeg | ~100-580MB | 自动适配平台 |
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
 | bge-small-zh 向量模型 | ~185MB | HuggingFace（`--embedding`） |
+| emotion2vec 语音情感模型 | ~1.9GB | ModelScope（首次使用时自动下载） |
 
 ### 7. 初始化知识库
 
@@ -258,7 +263,7 @@ cd admin_ui && npm run dev
 | 数字人交互 | http://localhost:5000 |
 | 管理后台 | http://localhost:3000 |
 | 后端 API | http://localhost:8000 |
-| 数字人预览 | http://localhost:5000/preview?model=Hiyori |
+| 数字人预览 | http://localhost:5000/preview?model=March7th |
 
 ## 下载脚本用法
 
@@ -338,9 +343,9 @@ scenic_ai_digital_guide/
 │   │   ├── preview.html          # 数字人预览（管理后台 iframe）
 │   │   └── home.html             # 登录后中转页
 │   ├── static/
-│   │   ├── model/                # Live2D 模型（8个，脚本下载）
+│   │   ├── model/                # Live2D 模型（3个，脚本下载）
 │   │   ├── js/                   # Live2D SDK（Cubism 4 + PIXI.js）
-│   │   └── preview/              # TTS 音色试听文件
+│   │   └── preview/              # TTS 音色试听文件（14 音色 × 4 句式预生成）
 │   ├── app.py                    # Flask 主程序（TTS/ASR 端点 + JWT 校验）
 │   ├── generated_audio/          # TTS 音频缓存（MD5 命名，3 天自动清理）
 │   ├── temp_audio/               # ASR 临时文件
@@ -376,7 +381,7 @@ scenic_ai_digital_guide/
          → BM25 关键词检索（jieba 分词）
          → RRF 融合排序
          → System Prompt（导游人设）+ 历史 15 轮 + 检索上下文
-         → DeepSeek 流式生成（temperature=0.4，3 次重试）
+         → Qwen-Plus 流式生成（temperature=0.4，3 次重试）
          → SSE 逐 token 推送
          → Redis 缓存（TTL 1h）
          → TTS 合成 → Live2D 播放
@@ -390,13 +395,33 @@ scenic_ai_digital_guide/
 
 ### 多模态情感分析
 
-用户语音 → FunASR 识别文字同时提取语音情感（emotion2vec）→ 与文本情感分析结果融合 → 实时驱动 Live2D 表情
+用户语音 → FunASR 识别文字同时提取语音情感（emotion2vec）→ 与 LLM 文本情感分析结果双通道融合 → 实时驱动 Live2D 表情 + Qwen-TTS 情感语音
+
+**融合策略**：一致增强（同向 → 强度提升）｜语音主导（文本中性 → 语音信号主导）｜冲突降权（矛盾 → 文本主导降强度）
 
 | 组件 | 模型 | 说明 |
 |------|------|------|
 | 语音情感 | emotion2vec (iic/emotion2vec_plus_large) | 阿里达摩院自监督语音情感模型，输出 8 种情绪 + 置信度，~1.9GB |
-| 文本情感 | DeepSeek/qwen-plus LLM | 11 种细腻情感标签（happy/sad/angry/surprised/worried/neutral 等）|
+| 文本情感 | Qwen-Plus LLM | 11 种细腻情感标签（happy/sad/angry/surprised/worried/neutral/grateful/curious/confused/disappointed/hopeful）|
 | 降级路径 | librosa 声学特征 | emotion2vec 加载失败时自动切换规则映射（positive/negative/neutral）|
+| 表情驱动 | Live2D Cubism 4 | SSE 实时推送情感结果 → setModelEmotion() 驱动角色表情 |
+
+### TTS 提供者
+
+系统支持双 TTS 引擎，通过 `.env` 中 `TTS_PROVIDER` 切换，共 14 款精选音色：
+
+| 提供者 | 标识 | 音色数 | 说明 |
+|--------|------|--------|------|
+| Edge-TTS | `edge_tts`（默认） | 5 款 | 微软免费云 TTS（晓晓/晓伊/云希/云健/云扬） |
+| Qwen-TTS | `qwen_tts` | 9 款 | 阿里云百炼 TTS，支持情感语音（通过自然语言指令控制情绪表达） |
+
+Qwen-TTS 集成 11 种情感指令（如 happy → "用开心活泼的语气说话"），根据对话情感自动调整语音表现力。
+
+```env
+# .env
+TTS_PROVIDER=qwen_tts          # 切换到阿里云 TTS
+DASHSCOPE_API_KEY=sk-...       # 阿里云 API Key
+```
 
 ### TTS 缓存
 
@@ -425,7 +450,7 @@ scenic_ai_digital_guide/
 ### Q: 知识库问答不工作？
 
 确保：
-1. `.env` 中 `DEEPSEEK_API_KEY` 已配置
+1. `.env` 中 `DASHSCOPE_API_KEY` 已配置
 2. 向量模型已预下载（运行 `python download_models.py --embedding`）
 3. 已执行 `init_knowledge_base.py` 初始化向量库
 4. Redis 服务正在运行
@@ -439,9 +464,13 @@ scenic_ai_digital_guide/
 
 ### Q: TTS 语音合成失败？
 
-Edge-TTS 依赖微软服务器（`speech.platform.bing.com`），国内网络可能不稳定。如果反复出现 `ConnectionTimeoutError`，可考虑：
-- 检查网络是否能访问微软服务
-- 后续可选本地 TTS 引擎（ChatTTS / CosyVoice / Qwen3-TTS）替代
+系统已内置 TTS 冷启动预热（Flask 启动时自动执行一次合成），正常使用不受影响。若 Edge-TTS 网络不稳定：
+- 切换 `TTS_PROVIDER=qwen_tts` 使用阿里云百炼 TTS（需 DashScope API Key）
+- Qwen-TTS 支持 11 种情感语音自动切换，音质和稳定性均优于 Edge-TTS
+
+### Q: emotion2vec 模型在哪下载？
+
+首次调用语音情感分析时，funasr 自动从 ModelScope 下载（~1.9GB），缓存到 `~/.cache/modelscope/`。国内网络下载速度约 2-3MB/s，约 10 分钟。下载失败会自动降级到 librosa 规则。
 
 ### Q: 首次请求特别慢？
 

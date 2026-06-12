@@ -118,13 +118,8 @@ class DigitalHumanConfig(models.Model):
     """
     # 模型标识符选项
     MODEL_CHOICES = [
-        ('kei_vowels_pro', 'Kei Vowels Pro'),
-        ('Hiyori', 'Hiyori'),
         ('March7th', 'March7th'),
-        ('pachan', 'Pachan'),
-        ('tsumiki', 'Tsumiki'),
         ('haru_greeter_pro_jp', 'Haru Greeter Pro JP'),
-        ('miara_pro_en', 'Miara Pro EN'),
         ('natori_pro_zh', 'Natori Pro ZH'),
     ]
 
@@ -140,7 +135,7 @@ class DigitalHumanConfig(models.Model):
     model_identifier = models.CharField(
         max_length=50,
         choices=MODEL_CHOICES,
-        default='kei_vowels_pro',
+        default='March7th',
         verbose_name='数字人模型'
     )
 

@@ -52,19 +52,14 @@
     <script>
         // ================== 模型路径映射（与 index.html 保持一致） ==================
         const modelMap = {
-            "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
-            "Hiyori": "/static/model/Hiyori/Hiyori.model3.json",
             "March7th": "/static/model/March%207th/March%207th.model3.json",
-            "pachan": "/static/model/pachan/pachan.model3.json",
-            "tsumiki": "/static/model/tsumiki/runtime/tsumiki.model3.json",
             "haru_greeter_pro_jp": "/static/model/haru_greeter_pro_jp/runtime/haru_greeter_t05.model3.json",
-            "miara_pro_en": "/static/model/miara_pro_en/runtime/miara_pro_t03.model3.json",
             "natori_pro_zh": "/static/model/natori_pro_zh/runtime/natori_pro_t06.model3.json"
         };
 
         // ================== 从 URL 参数获取模型标识 ==================
         const params = new URLSearchParams(window.location.search);
-        const modelName = params.get('model') || 'Hiyori';
+        const modelName = params.get('model') || 'March7th';
         const modelUrl = modelMap[modelName];
 
         if (!modelUrl) {
@@ -105,20 +100,12 @@
 
                     if (url.includes("haru")) {
                         scale = 0.20; yOffset = 0.5;
-                    } else if (url.includes("Hiyori")) {
-                        scale = 0.23; yOffset = 0.5;
                     } else if (url.includes("March")) {
                         scale = 0.13; yOffset = 0.5;
-                    } else if (url.includes("tsumiki")) {
-                        scale = 0.21; yOffset = 0.5;
-                    } else if (url.includes("pachan")) {
-                        scale = 0.28; yOffset = 0.5;
                     } else if (url.includes("natori")) {
                         scale = 0.13; yOffset = 0.5;
-                    } else if (url.includes("miara")) {
-                        scale = 0.40; yOffset = 0.5;
                     } else {
-                        scale = 0.50; yOffset = 0.5;
+                        scale = 0.28; yOffset = 0.5;
                     }
 
                     currentModel.scale.set(scale);
