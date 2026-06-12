@@ -43,9 +43,10 @@ class BaseTTSSynthesizer(ABC):
         return filename, filepath
 
     @abstractmethod
-    def synthesize(self, text: str, voice_id: str, output_path: str):
+    def synthesize(self, text: str, voice_id: str, output_path: str, emotion: str = None):
         """
         合成语音并写入 output_path（.mp3）。
+        emotion: 可选情绪标签，Edge-TTS 通过 SSML 实现语气变化。
         需由子类实现。异常由调用方处理。
         """
         ...
@@ -61,8 +62,6 @@ class EdgeTTSSynthesizer(BaseTTSSynthesizer):
     VALID_VOICES = {
         "zh-CN-XiaoxiaoNeural": "晓晓 - 标准女声",
         "zh-CN-XiaoyiNeural":   "晓伊 - 活泼女声",
-        "zh-CN-XiaochenNeural": "晓辰 - 温柔女声",
-        "zh-CN-XiaohanNeural":  "晓涵 - 甜美女声",
         "zh-CN-YunxiNeural":    "云希 - 年轻男声",
         "zh-CN-YunjianNeural":  "云健 - 新闻男声",
         "zh-CN-YunyangNeural":  "云扬 - 深沉男声",
@@ -80,14 +79,13 @@ class EdgeTTSSynthesizer(BaseTTSSynthesizer):
     def default_voice(self) -> str:
         return self.DEFAULT_VOICE
 
-    def synthesize(self, text: str, voice_id: str, output_path: str):
+    def synthesize(self, text: str, voice_id: str, output_path: str, emotion: str = None):
         import edge_tts
 
         async def _gen():
             communicate = edge_tts.Communicate(text, voice_id)
             await communicate.save(output_path)
 
-        # 使用持久事件循环（从 app.py 导入）
         from app import run_async
         run_async(_gen())
 
@@ -99,33 +97,49 @@ class EdgeTTSSynthesizer(BaseTTSSynthesizer):
 class QwenTTSSynthesizer(BaseTTSSynthesizer):
     """阿里云百炼 Qwen3-TTS（付费，音质更好）"""
 
+    # Qwen3-TTS 真实音色（49个），来源: https://qwen.ai/blog?id=qwen3-tts-1128
     VALID_VOICES = {
-        "Cherry":  "Cherry - 通用女声",
-        "Stella":  "Stella - 通用女声",
-        "Lucas":   "Lucas - 通用男声",
-        "William": "William - 通用男声",
-        "Eva":     "Eva - 通用女声",
-        "Ethan":   "Ethan - 通用男声",
-        "Grace":   "Grace - 通用女声",
-        "Henry":   "Henry - 通用男声",
-        "Isabella": "Isabella - 通用女声",
-        "Jack":    "Jack - 通用男声",
-        "Kevin":   "Kevin - 通用男声",
-        "Lily":    "Lily - 通用女声",
-        "Mia":     "Mia - 通用女声",
-        "Noah":    "Noah - 通用男声",
-        "Olivia":  "Olivia - 通用女声",
-        "Penny":   "Penny - 通用女声",
-        "Quinn":   "Quinn - 通用女声",
-        "Rose":    "Rose - 通用女声",
-        "Sophia":  "Sophia - 通用女声",
-        "Tony":    "Tony - 通用男声",
-        "Una":     "Una - 通用女声",
-        "Vivian":  "Vivian - 通用女声",
-        "Wendy":   "Wendy - 通用女声",
-        "Xavier":  "Xavier - 通用男声",
-        "Yoyo":    "Yoyo - 通用女声",
-        "Zoe":     "Zoe - 通用女声",
+        # 女声
+        "Cherry":    "芊悦 - 阳光积极女声",
+        "Serena":    "苏瑶 - 温柔女声",
+        "Chelsie":   "千雪 - 清冷女声",
+        "Vivian":    "十三 - 知性女声",
+        "Maia":      "四月 - 柔和女声",
+        "Bella":     "萌宝 - 童声女声",
+        "Jennifer":  "詹妮弗 - 职业女声",
+        "Katerina":  "卡捷琳娜 - 俄式女声",
+        "Mia":       "乖小妹 - 乖巧女声",
+        "Bellona":   "燕铮莺 - 英气女声",
+        "Bunny":     "萌小姬 - 可爱女声",
+        "Nini":      "邻家妹妹 - 邻家女声",
+        "Seren":     "小婉 - 温婉女声",
+        "Stella":    "少女阿月 - 元气少女",
+        "Sonrisa":   "索尼莎 - 西语女声",
+        "Dolce":     "多尔切 - 意式女声",
+        "Ono Anna":  "小野杏 - 日系女声",
+        "Momo":      "茉兔 - 甜美女声",
+        "Moon":      "月白 - 清淡女声",
+        "Mochi":     "沙小弥 - 童趣女声",
+        "Ebona":     "诡婆婆 - 沙哑女声",
+        "Pip":       "顽屁小孩 - 顽皮童声",
+        "Sohee":     "素熙 - 韩式女声",
+        # 男声
+        "Ethan":     "晨煦 - 阳光男声",
+        "Kai":       "凯 - 沉稳男声",
+        "Ryan":      "甜茶 - 温柔男声",
+        "Aiden":     "艾登 - 磁性男声",
+        "Eldric Sage": "沧明子 - 道士男声",
+        "Vincent":   "田叔 - 中年男声",
+        "Neil":      "阿闻 - 青年男声",
+        "Arthur":    "徐大爷 - 老年男声",
+        "Elias":     "墨讲师 - 讲师男声",
+        "Nofish":    "不吃鱼 - 搞怪男声",
+        "Emilien":   "埃米尔安 - 法式男声",
+        "Radio Gol": "拉迪奥·戈尔 - 播音男声",
+        "Alek":      "阿列克 - 俄式男声",
+        "Lenn":      "莱恩 - 英式男声",
+        "Andre":     "安德雷 - 葡式男声",
+        "Bodega":    "博德加 - 西式男声",
     }
 
     DEFAULT_VOICE = "Cherry"
@@ -145,33 +159,66 @@ class QwenTTSSynthesizer(BaseTTSSynthesizer):
     def default_voice(self) -> str:
         return self.DEFAULT_VOICE
 
-    def synthesize(self, text: str, voice_id: str, output_path: str):
+    # 情绪 → Qwen-TTS instruct 自然语言指令
+    EMOTION_INSTRUCTIONS = {
+        "happy":      "用开心活泼的语气说话，听起来很高兴",
+        "excited":    "用兴奋热情的语气说话，充满活力",
+        "satisfied":  "用温柔满足的语气说话，带着笑意",
+        "sad":        "用温柔低沉的语气说话，带着关心和安慰",
+        "disappointed": "用温和理解的语气说话，带着体谅",
+        "angry":      "用严肃稳重的语气说话，保持冷静克制",
+        "worried":    "用轻柔安抚的语气说话，让人感到安心",
+        "fearful":    "用温和镇定的语气说话，给人安全感",
+        "surprised":  "用轻快好奇的语气说话，带着新鲜感",
+        "confused":   "用耐心温和的语气说话，慢慢解释",
+        "curious":    "用轻快探询的语气说话，带着亲切感",
+    }
+
+    def synthesize(self, text: str, voice_id: str, output_path: str, emotion: str = None):
         """
-        调用 DashScope Qwen3-TTS 合成语音。
-        使用 dashscope SDK → 下载音频 URL → 写入 output_path。
+        调用 DashScope Qwen3-TTS 合成语音（支持情感指令）。
         """
-        import dashscope
-        from dashscope import MultiModalConversation
         import requests as _requests
 
-        response = MultiModalConversation.call(
-            model="qwen3-tts-flash",
-            text=text,
-            voice=voice_id,
-            language_type="Chinese",
-            stream=False,
-            api_key=self.api_key,
-        )
+        # 有情绪时用 instruct 模型 + 自然语言指令
+        instruction = self.EMOTION_INSTRUCTIONS.get(emotion) if emotion else None
+        if instruction:
+            model = "qwen3-tts-instruct-flash"
+        else:
+            model = "qwen3-tts-flash"
 
-        if response.status_code != 200:
+        body = {
+            "model": model,
+            "input": {
+                "text": text,
+                "voice": voice_id,
+                "language_type": "Chinese",
+            },
+        }
+        if instruction:
+            body["input"]["instructions"] = instruction
+
+        resp = _requests.post(
+            "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+            headers={
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json",
+            },
+            json=body,
+            timeout=60,
+        )
+        resp.raise_for_status()
+        result = resp.json()
+
+        if result.get("code") and result["code"] != "":
             raise RuntimeError(
-                f"Qwen TTS 失败 (code={response.status_code}): {response.message}"
+                f"Qwen TTS 失败 (code={result.get('code')}): {result.get('message', '?')}"
             )
 
         try:
-            audio_url = response.output.audio.url
-        except (AttributeError, KeyError):
-            raise RuntimeError(f"Qwen TTS 返回格式异常，无法提取音频 URL")
+            audio_url = result["output"]["audio"]["url"]
+        except (KeyError, TypeError):
+            raise RuntimeError(f"Qwen TTS 返回格式异常: {result}")
 
         audio_resp = _requests.get(audio_url, timeout=30)
         audio_resp.raise_for_status()

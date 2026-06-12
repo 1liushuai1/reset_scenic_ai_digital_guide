@@ -82,6 +82,10 @@ def _emotion2vec_predict(wav_path: str) -> dict:
     raw_emotion = labels[top_idx]
     raw_score = float(scores[top_idx])
 
+    # 兼容中英双语标签（如 '开心/happy' → 'happy'）
+    if '/' in raw_emotion:
+        raw_emotion = raw_emotion.split('/')[-1]
+
     # 映射到文本侧标签体系
     mapped = EMOTION2VEC_TO_TEXT.get(raw_emotion, 'neutral')
 

@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import time
 import sys
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
@@ -219,6 +220,28 @@ def stream_chat(request):
     )
 
 
+
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F600-\U0001F64F"   # emoticons
+    "\U0001F300-\U0001F5FF"   # symbols & pictographs
+    "\U0001F680-\U0001F6FF"   # transport & map
+    "\U0001F1E0-\U0001F1FF"   # flags
+    "\U00002702-\U000027B0"   # dingbats
+    "\U0001F900-\U0001F9FF"   # supplemental symbols
+    "\U0001FA00-\U0001FA6F"   # chess symbols
+    "\U0001FA70-\U0001FAFF"   # symbols extended-A
+    "\U00002600-\U000027BF"   # misc symbols
+    "\uFE00-\uFE0F"           # variation selectors
+    "\u200D"                  # zero-width joiner
+    "]+"
+)
+
+
+def _strip_emoji(text: str) -> str:
+    return _EMOJI_RE.sub("", text).strip()
+
+
 def _independent_stream_generator(session_id: str, question: str, cache_key: str, total_start: float, voice_emotion: dict = None):
     """
     完全独立的 SSE 流式生成器。
@@ -245,6 +268,9 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
         if cached_answer:
             print(f"[流式] 缓存命中: '{cached_answer[:30]}...'")
             for char in cached_answer:
+                char = _strip_emoji(char)
+                if not char:
+                    continue
                 full_text += char
                 yield f"data: {json.dumps({'type': 'text', 'token': char}, ensure_ascii=False)}\n\n"
             if full_text:
@@ -344,8 +370,10 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                 first_token_time = time.time()
                 print(f"[流式] 首 token: {(first_token_time - llm_start) * 1000:.0f}ms")
 
-            full_text += token
-            yield f"data: {json.dumps({'type': 'text', 'token': token}, ensure_ascii=False)}\n\n"
+            stripped = _strip_emoji(token)
+            if stripped:
+                full_text += stripped
+                yield f"data: {json.dumps({'type': 'text', 'token': stripped}, ensure_ascii=False)}\n\n"
 
         llm_end = time.time()
         print(f"[流式] LLM 完成: {llm_end - llm_start:.1f}s")

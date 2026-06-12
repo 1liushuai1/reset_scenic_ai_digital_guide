@@ -189,9 +189,9 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# 阿里云百炼 DashScope API 密钥（用于 RAG 知识库问答）
-# 生产环境请通过环境变量 DASHSCOPE_API_KEY 设置，避免硬编码
-DASHSCOPE_API_KEY = os.environ.get("DASHSCOPE_API_KEY", "")
+# DeepSeek API 密钥（用于 RAG 知识库问答）
+# 生产环境请通过环境变量 DEEPSEEK_API_KEY 设置，避免硬编码
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 
 
 LOGGING = {
@@ -215,10 +215,12 @@ LOGGING = {
         },
         'file': {
             'level': 'DEBUG',
-            'class': 'logging.FileHandler',
-            'filename': os.path.join(BASE_DIR, 'debug.log'),  # 日志文件会生成在项目根目录
+            'class': 'logging.handlers.RotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'debug.log'),
             'formatter': 'verbose',
             'encoding': 'utf-8',
+            'maxBytes': 10 * 1024 * 1024,  # 10MB 自动轮转
+            'backupCount': 3,               # 保留最近 3 个备份
         },
     },
     'loggers': {

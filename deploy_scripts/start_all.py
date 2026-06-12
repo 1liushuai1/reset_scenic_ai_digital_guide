@@ -13,8 +13,10 @@ import sys
 import json
 import time
 import signal
+import logging
 import threading
 import subprocess
+from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 # ── 路径 ──────────────────────────────────────────────
@@ -74,21 +76,31 @@ def _build_cmd(cfg: dict) -> list[str]:
 # ═══════════════════════════════════════════════════════
 
 def _stream_reader(pipe, tag: str, log_path: Path):
-    """在线程中持续读取子进程 stdout，输出到控制台 + 日志文件"""
+    """在线程中持续读取子进程 stdout，输出到控制台 + 日志文件（自动轮转）"""
     log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # 为每个服务创建独立的 RotatingFileHandler（10MB/3个备份）
+    logger_name = f"start_all.{tag}"
+    logger = logging.getLogger(logger_name)
+    logger.propagate = False
+    logger.handlers.clear()
+    handler = RotatingFileHandler(
+        str(log_path), maxBytes=10 * 1024 * 1024, backupCount=3,
+        encoding='utf-8', delay=False,
+    )
+    handler.setFormatter(logging.Formatter('[%(asctime)s] [%(name)s] %(message)s'))
+    logger.addHandler(handler)
+    logger.setLevel(logging.INFO)
+
     prefix = _tag(tag, f"[{tag}]")
-    with open(log_path, "a", encoding="utf-8", buffering=1) as f:
-        for raw in iter(pipe.readline, ""):
-            if _shutdown.is_set():
-                break
-            line = raw.rstrip("\n\r")
-            if not line:
-                continue
-            # 控制台：去掉颜色代码中可能冲突的部分，直接打印
-            print(f"{prefix} {line}")
-            f.write(f"[{tag}] {line}\n")
-        # 进程结束后flush剩余
-        f.flush()
+    for raw in iter(pipe.readline, ""):
+        if _shutdown.is_set():
+            break
+        line = raw.rstrip("\n\r")
+        if not line:
+            continue
+        print(f"{prefix} {line}")
+        logger.info(line)
 
 
 # ═══════════════════════════════════════════════════════

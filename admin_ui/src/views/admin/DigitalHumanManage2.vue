@@ -42,8 +42,8 @@
               placeholder="请选择 TTS 提供者"
               style="width: 300px"
             >
-              <el-option label="Edge-TTS（免费，微软晓晓）" value="edge_tts" />
-              <el-option label="Qwen3-TTS（阿里云百炼，音质更好）" value="qwen_tts" />
+              <el-option label="Edge-TTS" value="edge_tts" />
+              <el-option label="Qwen3-TTS" value="qwen_tts" />
             </el-select>
           </el-form-item>
 
@@ -139,7 +139,7 @@ const scrollContainer = ref(null)
 
 // 表单数据
 const formData = reactive({
-  model_identifier: 'kei_vowels_pro',
+  model_identifier: 'March7th',
   tts_provider: 'edge_tts',
   voice_id: 'zh-CN-XiaoxiaoNeural',
 })
@@ -153,13 +153,8 @@ const formRules = {
 
 // 模型选项
 const modelOptions = [
-  { value: 'kei_vowels_pro', label: 'Kei Vowels Pro' },
-  { value: 'Hiyori', label: 'Hiyori' },
   { value: 'March7th', label: 'March7th' },
-  { value: 'pachan', label: 'Pachan' },
-  { value: 'tsumiki', label: 'Tsumiki' },
   { value: 'haru_greeter_pro_jp', label: 'Haru Greeter Pro JP' },
-  { value: 'miara_pro_en', label: 'Miara Pro EN' },
   { value: 'natori_pro_zh', label: 'Natori Pro ZH' },
 ]
 
@@ -167,19 +162,23 @@ const modelOptions = [
 const edgeVoices = [
   { value: 'zh-CN-XiaoxiaoNeural', label: '晓晓 - 标准女声' },
   { value: 'zh-CN-XiaoyiNeural', label: '晓伊 - 活泼女声' },
-  { value: 'zh-CN-XiaochenNeural', label: '晓辰 - 温柔女声' },
-  { value: 'zh-CN-XiaohanNeural', label: '晓涵 - 甜美女声' },
   { value: 'zh-CN-YunxiNeural', label: '云希 - 年轻男声' },
   { value: 'zh-CN-YunjianNeural', label: '云健 - 新闻男声' },
   { value: 'zh-CN-YunyangNeural', label: '云扬 - 深沉男声' },
 ]
 
 const qwenVoices = [
-  { value: 'Cherry', label: 'Cherry - 通用女声' },
-  { value: 'Stella', label: 'Stella - 通用女声' },
-  { value: 'Lucas', label: 'Lucas - 通用男声' },
-  { value: 'William', label: 'William - 通用男声' },
-  { value: 'Eva', label: 'Eva - 通用女声' },
+  // 女声
+  { value: 'Cherry',     label: 'Cherry - 芊悦·阳光积极（默认）' },
+  { value: 'Serena',     label: 'Serena - 苏瑶·温柔' },
+  { value: 'Maia',       label: 'Maia - 四月·柔和' },
+  { value: 'Mia',        label: 'Mia - 乖小妹·乖巧' },
+  { value: 'Bellona',    label: 'Bellona - 燕铮莺·英气' },
+  { value: 'Jennifer',   label: 'Jennifer - 詹妮弗·职业' },
+  // 男声
+  { value: 'Ethan',      label: 'Ethan - 晨煦·阳光' },
+  { value: 'Kai',        label: 'Kai - 凯·沉稳' },
+  { value: 'Aiden',      label: 'Aiden - 艾登·磁性' },
 ]
 
 const voiceOptions = ref(edgeVoices)
@@ -225,7 +224,8 @@ const previewVoice = () => {
   }
 
   const voiceId = formData.voice_id
-  const audioUrl = `http://localhost:5000/static/preview/${voiceId}.mp3`
+  const prefix = formData.tts_provider === 'qwen_tts' ? 'qwen_' : ''
+  const audioUrl = `http://localhost:5000/static/preview/${prefix}${voiceId}.mp3`
   voiceLoading.value = true
   const audio = new Audio(audioUrl)
 
@@ -277,7 +277,7 @@ const fetchConfig = async () => {
   try {
     const res = await getDigitalHuman()
     currentConfig.value = res
-    formData.model_identifier = res.model_identifier || 'kei_vowels_pro'
+    formData.model_identifier = res.model_identifier || 'March7th'
     formData.tts_provider = res.tts_provider || 'edge_tts'
     formData.voice_id = res.voice_id || 'zh-CN-XiaoxiaoNeural'
     ElMessage.success('配置获取成功')
@@ -309,11 +309,11 @@ const handleSave = async () => {
 
 const handleReset = () => {
   if (currentConfig.value) {
-    formData.model_identifier = currentConfig.value.model_identifier || 'kei_vowels_pro'
+    formData.model_identifier = currentConfig.value.model_identifier || 'March7th'
     formData.tts_provider = currentConfig.value.tts_provider || 'edge_tts'
     formData.voice_id = currentConfig.value.voice_id || 'zh-CN-XiaoxiaoNeural'
   } else {
-    formData.model_identifier = 'kei_vowels_pro'
+    formData.model_identifier = 'March7th'
     formData.tts_provider = 'edge_tts'
     formData.voice_id = 'zh-CN-XiaoxiaoNeural'
   }

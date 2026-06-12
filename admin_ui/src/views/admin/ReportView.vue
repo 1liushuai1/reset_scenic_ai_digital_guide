@@ -57,72 +57,72 @@
     </el-card>
 
     <!-- 情感趋势 3D 柱状图 -->
-    <el-card class="chart-card">
-      <template #header>
-        <div class="card-header">
-          <span>情感趋势分析 (3D柱状图)</span>
-          <div class="chart-actions">
-            <el-button
-              link
-              :icon="isEmotionFullscreen ? Close : FullScreen"
-              @click="toggleEmotionFullscreen"
-            >
-              {{ isEmotionFullscreen ? '退出全屏' : '全屏展示' }}
-            </el-button>
-            <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+      <el-card class="chart-card">
+        <template #header>
+          <div class="card-header">
+            <span>情感趋势分析 (3D柱状图)</span>
+            <div class="chart-actions">
+              <el-button
+                link
+                :icon="isEmotionFullscreen ? Close : FullScreen"
+                @click="toggleEmotionFullscreen"
+              >
+                {{ isEmotionFullscreen ? '退出全屏' : '全屏展示' }}
+              </el-button>
+              <el-button link :icon="Refresh" @click="refreshEmotionChart"> 刷新 </el-button>
+            </div>
           </div>
+        </template>
+
+        <div class="chart-container" ref="emotionContainerRef">
+          <el-button
+            v-if="isEmotionFullscreen"
+            class="fullscreen-exit-btn"
+            circle
+            :icon="Close"
+            @click="toggleEmotionFullscreen"
+          />
+          <div ref="emotionChartRef" style="width: 100%; height: 500px"></div>
         </div>
-      </template>
 
-      <div class="chart-container" ref="emotionContainerRef">
-        <el-button
-          v-if="isEmotionFullscreen"
-          class="fullscreen-exit-btn"
-          circle
-          :icon="Close"
-          @click="toggleEmotionFullscreen"
-        />
-        <div ref="emotionChartRef" style="width: 100%; height: 500px"></div>
-      </div>
+        <div class="chart-description">
+          <p>展示不同日期的情感分布情况，x轴为日期，y轴为情感类型，z轴为数量</p>
+        </div>
+      </el-card>
 
-      <div class="chart-description">
-        <p>展示不同日期的情感分布情况，x轴为日期，y轴为情感类型，z轴为数量</p>
-      </div>
-    </el-card>
-
-    <!-- 热门话题 3D 散点图 -->
-    <el-card class="chart-card">
-      <template #header>
-        <div class="card-header">
-          <span>热门话题分析 (3D散点图)</span>
-          <div class="chart-actions">
-            <el-button
-              link
-              :icon="isTopicFullscreen ? Close : FullScreen"
-              @click="toggleTopicFullscreen"
-            >
-              {{ isTopicFullscreen ? '退出全屏' : '全屏展示' }}
-            </el-button>
-            <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+      <!-- 热门话题 3D 散点图 -->
+      <el-card class="chart-card">
+        <template #header>
+          <div class="card-header">
+            <span>热门话题分析 (3D散点图)</span>
+            <div class="chart-actions">
+              <el-button
+                link
+                :icon="isTopicFullscreen ? Close : FullScreen"
+                @click="toggleTopicFullscreen"
+              >
+                {{ isTopicFullscreen ? '退出全屏' : '全屏展示' }}
+              </el-button>
+              <el-button link :icon="Refresh" @click="refreshTopicChart"> 刷新 </el-button>
+            </div>
           </div>
+        </template>
+
+        <div class="chart-container" ref="topicContainerRef">
+          <el-button
+            v-if="isTopicFullscreen"
+            class="fullscreen-exit-btn"
+            circle
+            :icon="Close"
+            @click="toggleTopicFullscreen"
+          />
+          <div ref="topicChartRef" style="width: 100%; height: 500px"></div>
         </div>
-      </template>
 
-      <div class="chart-container" ref="topicContainerRef">
-        <el-button
-          v-if="isTopicFullscreen"
-          class="fullscreen-exit-btn"
-          circle
-          :icon="Close"
-          @click="toggleTopicFullscreen"
-        />
-        <div ref="topicChartRef" style="width: 100%; height: 500px"></div>
-      </div>
-
-      <div class="chart-description">
-        <p>展示高频话题的分布情况，点的大小表示出现频率，颜色表示话题类别</p>
-      </div>
-    </el-card>
+        <div class="chart-description">
+          <p>展示高频话题的分布情况，点的大小表示出现频率，颜色表示话题类别</p>
+        </div>
+      </el-card>
 
     <!-- 分析建议 -->
     <el-card class="suggestions-card">
@@ -165,8 +165,9 @@
         </div>
       </template>
 
-      <el-tabs v-model="activeTab">
-        <el-tab-pane label="情感趋势数据" name="emotion">
+      <div class="data-row">
+        <div class="data-col">
+          <h3 class="data-col-title">情感趋势数据</h3>
           <el-table :data="emotionTableData" style="width: 100%" stripe border>
             <el-table-column prop="date" label="日期" width="120" />
             <el-table-column prop="emotion" label="情感类型" width="120" />
@@ -175,9 +176,10 @@
               <template #default="{ row }"> {{ row.percentage }}% </template>
             </el-table-column>
           </el-table>
-        </el-tab-pane>
+        </div>
 
-        <el-tab-pane label="热门话题数据" name="topics">
+        <div class="data-col">
+          <h3 class="data-col-title">热门话题数据</h3>
           <el-table :data="reportData.hot_topics" style="width: 100%" stripe border>
             <el-table-column prop="word" label="关键词" width="150" />
             <el-table-column prop="count" label="出现次数" width="100" />
@@ -188,8 +190,8 @@
               </template>
             </el-table-column>
           </el-table>
-        </el-tab-pane>
-      </el-tabs>
+        </div>
+      </div>
     </el-card>
   </div>
 </template>
@@ -766,5 +768,20 @@ onUnmounted(() => {
 
 .data-table-card {
   margin-bottom: 20px;
+}
+
+.data-row {
+  display: flex;
+  gap: 24px;
+}
+.data-col {
+  flex: 1;
+  min-width: 0;
+}
+.data-col-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
 }
 </style>

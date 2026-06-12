@@ -1,8 +1,12 @@
 from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
 from flask_cors import CORS
+from dotenv import load_dotenv
 import edge_tts
 import uuid
 import os
+
+# 加载项目根目录 .env
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"), override=True)
 import asyncio
 import threading
 import json
@@ -182,6 +186,20 @@ try:
     )
     FUNASR_AVAILABLE = True
     print("✓ FunASR 模型加载成功！")
+
+    # 预热模型：用一段 1 秒静音跑一次推理，避免首次请求 CUDA 冷启动超时
+    try:
+        import numpy as np
+        import soundfile as sf
+        warmup_wav = os.path.join(TEMP_DIR, "_warmup.wav")
+        os.makedirs(TEMP_DIR, exist_ok=True)
+        sf.write(warmup_wav, np.zeros(16000, dtype=np.float32), 16000)
+        print("⏳ FunASR 预热中...")
+        _ = funasr_model.generate(input=warmup_wav)
+        os.remove(warmup_wav)
+        print("✓ FunASR 预热完成！")
+    except Exception as e:
+        print(f"⚠ FunASR 预热失败（不影响使用）: {e}")
 except ImportError:
     print("✗ FunASR 未安装，请运行: pip install funasr")
 except Exception as e:
@@ -203,9 +221,45 @@ VALID_VOICES = _tts_synthesizer.valid_voices()
 DEFAULT_VOICE = _tts_synthesizer.default_voice()
 print(f"[TTS] 当前提供者: {_tts_provider_name} | 可用音色: {len(VALID_VOICES)} 个")
 
+# TTS 预热（避免首次请求冷启动失败）
+print("[TTS] 预热中...")
+try:
+    _warmup_path = os.path.join(TEMP_DIR, "_tts_warmup.mp3")
+    _tts_synthesizer.synthesize("测试", DEFAULT_VOICE, _warmup_path)
+    if os.path.exists(_warmup_path):
+        os.remove(_warmup_path)
+    print("[TTS] 预热完成")
+except Exception as e:
+    print(f"[TTS] 预热失败（不影响使用）: {e}")
+
+
+# Emoji 过滤正则（覆盖常见表情符号，防止 TTS 朗读乱码）
+_EMOJI_RE = re.compile(
+    "["
+    "\U0001F600-\U0001F64F"   # emoticons
+    "\U0001F300-\U0001F5FF"   # symbols & pictographs
+    "\U0001F680-\U0001F6FF"   # transport & map
+    "\U0001F1E0-\U0001F1FF"   # flags
+    "\U00002702-\U000027B0"   # dingbats
+    "\U0001F900-\U0001F9FF"   # supplemental symbols
+    "\U0001FA00-\U0001FA6F"   # chess symbols
+    "\U0001FA70-\U0001FAFF"   # extended-A
+    "\U00002600-\U000027BF"   # misc symbols (☀-➿)
+    "\uFE00-\uFE0F"           # variation selectors
+    "\u200D"                  # zero-width joiner
+    "]+"
+)
+
+
+def strip_emojis(text: str) -> str:
+    """移除文本中的表情符号"""
+    return _EMOJI_RE.sub('', text)
+
 
 def clean_markdown(text: str) -> str:
-    """移除常见的 Markdown 标记，保留纯文本"""
+    """移除常见的 Markdown 标记、表情符号和网址，保留纯文本"""
+    text = strip_emojis(text)   # 先清表情
+    text = re.sub(r'https?://\S+|ftp://\S+|www\.\S+', '', text)  # 清网址
     text = re.sub(r'\*{1,2}(.*?)\*{1,2}', r'\1', text)
     text = re.sub(r'`(.*?)`', r'\1', text)
     text = re.sub(r'\[(.*?)\]\(.*?\)', r'\1', text)
@@ -299,6 +353,7 @@ def tts():
         data = request.get_json()
         text = data.get('text', '').strip()
         voice_id = data.get('voice_id', DEFAULT_VOICE)
+        emotion = data.get('emotion', '') or None  # 情绪标签，仅 Edge-TTS + Xiaoxiao 生效
         parse_end = time.time()
         print(f"[性能] 接收请求→解析参数: {parse_end - parse_start:.2f}s")
 
@@ -315,7 +370,7 @@ def tts():
             print(f"[TTS调试] 音色无效，已切换为默认: {voice_id}")
 
         # 根据清洗后的文本和音色生成唯一文件名
-        content_hash = hashlib.md5(f"{text_cleaned}_{voice_id}".encode()).hexdigest()
+        content_hash = hashlib.md5(f"{text_cleaned}_{voice_id}_{emotion}".encode()).hexdigest()
         filename = f"{content_hash}.mp3"
         filepath = os.path.join(AUDIO_DIR, filename)
 
@@ -331,7 +386,7 @@ def tts():
         tts_start = time.time()
         tmp_path = filepath + ".tmp"
         try:
-            _tts_synthesizer.synthesize(text_cleaned, voice_id, tmp_path)
+            _tts_synthesizer.synthesize(text_cleaned, voice_id, tmp_path, emotion=emotion)
             # 原子重命名：只有完全写入成功才替换为正式缓存文件
             os.replace(tmp_path, filepath)
             tts_end = time.time()

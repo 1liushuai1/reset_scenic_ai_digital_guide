@@ -59,8 +59,8 @@
     </div>
 
     <!-- 情感趋势 3D 柱状图 -->
-    <div class="neon-border">
-      <el-card class="chart-card" shadow="never">
+      <div class="neon-border">
+        <el-card class="chart-card" shadow="never">
         <template #header>
           <div class="card-header">
             <span>情感趋势分析 (3D柱状图)</span>
@@ -174,8 +174,9 @@
           </div>
         </template>
 
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="情感趋势数据" name="emotion">
+        <div class="data-row">
+          <div class="data-col">
+            <h3 class="data-col-title">情感趋势数据</h3>
             <el-table :data="emotionTableData" style="width: 100%" border>
               <el-table-column prop="date" label="日期" width="120" />
               <el-table-column prop="emotion" label="情感类型" width="120" />
@@ -184,9 +185,10 @@
                 <template #default="{ row }"> {{ row.percentage }}% </template>
               </el-table-column>
             </el-table>
-          </el-tab-pane>
+          </div>
 
-          <el-tab-pane label="热门话题数据" name="topics">
+          <div class="data-col">
+            <h3 class="data-col-title">热门话题数据</h3>
             <el-table :data="reportData.hot_topics" style="width: 100%" border>
               <el-table-column prop="word" label="关键词" width="150" />
               <el-table-column prop="count" label="出现次数" width="100" />
@@ -200,8 +202,8 @@
                 </template>
               </el-table-column>
             </el-table>
-          </el-tab-pane>
-        </el-tabs>
+          </div>
+        </div>
       </el-card>
     </div>
   </div>
@@ -736,6 +738,21 @@ onUnmounted(() => {
   color: #aaa;
   font-size: 14px;
   text-align: center;
+}
+
+.data-row {
+  display: flex;
+  gap: 24px;
+}
+.data-col {
+  flex: 1;
+  min-width: 0;
+}
+.data-col-title {
+  margin: 0 0 12px 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ccc;
 }
 
 .suggestion-item {

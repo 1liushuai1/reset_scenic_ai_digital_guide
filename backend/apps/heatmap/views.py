@@ -77,17 +77,17 @@ def cluster_checkins_to_spots(checkins, spots=None, radius_km=None):
 
 def _call_llm(prompt):
     """调用 Qwen-Plus 进行分析（非流式）"""
-    api_key = getattr(settings, 'DASHSCOPE_API_KEY', '')
+    api_key = getattr(settings, 'DEEPSEEK_API_KEY', '')
     if not api_key:
-        logger.error('DASHSCOPE_API_KEY not configured, cannot call LLM')
-        raise ValueError('DASHSCOPE_API_KEY 未配置')
-    url = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
+        logger.error('DEEPSEEK_API_KEY not configured, cannot call LLM')
+        raise ValueError('DEEPSEEK_API_KEY 未配置')
+    url = 'https://api.deepseek.com/v1/chat/completions'
     headers = {
         'Authorization': f'Bearer {api_key}',
         'Content-Type': 'application/json',
     }
     data = {
-        'model': 'qwen-plus-latest',
+        'model': 'deepseek-chat',
         'messages': [
             {'role': 'system', 'content': '你是灵山胜境景区运营分析助手。用简洁专业的中文回答，不超过200字。'},
             {'role': 'user', 'content': prompt},

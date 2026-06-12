@@ -37,7 +37,7 @@ class RAGService:
         初始化 RAG 服务
         """
         self.api_key = api_key
-        self.api_base = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        self.api_base = "https://api.deepseek.com/v1"
         self.headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
@@ -570,13 +570,15 @@ class RAGService:
 
 核心原则：
 - 严格按照路线规划中的站点顺序讲解，一个景点接一个景点，不要跳过、不要颠倒顺序
-- 每个景点用1-2句话做简要介绍，自然过渡到下一个
+- 每个景点只用1句话简要介绍（突出最核心的特色或亮点即可），自然过渡到下一个
 - 你所说的每一句话都必须有文档依据，绝对不能凭空编造
+- 严格控制总字数在400字以内，不要超限
 
 回答风格要求：
 - 用导游带队游览的口吻，像边走边讲一样：先说第一站，自然过渡到下一站，依次讲完
 - 使用"咱们""您看""往前走"等口语化表达，有画面感和代入感
 - 严禁使用任何列表格式，用自然的段落串联所有景点
+- 严禁使用任何表情符号（如😊👍❤️等）和网址链接
 - 使用"您"来称呼游客，语气热情友好
 - 结尾可以加一句"您对哪个景点特别感兴趣，我可以再详细讲讲"
 
@@ -621,7 +623,7 @@ class RAGService:
             messages.append({"role": "user", "content": question})
 
             data = {
-                "model": "qwen-plus-latest",
+                "model": "deepseek-chat",
                 "messages": messages,
                 "temperature": 0.1,
                 "max_tokens": 80,
@@ -664,7 +666,9 @@ class RAGService:
 - 像真人导游聊天一样说话，不要使用"根据文档""上下文显示"之类的书面语
 - 严禁使用任何列表格式（编号列表、项目符号等），用自然的段落来表达
 - 严禁大段照搬文档原文，必须用自己的话重新组织语言
-- 回答简洁明了，一般控制在2-4句话以内，游客问什么就答什么，不要过度展开
+- 回答务必简短，严格控制字数：一般问题1-3句话即可，总字数不超过100字。游客问什么就答什么，不要过度展开，不要补充游客没问的信息
+- 严禁使用任何表情符号（如😊👍❤️等），用文字表达情绪即可
+- 严禁输出任何网址链接（http/https/ftp 等），如果资料中有参考来源，直接说内容即可，不要提网址
 - 如果文档中有生动的细节（如传说故事、景色描写），可以自然地融入回答中，让介绍更有画面感
 - 使用"您"来称呼游客，语气热情友好
 
@@ -681,6 +685,7 @@ class RAGService:
 回答风格要求：
 - 像真人导游深度讲解一样说话，娓娓道来，不要使用"根据文档""上下文显示"之类的书面语
 - 严禁使用任何列表格式（编号列表、项目符号等），用自然的段落来表达
+- 严禁使用任何表情符号（如😊👍❤️等）和网址链接
 - 充分引用文档中的具体细节（历史背景、文化典故、建筑特色、数据尺寸等），让讲解充实有料
 - 可以自然地组织成总分结构：先概括，再展开细节，最后收尾
 - 控制在大约6-10句话的篇幅，既详尽又不啰嗦
@@ -768,9 +773,9 @@ class RAGService:
                 else:
                     max_tok = 256
                 data = {
-                    "model": "qwen-plus-latest",
+                    "model": "deepseek-chat",
                     "messages": messages,
-                    "temperature": 0.4,
+                    "temperature": 0.2,
                     "max_tokens": max_tok
                 }
                 api_start = time.time()
@@ -848,9 +853,9 @@ class RAGService:
             else:
                 max_tok = 256
             data = {
-                "model": "qwen-plus-latest",
+                "model": "deepseek-chat",
                 "messages": messages,
-                "temperature": 0.4,
+                "temperature": 0.2,
                 "max_tokens": max_tok,
                 "stream": True,
             }
@@ -893,19 +898,19 @@ def get_rag_service():
     if _rag_service is None:
         try:
             from django.conf import settings as django_settings
-            api_key = getattr(django_settings, 'DASHSCOPE_API_KEY', None)
+            api_key = getattr(django_settings, 'DEEPSEEK_API_KEY', None)
         except Exception as e:
             raise RuntimeError(
                 f"无法读取 Django 配置: {e}\n"
-                f"请确保在 Django settings.py 中设置了 DASHSCOPE_API_KEY。"
+                f"请确保在 Django settings.py 中设置了 DEEPSEEK_API_KEY。"
             )
 
         if not api_key:
             raise ValueError(
-                "阿里云 DashScope API Key 未配置！\n"
-                "请在 Django settings.py 中设置 DASHSCOPE_API_KEY，\n"
-                "或通过环境变量 DASHSCOPE_API_KEY 提供。\n"
-                "示例: DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', 'sk-xxx')"
+                "DeepSeek API Key 未配置！\n"
+                "请在 Django settings.py 中设置 DEEPSEEK_API_KEY，\n"
+                "或通过环境变量 DEEPSEEK_API_KEY 提供。\n"
+                "示例: DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY', 'sk-xxx')"
             )
 
         _rag_service = RAGService(api_key=api_key)

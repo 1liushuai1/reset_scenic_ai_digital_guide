@@ -1560,26 +1560,33 @@
             <div class="sidebar-section-title">设置</div>
 
             <select id="modelSelect" class="sidebar-select" title="选择模型">
-                <option value="kei_vowels_pro">kei_vowels_pro</option>
-                <option value="Hiyori">Hiyori</option>
-                <option value="March7th">March7th</option>
-                <option value="haru_greeter_pro_jp" selected>haru_greeter_pro_jp</option>
-                <option value="pachan">pachan</option>
-                <option value="tsumiki">tsumiki</option>
+                <option value="March7th" selected>March7th</option>
                 <option value="haru_greeter_pro_jp">haru_greeter_pro_jp</option>
-                <option value="miara_pro_en">miara_pro_en</option>
                 <option value="natori_pro_zh">natori_pro_zh</option>
             </select>
 
             <select id="voiceSelect" class="sidebar-select" title="选择音色">
-                <optgroup label="女声">
+                <optgroup label="-- Edge-TTS 女声 --">
                     <option value="zh-CN-XiaoxiaoNeural">晓晓 - 标准女声</option>
                     <option value="zh-CN-XiaoyiNeural">晓伊 - 活泼女声</option>
                 </optgroup>
-                <optgroup label="男声">
+                <optgroup label="-- Edge-TTS 男声 --">
                     <option value="zh-CN-YunxiNeural">云希 - 年轻男声</option>
                     <option value="zh-CN-YunjianNeural">云健 - 新闻男声</option>
                     <option value="zh-CN-YunyangNeural">云扬 - 深沉男声</option>
+                </optgroup>
+                <optgroup label="-- Qwen 女声 --">
+                    <option value="Cherry">Cherry - 芊悦·阳光积极</option>
+                    <option value="Serena">Serena - 苏瑶·温柔</option>
+                    <option value="Maia">Maia - 四月·柔和</option>
+                    <option value="Mia">Mia - 乖小妹·乖巧</option>
+                    <option value="Bellona">Bellona - 燕铮莺·英气</option>
+                    <option value="Jennifer">Jennifer - 詹妮弗·职业</option>
+                </optgroup>
+                <optgroup label="-- Qwen 男声 --">
+                    <option value="Ethan">Ethan - 晨煦·阳光</option>
+                    <option value="Kai">Kai - 凯·沉稳</option>
+                    <option value="Aiden">Aiden - 艾登·磁性</option>
                 </optgroup>
             </select>
 
@@ -1616,11 +1623,8 @@
                 <div class="status-indicator"><span class="status-dot"></span><span id="statusText">导游在线</span></div>
             </div>
             <div class="chat-container" id="chatContainer">
-                <div class="ai-message message">
-                    <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
-                    <div class="message-bubble">导游：您好！我是您的AI数字人导游，有什么可以帮助您的吗？</div>
-                </div>
             </div>
+
             <div class="input-area" id="inputArea">
                 <div class="input-box" id="textInput" contenteditable="true" placeholder="输入您的问题... (点击麦克风开始语音输入，识别后请点击发送)"></div>
                 <button class="input-btn btn-voice" id="voiceBtn">
@@ -1827,6 +1831,31 @@
         let isSending = false;               // 防抖：发送中锁
         let silenceCheckInterval = null;
         let silenceAudioContext = null;
+        const inputBox = document.getElementById('textInput');
+        const interestRecommend = document.getElementById('interestRecommend');
+        const inputArea = document.getElementById('inputArea');
+        let lastInputHeight = 0;
+
+        function adjustInterestPosition() {
+            if (!interestRecommend) return;
+            const inputHeight = inputBox.offsetHeight;
+            const inputAreaHeight = inputArea.offsetHeight;
+            const baseBottom = 20; // input-area 的 margin-bottom
+            const offset = 12;     // 兴趣推荐和输入框之间的间距
+
+            // 计算新的 bottom 位置：输入框高度 + 间距
+            const newBottom = inputAreaHeight + offset;
+
+            if (newBottom !== lastInputHeight) {
+                interestRecommend.style.bottom = `${newBottom}px`;
+                lastInputHeight = newBottom;
+            }
+        }
+
+        // 监听输入事件，每次输入都调整位置
+        inputBox.addEventListener('input', adjustInterestPosition);
+        // 初始加载时也调整一次
+        adjustInterestPosition();
         const SILENCE_TIMEOUT = 3000;  // 3秒无声音自动停止
 
         // ========== 管理意图检测 ==========
@@ -1855,7 +1884,8 @@
             try {
                 const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
                     text: text,
-                    voice_id: currentVoiceId
+                    voice_id: currentVoiceId,
+                    emotion: currentEmotion || "neutral"
                 }, { timeout: 45000 });
                 if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
                     const audioUrl = FLASK_BASE_URL + ttsResp.data.audio_url;
@@ -2219,7 +2249,8 @@
             try {
                 const ttsResp = await axios.post(FLASK_BASE_URL + "/api/tts", {
                     text: text,
-                    voice_id: currentVoiceId
+                    voice_id: currentVoiceId,
+                    emotion: currentEmotion || "neutral"
                 }, { timeout: 10000 });
                 if (ttsResp.data && ttsResp.data.success && ttsResp.data.audio_url) {
                     stopSpeaking();
@@ -2260,24 +2291,14 @@
         function estimateSpeechDuration(text) { return Math.max(3000, text.length * 250); }
 
         const modelMap = {
-            "kei_vowels_pro": "/static/model/kei_vowels_pro/kei_vowels_pro.model3.json",
-            "Hiyori": "/static/model/Hiyori/Hiyori.model3.json",
             "March7th": "/static/model/March%207th/March%207th.model3.json",
-            "pachan": "/static/model/pachan/pachan.model3.json",
-            "tsumiki": "/static/model/tsumiki/runtime/tsumiki.model3.json",
             "haru_greeter_pro_jp": "/static/model/haru_greeter_pro_jp/runtime/haru_greeter_t05.model3.json",
-            "miara_pro_en": "/static/model/miara_pro_en/runtime/miara_pro_t03.model3.json",
             "natori_pro_zh": "/static/model/natori_pro_zh/runtime/natori_pro_t06.model3.json"
         };
 
         const modelPresets = {
-            "kei_vowels_pro": { scale: 0.50, yOffset: 0.60 },
-            "Hiyori": { scale: 0.18, yOffset: 0.58 },
             "March7th": { scale: 0.10, yOffset: 0.62 },
-            "pachan": { scale: 0.30, yOffset: 0.55 },
-            "tsumiki": { scale: 0.18, yOffset: 0.60 },
             "haru_greeter_pro_jp": { scale: 0.18, yOffset: 0.58 },
-            "miara_pro_en": { scale: 0.30, yOffset: 0.56 },
             "natori_pro_zh": { scale: 0.11, yOffset: 0.60 }
         };
 
@@ -2286,9 +2307,25 @@
         const DJANGO_BASE_URL = "http://127.0.0.1:8000";
         const FLASK_BASE_URL = "";
         const ADMIN_BASE_URL = window.location.protocol + '//' + window.location.hostname + ':3000';
-        let currentVoiceId = localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
+        let currentVoiceId = localStorage.getItem("selectedVoice") || "Cherry";
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
+        let _hasAutoGreeted = false;
+
+        // ========== 音色→语音文件工具 ==========
+        const QWEN_VOICE_IDS = ["Cherry","Serena","Maia","Mia","Bellona","Jennifer","Ethan","Kai","Aiden"];
+        function getVoiceProvider(voiceId) {
+            return QWEN_VOICE_IDS.includes(voiceId) ? "qwen" : "edge";
+        }
+        function getGreetingAudio(voiceId) {
+            // 兼容旧文件名格式（Edge 无前缀，Qwen 有 qwen_ 前缀）
+            const p = getVoiceProvider(voiceId);
+            return `/static/preview/greeting_${p}_${voiceId}.mp3`;
+        }
+        function getClickAudio(voiceId, idx) {
+            const p = getVoiceProvider(voiceId);
+            return `/static/preview/click_${voiceId}_${idx}.mp3`;
+        }
 
         // ========== Cookie & 鉴权工具 ==========
         function getCookie(name) {
@@ -2412,8 +2449,7 @@
 
             localStorage.removeItem("chatSessionId");
             await initSession();
-            // 恢复欢迎消息
-            addMessage("您好！我是您的AI数字人导游，有什么可以帮助您的吗？", false);
+            // 欢迎消息由入场自动问候统一处理
             container.scrollTop = container.scrollHeight;
             updateStatus("新对话已开始");
             setTimeout(() => updateStatus("导游在线"), 1500);
@@ -2603,6 +2639,17 @@
                     }
                 }, 1500);
                 updateStatus("导游在线");
+
+                // 首次加载自动问候：触发动作 + 播问候语音 + 显示欢迎词
+                if (!_hasAutoGreeted) {
+                    _hasAutoGreeted = true;
+                    setTimeout(() => {
+                        playModelMotion("bow");
+                        const greetUrl = getGreetingAudio(currentVoiceId);
+                        speak(greetUrl);
+                        addMessage("您好！我是您的导游，有什么可以帮助您的吗？", false);
+                    }, 800);
+                }
             } catch (e) {
                 console.error("模型加载失败:", e);
                 updateStatus("模型加载失败");
@@ -2634,7 +2681,7 @@
                     hideHintBubble();
                     playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
                     stopSpeaking();
-                    speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
+                    speak(getClickAudio(currentVoiceId, Math.floor(Math.random() * 3) + 1));
                     openServiceWindow();
                 }
             });
@@ -3140,13 +3187,13 @@
 
                     try {
                         // 3秒超时
-                        const res = await axios.post("/api/speech-to-text", formData, { timeout: 3000 });
+                        const res = await axios.post("/api/speech-to-text", formData, { timeout: 10000 });
 
                         if (res.data.success && res.data.text) {
                             document.getElementById("textInput").innerText = res.data.text;
                             currentVoiceEmotion = res.data.voice_emotion || null;  // P3
-                            updateStatus("识别成功，请点击发送");
                             adjustInterestPosition();
+                            sendMessage();
                         } else {
                             addMessage("未识别到语音", false);
                         }
@@ -3302,7 +3349,7 @@
                 hideHintBubble();
                 playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
                 stopSpeaking();
-                speak("/static/preview/greeting" + (Math.floor(Math.random() * 3) + 1) + ".mp3");
+                speak(getClickAudio(currentVoiceId, Math.floor(Math.random() * 3) + 1));
                 openServiceWindow();
             });
 
@@ -3364,8 +3411,12 @@
                 { kw: ['帮助','指令','help','命令','功能'], act: 'help' },
                 // 人流分析
                 { kw: ['哪个景点人多','现在人多吗','热力图','人流','拥挤','客流','签到'], act: 'crowd' },
-                // 管理后台
+                // 管理后台（管理员）
                 { kw: ['打开后台','管理后台','admin','进入后台','后台管理'], act: 'admin' },
+                { kw: ['今日访问量','今天多少人','今日访问','今天访问'], act: 'visitCount', admin: true },
+                { kw: ['上周报告','上周数据'], act: 'weeklyReport', admin: true },
+                { kw: ['导出情感报告','导出excel','导出数据','导出报告'], act: 'exportReport', admin: true },
+                { kw: ['热门问题','高频问题','热门','高频'], act: 'hotQuestions', admin: true },
             ];
 
             function smwCommandEngine(text) {
@@ -3417,8 +3468,48 @@
                     case 'crowd':
                         showCrowdAnalysis();
                         return true;
+                    case 'visitCount':
+                    case 'weeklyReport':
+                    case 'exportReport':
+                    case 'hotQuestions':
+                        smwCallAdminAssistant(cmd);
+                        return true;
                     default:
                         return false;
+                }
+            }
+
+            // 调用后端管理助手 API（管理员专属指令）
+            async function smwCallAdminAssistant(cmd) {
+                if (!isUserAdmin()) {
+                    addCmdChat('error', '此功能需要管理员权限，请使用管理员账号登录。');
+                    speakText('此功能需要管理员权限，请使用管理员账号登录。');
+                    return;
+                }
+                const body = document.getElementById('smwBody');
+                body.innerHTML = '<div class="smw-loading"><span class="spinner"></span> 正在查询...</div>';
+                try {
+                    const resp = await axios.post(
+                        DJANGO_BASE_URL + '/api/myadmin/assistant/',
+                        { text: cmd.kw[0] },
+                        { headers: getAuthHeader(), timeout: 10000 }
+                    );
+                    const data = resp.data;
+                    if (data.action === 'show_message') {
+                        addCmdChat('info', data.message);
+                    } else if (data.action === 'redirect') {
+                        addCmdChat('info', data.message);
+                        if (data.redirect_url) {
+                            window.open(data.redirect_url, '_blank');
+                        }
+                    } else if (data.action === 'trigger_export') {
+                        addCmdChat('info', data.message);
+                    } else {
+                        addCmdChat('info', data.message || '查询完成');
+                    }
+                } catch (e) {
+                    console.error('管理助手请求失败:', e);
+                    addCmdChat('error', '请求失败，请稍后重试');
                 }
             }
 
@@ -3469,6 +3560,7 @@
                 if (isUserAdmin()) {
                     html += '<div class="smw-help-row" style="background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3)"><b>管理员</b><span>打开后台 · 管理后台 · 后台管理</span></div>';
                     html += '<div class="smw-help-row" style="background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.3)"><b>人流分析</b><span>哪个景点人多 · 热力图 · 客流 · 签到</span></div>';
+                    html += '<div class="smw-help-row" style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3)"><b>运营数据</b><span>今日访问量 · 上周报告 · 导出报告 · 热门问题</span></div>';
                 }
                 html += '</div></div>';
                 html += '<div class="smw-chat-msg"><div class="smw-chat-bubble bot">💡 您可以直接在下方输入框输入指令，也可以说"帮助"随时查看此列表。</div></div>';
@@ -3732,8 +3824,8 @@
 
             async function initializeApp() {
                 const cfg = await loadAdminConfig();
-                let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "haru_greeter_pro_jp";
-                let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "zh-CN-XiaoxiaoNeural";
+                let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "March7th";
+                let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "Cherry";
                 $("#modelSelect").val(finalModel);
                 $("#voiceSelect").val(finalVoice);
                 currentVoiceId = finalVoice;
