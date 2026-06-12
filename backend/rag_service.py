@@ -902,15 +902,15 @@ def get_rag_service():
         except Exception as e:
             raise RuntimeError(
                 f"无法读取 Django 配置: {e}\n"
-                f"请确保在 Django settings.py 中设置了 DEEPSEEK_API_KEY。"
+                f"请确保在 Django settings.py 中设置了 API Key。"
             )
 
         if not api_key:
             raise ValueError(
-                "DeepSeek API Key 未配置！\n"
-                "请在 Django settings.py 中设置 DEEPSEEK_API_KEY，\n"
-                "或通过环境变量 DEEPSEEK_API_KEY 提供。\n"
-                "示例: DEEPSEEK_API_KEY = os.environ.get('DEEPSEEK_API_KEY', 'sk-xxx')"
+                "AI 大模型 API Key 未配置！\n"
+                "请在 Django settings.py 中设置 DASHSCOPE_API_KEY，\n"
+                "或通过环境变量 DASHSCOPE_API_KEY 提供。\n"
+                "示例: DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', 'sk-xxx')"
             )
 
         _rag_service = RAGService(api_key=api_key)

@@ -57,7 +57,7 @@ cd scenic_ai_digital_guide
 
 ### 2. 配置环境变量
 
-在项目根目录创建 `.env` 文件，填入以下内容：
+在项目根目录创建 `.env` 文件（可从 `.env.example` 复制后修改）：
 
 ```env
 # Django 配置
