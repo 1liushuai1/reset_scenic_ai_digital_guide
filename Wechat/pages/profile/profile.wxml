@@ -25,25 +25,25 @@
   <view class="menu-section">
     <view class="menu-group">
       <view class="menu-row" bindtap="goToHistory">
-        <text class="menu-icon">💬</text><text class="menu-text">聊天记录</text><text class="menu-arr">›</text>
+        <text class="menu-text">聊天记录</text><text class="menu-arr">›</text>
       </view>
       <view class="menu-split"></view>
       <view class="menu-row" bindtap="goToSpots">
-        <text class="menu-icon">🏞️</text><text class="menu-text">景点导览</text><text class="menu-arr">›</text>
+        <text class="menu-text">景点导览</text><text class="menu-arr">›</text>
       </view>
     </view>
     <view class="menu-group">
       <view class="menu-row" bindtap="goToAbout">
-        <text class="menu-icon">ℹ️</text><text class="menu-text">关于灵山</text><text class="menu-arr">›</text>
+        <text class="menu-text">关于灵山</text><text class="menu-arr">›</text>
       </view>
       <view class="menu-split"></view>
       <view class="menu-row" bindtap="clearCache">
-        <text class="menu-icon">🧹</text><text class="menu-text">清除缓存</text><text class="menu-hint">{{cacheSize}}</text><text class="menu-arr">›</text>
+        <text class="menu-text">清除缓存</text><text class="menu-hint">{{cacheSize}}</text><text class="menu-arr">›</text>
       </view>
     </view>
     <view class="menu-group" wx:if="{{isLoggedIn}}">
       <view class="menu-row logout" bindtap="handleLogout">
-        <text class="menu-icon">🚪</text><text class="menu-text">退出登录</text><text class="menu-arr">›</text>
+        <text class="menu-text">退出登录</text><text class="menu-arr">›</text>
       </view>
     </view>
   </view>
