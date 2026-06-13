@@ -25,12 +25,17 @@ class CheckinRateThrottle(AnonRateThrottle):
 
 # ========== 灵山胜境景区 POI 坐标基准 ==========
 SCENIC_SPOTS = [
-    {'name': '灵山大佛',   'lat': 31.4265, 'lng': 120.1012},
-    {'name': '灵山梵宫',   'lat': 31.4260, 'lng': 120.0995},
-    {'name': '九龙灌浴',   'lat': 31.4258, 'lng': 120.0987},
-    {'name': '五印坛城',   'lat': 31.4271, 'lng': 120.1003},
-    {'name': '阿育王柱',   'lat': 31.4252, 'lng': 120.0978},
-    {'name': '天下第一掌', 'lat': 31.4255, 'lng': 120.0980},
+    {'name': '景点1', 'lat': 31.4301, 'lng': 120.0966},
+    {'name': '景点2', 'lat': 31.4287, 'lng': 120.0974},
+    {'name': '景点3', 'lat': 31.4277, 'lng': 120.0980},
+    {'name': '景点4', 'lat': 31.4261, 'lng': 120.0993},
+    {'name': '景点5', 'lat': 31.4246, 'lng': 120.1002},
+    {'name': '景点6', 'lat': 31.4283, 'lng': 120.1023},
+    {'name': '景点7', 'lat': 31.4246, 'lng': 120.1030},
+    {'name': '景点8', 'lat': 31.4212, 'lng': 120.1026},
+    {'name': '景点9', 'lat': 31.4243, 'lng': 120.0963},
+    {'name': '景点10', 'lat': 31.4272, 'lng': 120.1026},
+    {'name': '景点11', 'lat': 31.4234, 'lng': 120.1011},
 ]
 
 CLUSTER_RADIUS_KM = 0.3  # 签到算入景点范围的距离阈值
@@ -194,6 +199,7 @@ class CheckinBatchCreateView(APIView):
         if len(points) > self.MAX_BATCH_SIZE:
             return Response({'error': f'单次最多添加 {self.MAX_BATCH_SIZE} 个签到点'}, status=status.HTTP_400_BAD_REQUEST)
         created = 0
+        ids = []
         for p in points:
             lat = p.get('lat') if p.get('lat') is not None else p.get('latitude')
             lng = p.get('lng') if p.get('lng') is not None else p.get('longitude')
@@ -202,9 +208,22 @@ class CheckinBatchCreateView(APIView):
                 'longitude': lng,
             })
             if serializer.is_valid():
-                serializer.save()
+                obj = serializer.save()
                 created += 1
-        return Response({'created': created}, status=status.HTTP_201_CREATED)
+                ids.append(obj.id)
+        return Response({'created': created, 'ids': ids}, status=status.HTTP_201_CREATED)
+
+
+class CheckinBatchUndoView(APIView):
+    """管理后台撤销批量模拟签到（按 ID 列表删除）"""
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def post(self, request):
+        ids = request.data.get('ids', [])
+        if not ids:
+            return Response({'error': '请提供 ids 数组'}, status=status.HTTP_400_BAD_REQUEST)
+        count, _ = HeatmapCheckin.objects.filter(id__in=ids).delete()
+        return Response({'deleted': count}, status=status.HTTP_200_OK)
 
 
 class HeatmapAnalyzeView(APIView):

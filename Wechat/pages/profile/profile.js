@@ -59,14 +59,10 @@ Page({
   goToAbout() {
     wx.showModal({
       title: '关于灵山AI导游',
-      content: '灵山AI导游是一款基于AI技术的智慧景区导览小程序。\n\n搭载DeepSeek大语言模型，结合语音识别与语音合成技术，为您提供智能问答、景点讲解、路线推荐等全方位导览服务。\n\n📍 无锡灵山胜境旅游景区',
+      content: '灵山AI导游是一款基于AI技术的智慧景区导览小程序。\n\n搭载DeepSeek大语言模型，结合语音识别与语音合成技术，为您提供智能问答、景点讲解、路线推荐等全方位导览服务。\n\n无锡灵山胜境旅游景区',
       showCancel: false,
       confirmText: '我知道了',
     });
-  },
-
-  shareApp() {
-    // 触发页面分享
   },
 
   clearCache() {

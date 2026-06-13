@@ -21,12 +21,15 @@
 
     <!-- 欢迎 -->
     <view class="welcome" wx:if="{{messages.length === 0}}">
-      <image class="welcome-pic" src="/images/hero-bg.png" mode="aspectFill" />
+      <image class="welcome-pic" src="/images/icons/guide-avatar.png" mode="aspectFill" />
       <text class="welcome-title">您好，我是灵山AI导游</text>
       <text class="welcome-sub">历史文化 · 景点讲解 · 路线推荐 · 票务信息</text>
       <view class="welcome-chips">
         <view class="chip" wx:for="{{quickQuestions}}" wx:key="*this"
-          bindtap="sendQuick" data-q="{{item}}">{{item}}</view>
+          bindtap="sendQuick" data-q="{{item}}">
+          <view class="chip-num">{{index + 1}}</view>
+          <text class="chip-text">{{item}}</text>
+        </view>
       </view>
     </view>
 

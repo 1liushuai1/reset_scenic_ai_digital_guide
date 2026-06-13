@@ -18,21 +18,23 @@
   </scroll-view>
 
   <!-- 景点卡片列表 -->
-  <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="list-scroll">
-    <view class="spot-card card fade-in" wx:for="{{filteredSpots}}" wx:key="id"
-      bindtap="goToChat" data-quick="请详细介绍{{item.name}}">
-      <image class="spot-photo" src="/images/spots/{{item.image}}" mode="aspectFill" />
-      <view class="spot-body">
-        <view class="spot-top">
-          <text class="spot-name">{{item.name}}</text>
-          <text class="spot-rating">⭐ {{item.rating}}</text>
-        </view>
-        <text class="spot-desc">{{item.description}}</text>
-        <view class="spot-tags">
-          <text class="tag tag-gold" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="t">{{t}}</text>
+  <view class="scroll-wrap">
+    <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="list-scroll">
+      <view class="spot-card card fade-in" wx:for="{{filteredSpots}}" wx:key="id"
+        bindtap="goToChat" data-quick="请详细介绍{{item.name}}">
+        <image class="spot-photo" src="/images/spots/{{item.image}}" mode="aspectFill" />
+        <view class="spot-body">
+          <view class="spot-top">
+            <text class="spot-name">{{item.name}}</text>
+            <text class="spot-rating">{{item.rating}}</text>
+          </view>
+          <text class="spot-desc">{{item.description}}</text>
+          <view class="spot-tags">
+            <text class="tag tag-gold" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="t">{{t}}</text>
+          </view>
         </view>
       </view>
-    </view>
-    <view class="bottom-spacer"></view>
-  </scroll-view>
+      <view class="bottom-spacer"></view>
+    </scroll-view>
+  </view>
 </view>

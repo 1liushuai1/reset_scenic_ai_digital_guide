@@ -24,16 +24,33 @@
    .msg-area { flex:1; padding:16rpx 24rpx; overflow:hidden; }
    
    /* 欢迎 */
-   .welcome { display:flex; flex-direction:column; align-items:center; padding:80rpx 32rpx 20rpx; }
-   .welcome-pic { width:120rpx; height:120rpx; border-radius:16rpx; margin-bottom:24rpx; }
-   .welcome-title{ font-size:36rpx; font-weight:700; color:#191919; margin-bottom:8rpx; }
-   .welcome-sub  { font-size:26rpx; color:#999; margin-bottom:32rpx; }
-   .welcome-chips{ display:flex; flex-wrap:wrap; justify-content:center; gap:14rpx; }
+   .welcome { display:flex; flex-direction:column; align-items:center; padding:60rpx 32rpx 20rpx; }
+   .welcome-pic { width:100rpx; height:100rpx; border-radius:50%; margin-bottom:20rpx; }
+   .welcome-title{ font-size:36rpx; font-weight:700; color:#191919; margin-bottom:6rpx; }
+   .welcome-sub  { font-size:24rpx; color:#999; margin-bottom:36rpx; }
+   .welcome-chips{ display:flex; flex-direction:column; align-items:center; width:100%; }
+
    .chip {
-     padding:14rpx 24rpx; background:#fff; border:1rpx solid #E5E5E5;
-     border-radius:8rpx; font-size:24rpx; color:#576B95;
+     display:flex; align-items:center;
+     width:85%; padding:16rpx 20rpx; background:#fff; border-radius:12rpx;
+     margin-bottom:10rpx; box-shadow:0 1rpx 4rpx rgba(0,0,0,0.04);
    }
-   .chip:active { background:#E5E5E5; }
+   .chip:last-child { margin-bottom:0; }
+   .chip:active { background:#F2F2F2; }
+
+   /* 序号圆标 */
+   .chip-num {
+     width:34rpx; height:34rpx; border-radius:50%;
+     background:#1B4758; color:#fff;
+     font-size:20rpx; font-weight:600;
+     display:flex; align-items:center; justify-content:center;
+     flex-shrink:0; margin-right:14rpx;
+   }
+
+   .chip-text {
+     flex:1; font-size:24rpx; color:#2C2416;
+     line-height:1.5;
+   }
    
    /* ===== 消息行 ===== */
    .msg-row   { display:flex; align-items:flex-start; margin-bottom:24rpx; }

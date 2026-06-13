@@ -34,7 +34,6 @@
   display: flex; align-items: center; padding: 26rpx 24rpx; gap: 16rpx;
 }
 .menu-row:active { background: var(--bg); }
-.menu-icon { font-size: 36rpx; width: 48rpx; text-align: center; }
 .menu-text { flex: 1; font-size: 28rpx; color: var(--text); }
 .menu-hint { font-size: 24rpx; color: var(--text-hint); }
 .menu-arr  { font-size: 28rpx; color: var(--border); }
