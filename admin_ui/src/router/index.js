@@ -10,6 +10,7 @@ import KnowledgeManage from '@/views/admin/KnowledgeManage.vue'
 import DigitalHumanManage from '@/views/admin/DigitalHumanManage.vue'
 import ReportView from '@/views/admin/ReportView.vue'
 import HeatmapView from '@/views/admin/HeatmapView.vue'
+import NotificationManage from '@/views/admin/NotificationManage.vue'
 
 // 炫酷版布局和页面（文件名带2）
 import AdminLayout2 from '@/views/admin/AdminLayout2.vue'
@@ -55,6 +56,12 @@ const routes = [
       },
       { path: 'report', name: 'AdminReport', component: ReportView, meta: { title: '数据分析' } },
       { path: 'heatmap', name: 'AdminHeatmap', component: HeatmapView, meta: { title: '热力图' } },
+      {
+        path: 'notifications',
+        name: 'AdminNotifications',
+        component: NotificationManage,
+        meta: { title: '消息通知' },
+      },
     ],
   },
   // 炫酷版管理后台（路径前缀 /myadmin2）
@@ -84,6 +91,12 @@ const routes = [
       },
       { path: 'report', name: 'AdminReport2', component: ReportView2, meta: { title: '数据分析' } },
       { path: 'heatmap', name: 'AdminHeatmap2', component: HeatmapView, meta: { title: '热力图' } },
+      {
+        path: 'notifications',
+        name: 'AdminNotifications2',
+        component: NotificationManage,
+        meta: { title: '消息通知' },
+      },
     ],
   },
   {

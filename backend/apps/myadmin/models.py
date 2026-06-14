@@ -186,3 +186,52 @@ class DigitalHumanConfig(models.Model):
         """获取单例配置，如果不存在则创建默认配置"""
         obj, created = cls.objects.get_or_create(id=1)
         return obj
+
+
+class Notification(models.Model):
+    """
+    消息通知模型
+    管理员撰写通知 → 游客端数字人自动接收并播报
+    """
+    id = ShortUUIDField(
+        primary_key=True,
+        editable=False,
+        verbose_name='通知ID'
+    )
+
+    title = models.CharField(
+        max_length=200,
+        verbose_name='通知标题'
+    )
+
+    content = models.TextField(
+        verbose_name='通知内容'
+    )
+
+    is_active = models.BooleanField(
+        default=True,
+        verbose_name='是否启用'
+    )
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_notifications',
+        verbose_name='创建者'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='创建时间'
+    )
+
+    class Meta:
+        db_table = 'notification'
+        verbose_name = '消息通知'
+        verbose_name_plural = '消息通知'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'通知: {self.title}'

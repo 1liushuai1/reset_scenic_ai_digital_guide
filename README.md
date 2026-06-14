@@ -177,7 +177,7 @@ python download_models.py --all
 
 | 组件 | 大小 | 来源 |
 |------|------|------|
-| Live2D 模型 (3个) | ~80MB | 阿里云 OSS |
+| Live2D 模型 (3个) | ~29MB | 已内置仓库 |
 | ffmpeg | ~100-580MB | 自动适配平台 |
 | Redis (仅 Windows) | ~10MB | tporadowski/GitHub |
 | bge-small-zh 向量模型 | ~185MB | HuggingFace（`--embedding`） |
@@ -268,15 +268,14 @@ cd admin_ui && npm run dev
 ## 下载脚本用法
 
 ```bash
-python download_models.py                 # 仅 Live2D 模型
-python download_models.py --ffmpeg        # Live2D + ffmpeg
-python download_models.py --redis         # Live2D + Redis
-python download_models.py --embedding     # Live2D + 向量模型
-python download_models.py --all           # 全部
-python download_models.py --ffmpeg-only   # 仅 ffmpeg
-python download_models.py --redis-only    # 仅 Redis
+python download_models.py --ffmpeg        # 下载 ffmpeg
+python download_models.py --redis         # 下载/安装 Redis
+python download_models.py --embedding     # 下载向量模型
+python download_models.py --all           # 全部依赖
 python download_models.py --force         # 强制重新下载
 ```
+
+> Live2D 模型已内置在 `digital_human/static/model/` 中，无需额外下载。
 
 ## 项目结构
 

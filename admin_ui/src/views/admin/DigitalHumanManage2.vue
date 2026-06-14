@@ -114,7 +114,7 @@
             :src="previewIframeSrc"
             frameborder="0"
             width="100%"
-            height="850px"
+            height="900px"
             scrolling="no"
             allow="autoplay; microphone; camera"
           ></iframe>

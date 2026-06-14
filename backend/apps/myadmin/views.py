@@ -1,3 +1,4 @@
+import json
 import os
 import jieba
 from datetime import datetime, timedelta
@@ -7,13 +8,14 @@ from django.utils import timezone
 from rest_framework import viewsets, status, views
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.renderers import JSONRenderer
-from .models import KnowledgeDocument, DigitalHumanConfig
+from .models import KnowledgeDocument, DigitalHumanConfig, Notification
 from .serializers import (
     KnowledgeDocumentSerializer,
     DigitalHumanConfigSerializer,
-    DocumentUploadSerializer
+    DocumentUploadSerializer,
+    NotificationSerializer,
 )
 from .permissions import IsSuperUser
 from apps.chat.models import Session, Interaction
@@ -195,6 +197,51 @@ class DigitalHumanConfigViewSet(viewsets.ModelViewSet):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+class NotificationViewSet(viewsets.ModelViewSet):
+    """
+    消息通知管理视图集
+    管理员 CRUD，游客通过 latest 端点获取最新通知
+    """
+    queryset = Notification.objects.all()
+    serializer_class = NotificationSerializer
+    permission_classes = [IsAuthenticated, IsSuperUser]
+    http_method_names = ['get', 'post', 'delete', 'head', 'options']
+
+    def list(self, request, *args, **kwargs):
+        queryset = self.filter_queryset(self.get_queryset())
+        is_active = request.query_params.get('active')
+        if is_active is not None:
+            queryset = queryset.filter(is_active=is_active.lower() == 'true')
+        serializer = self.get_serializer(queryset, many=True)
+        return Response(serializer.data)
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def destroy(self, request, *args, **kwargs):
+        """软删除：设置 is_active=False"""
+        instance = self.get_object()
+        instance.is_active = False
+        instance.save(update_fields=['is_active'])
+        serializer = self.get_serializer(instance)
+        return Response(serializer.data)
+
+    @action(detail=False, methods=['get'], permission_classes=[AllowAny])
+    def latest(self, request):
+        """公开端点：获取最新一条活跃通知（游客可访问）"""
+        notification = Notification.objects.filter(
+            is_active=True
+        ).order_by('-created_at').first()
+        if notification:
+            serializer = self.get_serializer(notification)
+            return Response(serializer.data)
+        return Response({'active': False})
+
+
 class ReportView(views.APIView):
     """
     数据分析报告视图
@@ -346,51 +393,86 @@ class ReportView(views.APIView):
 
 class AdminAssistantView(views.APIView):
     """
-    管理后台自然语言助手（规则匹配版）
-    接受 POST { text: "用户输入" }，基于关键词匹配返回对应指令
+    管理后台自然语言助手（LLM Function Calling 版）
+    接受 POST { text: "用户输入" }，由 LLM 自主决策调用哪个工具
     """
     permission_classes = [IsAuthenticated, IsSuperUser]
 
-    def post(self, request):
-        text = (request.data.get('text', '') or '').strip()
-        if not text:
-            return Response(
-                {'error': '请输入指令内容'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
+    # ── Tool 定义（OpenAI / DeepSeek 兼容格式）──
+    TOOLS = [
+        {
+            "type": "function",
+            "function": {
+                "name": "get_today_visitors",
+                "description": "查询今日景区访问人次",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "get_hot_topics",
+                "description": "查询今日游客热门问题Top3",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "analyze_heatmap",
+                "description": "分析今日景区热力图签到数据，查看各景点人流分布、哪些区域拥挤需要关注",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "draft_notification",
+                "description": "基于热力图数据，AI生成一条推送通知草稿（标题+内容），管理员审核后可发送给游客",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "navigate_to_report",
+                "description": "跳转到数据分析报告页面",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "period": {
+                            "type": "string",
+                            "description": "时间范围",
+                            "enum": ["上周", "最近7天", "本月"],
+                        },
+                    },
+                    "required": ["period"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "export_report",
+                "description": "导出情感分析报告为Excel文件",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+    ]
 
+    # ── 工具执行 ──
+    def _execute_tool(self, tool_name: str, tool_args: dict, request) -> dict:
+        """执行工具并返回 {action, message, ...} 结构化结果"""
         today = timezone.now().date()
 
-        # a) 今日访问量
-        if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
+        if tool_name == 'get_today_visitors':
             count = Session.objects.filter(start_time__date=today).count()
-            return Response({
+            return {
                 'action': 'show_message',
                 'message': f'今日访问人次为 {count} 人',
-            })
+            }
 
-        # b) 上周报告
-        if any(kw in text for kw in ('上周报告', '上周数据')):
-            today_weekday = today.weekday()  # 周一=0, 周日=6
-            last_monday = today - timedelta(days=today_weekday + 7)
-            last_sunday = last_monday + timedelta(days=6)
-            start_str = last_monday.strftime('%Y-%m-%d')
-            end_str = last_sunday.strftime('%Y-%m-%d')
-            return Response({
-                'action': 'redirect',
-                'redirect_url': f'/myadmin/report?start={start_str}&end={end_str}',
-                'message': f'已为您跳转到上周数据分析报告（{start_str} ~ {end_str}）',
-            })
-
-        # c) 导出情感报告
-        if any(kw in text for kw in ('导出情感报告', '导出 excel', '导出数据', '导出报告', '导出Excel')):
-            return Response({
-                'action': 'trigger_export',
-                'message': '正在为您导出情感报告，请查看下载文件',
-            })
-
-        # d) 热门问题 / 高频问题
-        if any(kw in text for kw in ('热门问题', '高频问题', '热门', '高频')):
+        elif tool_name == 'get_hot_topics':
             hot = (
                 Interaction.objects
                 .filter(created_at__date=today)
@@ -405,43 +487,384 @@ class AdminAssistantView(views.APIView):
                 for idx, item in enumerate(hot, 1):
                     q = item['input_content'][:40] + ('...' if len(item['input_content']) > 40 else '')
                     lines.append(f"{idx}. {q}（{item['count']}次）")
-                msg = '\n'.join(lines)
-            else:
-                msg = '今日暂无交互数据'
-            return Response({
-                'action': 'show_message',
-                'message': msg,
-            })
+                return {'action': 'show_message', 'message': '\n'.join(lines)}
+            return {'action': 'show_message', 'message': '今日暂无交互数据'}
 
-        # e) 热力图 / 人流分析
-        if any(kw in text for kw in ('热力图', '人流', '哪个景点人多', '拥挤', '客流', '签到')):
-            from apps.heatmap.views import cluster_checkins_to_spots
+        elif tool_name == 'analyze_heatmap':
             from apps.heatmap.models import HeatmapCheckin
+            from apps.heatmap.views import cluster_checkins_to_spots
             today_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
             total = today_checkins.count()
             if total > 0:
                 spots = cluster_checkins_to_spots(today_checkins)
-                top = spots[0] if spots else None
                 spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
                 msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
             else:
                 msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
-            return Response({
+            return {
                 'action': 'redirect',
                 'message': msg,
                 'redirect_url': '/myadmin/heatmap',
+            }
+
+        elif tool_name == 'draft_notification':
+            from apps.heatmap.models import HeatmapCheckin
+            from apps.heatmap.views import cluster_checkins_to_spots, _call_llm
+            now = timezone.now()
+            two_hours_ago = now - timedelta(hours=2)
+            recent = HeatmapCheckin.objects.filter(created_at__gte=two_hours_ago)
+            total = recent.count()
+
+            if total == 0:
+                return {
+                    'action': 'show_message',
+                    'message': '近2小时内暂无签到数据，无法基于热力图生成通知。请先确认景区有游客签到记录后再试。',
+                }
+
+            spots = cluster_checkins_to_spots(recent)
+            top3 = spots[:3]
+            spot_lines = '\n'.join([
+                f"- {s['name']}：{s['count']}人"
+                for s in spots if s['count'] > 0
+            ])
+
+            prompt = (
+                f"你是灵山胜境景区的运营助手。请基于以下签到数据，为管理员撰写一条推送给游客的通知。\n\n"
+                f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
+                f"总签到 {total} 人次。\n\n"
+                f"要求：\n"
+                f"1. 标题：10字以内，醒目简洁\n"
+                f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
+                f"3. 语气亲切，像景区温馨提示\n"
+                f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+            )
+
+            llm_result = _call_llm(prompt)
+            lines = llm_result.strip().split('\n')
+            draft_title = ''
+            draft_content = ''
+            for line in lines:
+                if line.startswith('标题：') or line.startswith('标题:'):
+                    draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                elif line.startswith('内容：') or line.startswith('内容:'):
+                    draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+
+            if not draft_title and not draft_content:
+                draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
+                    f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。感谢您的配合！"
+
+            return {
+                'action': 'draft_notification',
+                'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n点击下方按钮跳转到消息通知页面发送。",
+                'draft_title': draft_title,
+                'draft_content': draft_content,
+            }
+
+        elif tool_name == 'navigate_to_report':
+            period = (tool_args.get('period') or '').strip()
+            today_weekday = today.weekday()
+            if '上周' in period:
+                last_monday = today - timedelta(days=today_weekday + 7)
+                last_sunday = last_monday + timedelta(days=6)
+            elif '本月' in period:
+                last_monday = today.replace(day=1)
+                last_sunday = today
+            else:  # 默认最近7天
+                last_monday = today - timedelta(days=7)
+                last_sunday = today
+            start_str = last_monday.strftime('%Y-%m-%d')
+            end_str = last_sunday.strftime('%Y-%m-%d')
+            return {
+                'action': 'redirect',
+                'redirect_url': f'/myadmin/report?start={start_str}&end={end_str}',
+                'message': f'已为您跳转到数据分析报告（{start_str} ~ {end_str}）',
+            }
+
+        elif tool_name == 'export_report':
+            return {
+                'action': 'trigger_export',
+                'message': '正在为您导出情感报告，请查看下载文件',
+            }
+
+        return {'action': 'show_message', 'message': '抱歉，该功能暂不可用。'}
+
+    # ── LLM 调用 ──
+    def _call_deepseek(self, messages: list) -> dict:
+        """调用 DeepSeek API（支持 function calling），返回完整响应 JSON"""
+        api_key = getattr(settings, 'DEEPSEEK_API_KEY', '')
+        if not api_key:
+            raise RuntimeError('DEEPSEEK_API_KEY 未配置')
+
+        import requests as _requests
+        url = 'https://api.deepseek.com/v1/chat/completions'
+        headers = {
+            'Authorization': f'Bearer {api_key}',
+            'Content-Type': 'application/json',
+        }
+        payload = {
+            'model': 'deepseek-chat',
+            'messages': messages,
+            'temperature': 0.4,
+            'max_tokens': 500,
+        }
+        # 首轮带 tools，后续不带
+        if not any(m.get('role') == 'tool' for m in messages):
+            payload['tools'] = self.TOOLS
+
+        resp = _requests.post(url, headers=headers, json=payload, timeout=30)
+        resp.raise_for_status()
+        return resp.json()
+
+    # ── 主入口 ──
+    def post(self, request):
+        text = (request.data.get('text', '') or '').strip()
+        if not text:
+            return Response(
+                {'error': '请输入指令内容'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # ── 第一层：高频指令直接命中，零延迟 ──
+        fast = self._fast_path(text)
+        if fast is not None:
+            return Response(fast)
+
+        # ── 第二层：自然语言走 LLM Function Calling ──
+        try:
+            messages = [
+                {
+                    'role': 'system',
+                    'content': (
+                        '你是灵山胜境景区管理后台的智能助手。'
+                        '根据用户意图调用合适的工具，然后用自然语言告知结果。'
+                        '不要编造数据，工具返回什么就说什么。'
+                    ),
+                },
+                {'role': 'user', 'content': text},
+            ]
+
+            resp = self._call_deepseek(messages)
+            choice = resp['choices'][0]
+            msg = choice['message']
+
+            if not msg.get('tool_calls'):
+                return Response({
+                    'action': 'show_message',
+                    'message': msg.get('content', '抱歉，我无法理解您的请求。'),
+                })
+
+            messages.append(msg)
+            tool_result = None
+            for tc in msg['tool_calls']:
+                func = tc['function']
+                tool_name = func['name']
+                tool_args = json.loads(func.get('arguments', '{}'))
+                result = self._execute_tool(tool_name, tool_args, request)
+                tool_result = result
+                messages.append({
+                    'role': 'tool',
+                    'tool_call_id': tc['id'],
+                    'content': json.dumps(result, ensure_ascii=False),
+                })
+
+            resp2 = self._call_deepseek(messages)
+            llm_message = resp2['choices'][0]['message'].get('content', '')
+
+            if tool_result and llm_message:
+                tool_result['message'] = llm_message
+
+            return Response(tool_result or {
+                'action': 'show_message',
+                'message': llm_message or '操作完成',
             })
 
-        # f) 默认帮助
+        except Exception as e:
+            logger.error(f'AdminAssistant LLM 调用失败: {e}')
+            import traceback
+            traceback.print_exc()
+            return Response(self._fallback_rule(text))
+
+    # ── 高频指令快速通道 ──
+    def _fast_path(self, text: str):
+        """命中即返回 dict，未命中返回 None"""
+        today = timezone.now().date()
+
+        # 今日访问量
+        if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
+            count = Session.objects.filter(start_time__date=today).count()
+            return {'action': 'show_message', 'message': f'今日访问人次为 {count} 人'}
+
+        # 热门问题
+        if any(kw in text for kw in ('热门问题', '高频问题')):
+            hot = (
+                Interaction.objects.filter(created_at__date=today)
+                .exclude(input_content__isnull=True).exclude(input_content='')
+                .values('input_content').annotate(count=Count('id'))
+                .order_by('-count')[:3]
+            )
+            if hot:
+                lines = ['今日热门问题 Top3：']
+                for idx, item in enumerate(hot, 1):
+                    q = item['input_content'][:40] + ('...' if len(item['input_content']) > 40 else '')
+                    lines.append(f"{idx}. {q}（{item['count']}次）")
+                return {'action': 'show_message', 'message': '\n'.join(lines)}
+            return {'action': 'show_message', 'message': '今日暂无交互数据'}
+
+        # 导出情感报告
+        if any(kw in text for kw in ('导出情感报告', '导出 excel', '导出数据', '导出报告')):
+            return {'action': 'trigger_export', 'message': '正在为您导出情感报告，请查看下载文件'}
+
+        # 上周报告
+        if any(kw in text for kw in ('上周报告', '上周数据')):
+            today_weekday = today.weekday()
+            last_monday = today - timedelta(days=today_weekday + 7)
+            last_sunday = last_monday + timedelta(days=6)
+            start_str = last_monday.strftime('%Y-%m-%d')
+            end_str = last_sunday.strftime('%Y-%m-%d')
+            return {
+                'action': 'redirect',
+                'redirect_url': f'/myadmin/report?start={start_str}&end={end_str}',
+                'message': f'已为您跳转到上周数据分析报告（{start_str} ~ {end_str}）',
+            }
+
+        # 热力图 / 人流分析
+        if any(kw in text for kw in ('热力图', '人流', '哪个景点人多', '拥挤', '客流', '签到')):
+            from apps.heatmap.models import HeatmapCheckin
+            from apps.heatmap.views import cluster_checkins_to_spots
+            today_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
+            total = today_checkins.count()
+            if total > 0:
+                spots = cluster_checkins_to_spots(today_checkins)
+                spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
+                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
+            else:
+                msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
+            return {
+                'action': 'redirect',
+                'message': msg,
+                'redirect_url': '/myadmin/heatmap',
+            }
+
+        # 帮我写通知
+        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '帮我写一条通知', '写一条通知', '草拟通知')):
+            try:
+                from apps.heatmap.views import cluster_checkins_to_spots, _call_llm
+                from apps.heatmap.models import HeatmapCheckin
+                now = timezone.now()
+                two_hours_ago = now - timedelta(hours=2)
+                recent = HeatmapCheckin.objects.filter(created_at__gte=two_hours_ago)
+                total = recent.count()
+                if total == 0:
+                    return {'action': 'show_message', 'message': '近2小时内暂无签到数据，无法基于热力图生成通知。'}
+                spots = cluster_checkins_to_spots(recent)
+                top3 = spots[:3]
+                spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+                prompt = (
+                    f"你是灵山胜境景区的运营助手。请基于以下签到数据，为管理员撰写一条推送给游客的通知。\n\n"
+                    f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
+                    f"总签到 {total} 人次。\n\n"
+                    f"要求：\n"
+                    f"1. 标题：10字以内，醒目简洁\n"
+                    f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
+                    f"3. 语气亲切，像景区温馨提示\n"
+                    f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                )
+                llm_result = _call_llm(prompt)
+                lines = llm_result.strip().split('\n')
+                draft_title, draft_content = '', ''
+                for line in lines:
+                    if '标题：' in line or '标题:' in line:
+                        draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    elif '内容：' in line or '内容:' in line:
+                        draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                if not draft_title:
+                    draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                    draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
+                        f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。"
+                return {
+                    'action': 'draft_notification',
+                    'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n点击下方按钮跳转到消息通知页面发送。",
+                    'draft_title': draft_title,
+                    'draft_content': draft_content,
+                }
+            except Exception as e:
+                logger.error(f'快速通道-通知草稿失败: {e}')
+                return {'action': 'show_message', 'message': f'生成通知草稿时出错：{e}'}
+
+        return None  # 未命中，交给 LLM
+
+    def _fallback_rule(self, text: str):
+        """LLM 不可用时的规则兜底（保留核心高频指令）"""
+        today = timezone.now().date()
+
+        if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
+            count = Session.objects.filter(start_time__date=today).count()
+            return Response({'action': 'show_message', 'message': f'今日访问人次为 {count} 人'})
+
+        if any(kw in text for kw in ('热门问题', '高频问题', '热门', '高频')):
+            hot = (
+                Interaction.objects.filter(created_at__date=today)
+                .exclude(input_content__isnull=True).exclude(input_content='')
+                .values('input_content').annotate(count=Count('id'))
+                .order_by('-count')[:3]
+            )
+            if hot:
+                lines = ['今日热门问题 Top3：']
+                for idx, item in enumerate(hot, 1):
+                    q = item['input_content'][:40] + ('...' if len(item['input_content']) > 40 else '')
+                    lines.append(f"{idx}. {q}（{item['count']}次）")
+                return Response({'action': 'show_message', 'message': '\n'.join(lines)})
+            return Response({'action': 'show_message', 'message': '今日暂无交互数据'})
+
+        if any(kw in text for kw in ('导出情感报告', '导出 excel', '导出数据', '导出报告')):
+            return Response({'action': 'trigger_export', 'message': '正在为您导出情感报告'})
+
+        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '写一条通知', '草拟通知')):
+            try:
+                from apps.heatmap.views import cluster_checkins_to_spots, _call_llm
+                from apps.heatmap.models import HeatmapCheckin
+                now = timezone.now()
+                recent = HeatmapCheckin.objects.filter(created_at__gte=now - timedelta(hours=2))
+                total = recent.count()
+                if total == 0:
+                    return Response({'action': 'show_message', 'message': '近2小时内暂无签到数据。'})
+                spots = cluster_checkins_to_spots(recent)
+                top3 = spots[:3]
+                spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+                prompt = (
+                    f"景区签到分布（不可暴露人数）：\n{spot_lines}\n总{total}人次。\n"
+                    f"输出格式：第一行「标题：xxx」第二行「内容：xxx」，严禁出现数字，语气亲切。"
+                )
+                llm_result = _call_llm(prompt)
+                lines = llm_result.strip().split('\n')
+                draft_title, draft_content = '', ''
+                for line in lines:
+                    if '标题：' in line or '标题:' in line:
+                        draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    elif '内容：' in line or '内容:' in line:
+                        draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                if not draft_title:
+                    draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                    draft_content = f"当前{top3[0]['name']}区域人流较为密集。"
+                return Response({
+                    'action': 'draft_notification',
+                    'message': f"已生成通知草稿：\n📌 {draft_title}\n📝 {draft_content}\n点击跳转发送。",
+                    'draft_title': draft_title,
+                    'draft_content': draft_content,
+                })
+            except Exception as e:
+                return Response({'action': 'show_message', 'message': f'生成失败：{e}'})
+
         return Response({
             'action': 'show_message',
             'message': (
-                '您好，我是管理后台小助手，目前支持以下指令：\n'
+                '您好，AI助手暂时不可用，部分功能受限。\n'
+                '当前支持：\n'
                 '1. "今日访问量" — 查看今日访问人次\n'
-                '2. "上周报告" — 跳转到上周数据分析报告\n'
-                '3. "导出情感报告" — 导出当前数据报告\n'
-                '4. "热门问题" — 查看今日高频问题 Top3\n'
-                '5. "热力图" — 查看景区人流热力分布'
+                '2. "热门问题" — 查看今日高频问题\n'
+                '3. "导出情感报告" — 导出数据报告\n'
+                '4. "帮我写通知" — AI生成推送通知'
             ),
         })
 

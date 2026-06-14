@@ -34,6 +34,10 @@
             <el-icon><TrendCharts /></el-icon>
             <span>景区热力图</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin2/notifications">
+            <el-icon><Bell /></el-icon>
+            <span>消息通知</span>
+          </el-menu-item>
         </el-menu>
 
         <div class="collapse-btn" @click="toggleCollapse">
@@ -82,6 +86,7 @@ import {
   TrendCharts,
   SwitchButton,
   Fold,
+  Bell,
 } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 

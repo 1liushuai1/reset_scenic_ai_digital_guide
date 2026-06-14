@@ -2,14 +2,13 @@
 项目依赖一键下载脚本
 
 用法:
-    python download_models.py                  # 下载 Live2D 模型（从阿里云 OSS）
-    python download_models.py --ffmpeg         # 额外下载 ffmpeg（跨平台）
-    python download_models.py --redis          # 额外下载 Redis（跨平台）
-    python download_models.py --embedding      # 额外下载向量模型（~185MB）
+    python download_models.py --ffmpeg         # 下载 ffmpeg（跨平台）
+    python download_models.py --redis          # 下载 Redis（跨平台）
+    python download_models.py --embedding      # 下载向量模型（~185MB）
     python download_models.py --all            # 下载全部依赖
 
 说明:
-    - Live2D 模型: 从 OSS 公共读桶下载（不可用时自动跳过，不阻断后续）
+    - Live2D 模型: 已内置在仓库 digital_human/static/model/ 中，无需下载
     - ffmpeg: 根据当前平台自动选择下载源
     - Redis: Windows 自动下载 tporadowski 移植版，Linux/Mac 引导安装
     - 向量模型 (BAAI/bge-small-zh): 通过 --embedding 或 --all 预下载，
@@ -613,44 +612,31 @@ def download_huggingface_model(force=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="项目依赖一键下载（Live2D 模型 + ffmpeg + Redis + 向量模型）",
+        description="项目依赖一键下载（ffmpeg + Redis + 向量模型）",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 示例:
-    python download_models.py                   # 仅下载 Live2D 模型
-    python download_models.py --ffmpeg          # Live2D + ffmpeg
-    python download_models.py --redis           # Live2D + Redis
-    python download_models.py --embedding       # Live2D + 向量模型
+    python download_models.py --ffmpeg          # 下载 ffmpeg
+    python download_models.py --redis           # 下载/安装 Redis
+    python download_models.py --embedding       # 下载向量模型
     python download_models.py --all             # 全部依赖
-    python download_models.py --ffmpeg-only     # 仅 ffmpeg
-    python download_models.py --redis-only      # 仅 Redis
         """,
     )
-    parser.add_argument("--url", help="OSS 公共读地址（覆盖默认值）")
     parser.add_argument("--force", action="store_true", help="强制重新下载")
-    parser.add_argument("--ffmpeg", action="store_true", help="同时下载 ffmpeg")
-    parser.add_argument("--ffmpeg-only", action="store_true", help="仅下载 ffmpeg")
-    parser.add_argument("--redis", action="store_true", help="同时下载/安装 Redis")
-    parser.add_argument("--redis-only", action="store_true", help="仅下载/安装 Redis")
-    parser.add_argument("--embedding", action="store_true", help="同时下载向量模型 (BAAI/bge-small-zh)")
-    parser.add_argument("--all", action="store_true", help="下载全部依赖（Live2D + ffmpeg + Redis + 向量模型）")
+    parser.add_argument("--ffmpeg", action="store_true", help="下载 ffmpeg")
+    parser.add_argument("--redis", action="store_true", help="下载/安装 Redis")
+    parser.add_argument("--embedding", action="store_true", help="下载向量模型 (BAAI/bge-small-zh)")
+    parser.add_argument("--all", action="store_true", help="下载全部依赖（ffmpeg + Redis + 向量模型）")
     args = parser.parse_args()
 
-    single_only = args.ffmpeg_only or args.redis_only
-    want_live2d = not single_only
-    want_ffmpeg = args.ffmpeg or args.ffmpeg_only or args.all
-    want_redis = args.redis or args.redis_only or args.all
+    want_ffmpeg = args.ffmpeg or args.all
+    want_redis = args.redis or args.all
     want_embedding = args.embedding or args.all
 
-    # 如果只指定了 --xxx-only，只下载该项
-    if args.ffmpeg_only:
-        want_live2d = False
-        want_redis = False
-        want_embedding = False
-    if args.redis_only:
-        want_live2d = False
-        want_ffmpeg = False
-        want_embedding = False
+    if not any([want_ffmpeg, want_redis, want_embedding]):
+        parser.print_help()
+        print("\n提示: Live2D 模型已内置在仓库中 (digital_human/static/model/)，无需下载。")
+        return
 
     print()
     print("=" * 60)
@@ -658,16 +644,11 @@ def main():
     print("=" * 60)
     print()
     print("待下载:")
-    print(f"  Live2D 模型 (OSS):   {'[Y]' if want_live2d else '[N]'}")
     print(f"  ffmpeg:              {'[Y]' if want_ffmpeg else '[N]'}")
     print(f"  Redis:               {'[Y]' if want_redis else '[N]'}")
     print(f"  向量模型 (bge-small): {'[Y]' if want_embedding else '[N]'}")
+    print(f"  Live2D 模型:          [内置]")
     print()
-
-    if want_live2d:
-        download_live2d(base_url=args.url, force=args.force)
-    else:
-        print("跳过 Live2D 模型下载。\n")
 
     if want_ffmpeg:
         download_ffmpeg(force=args.force)

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import KnowledgeDocument, DigitalHumanConfig
+from .models import KnowledgeDocument, DigitalHumanConfig, Notification
 from apps.users.models import TUser
 
 
@@ -116,3 +116,27 @@ class DocumentUploadSerializer(serializers.Serializer):
         if not isinstance(value, list):
             raise serializers.ValidationError('标签必须是一个列表')
         return value
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    """
+    消息通知序列化器
+    """
+    created_by_name = serializers.CharField(
+        source='created_by.realname',
+        read_only=True,
+        label='创建者姓名'
+    )
+
+    class Meta:
+        model = Notification
+        fields = ['id', 'title', 'content', 'is_active',
+                  'created_by', 'created_by_name', 'created_at']
+        read_only_fields = ['id', 'created_by', 'created_at']
+
+    def create(self, validated_data):
+        """创建通知时自动设置创建者"""
+        request = self.context.get('request')
+        if request and hasattr(request, 'user'):
+            validated_data['created_by'] = request.user
+        return super().create(validated_data)
