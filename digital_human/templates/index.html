@@ -337,8 +337,8 @@
         }
 
         .chat-title img {
-            width: 24px;
-            height: 24px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             object-fit: cover;
         }
@@ -1594,11 +1594,14 @@
                 <i class="fa-solid fa-rotate"></i> 切换模型
             </button>
             <select id="bgSelect" class="sidebar-select" title="选择背景">
-                <option value="#E5F2FF">蓝色背景</option>
                 <option value="/static/img.png">灵山梵宫</option>
                 <option value="/static/九龙.png">九龙灌浴</option>
                 <option value="/static/灵山7.jpg">五印坛城</option>
                 <option value="/static/灵山9.jpg">祥符禅寺</option>
+                <option value="/static/拈花湾1.jpg">拈花湾</option>
+                <option value="/static/拈花湾2.jpg">拈花湾2</option>
+                <option value="/static/拈花湾3.jpg">拈花湾3</option>
+                <option value="/static/拈花湾4.jpg">拈花湾4</option>
             </select>
 
             <div class="sidebar-bottom">
@@ -1656,7 +1659,7 @@
     <div class="smw-panel" id="smwPanel">
         <div class="smw-header" id="smwHeader">
             <div class="smw-title">
-                <img src="/static/机器人1.png" alt="图标" style="width:24px;height:24px;vertical-align:middle;margin-right:4px;">
+                <img src="/static/机器人1.png" alt="图标" style="width:36px;height:36px;vertical-align:middle;margin-right:8px;">
                 导游服务
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
@@ -2109,7 +2112,7 @@
             btn.innerHTML = ICON_TERMINAL;
             btn.classList.remove('command');
             btn.title = '切换到指令模式';
-          document.querySelector('.smw-title').innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:18px;height:18px;vertical-align:middle;margin-right:6px;"> 导游服务';
+          document.querySelector('.smw-title').innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:36px;height:36px;vertical-align:middle;margin-right:8px;"> 导游服务';
             document.getElementById('smwInput').classList.remove('cmd-mode');
             showSpotList();
             panel.classList.add('active');
@@ -3750,7 +3753,7 @@
                     btn.innerHTML = ICON_TERMINAL;
                     btn.classList.remove('command');
                     btn.title = '切换到指令模式';
-                   titleEl.innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:24px;height:24px;vertical-align:middle;margin-right:4px;"> 导游服务';
+                   titleEl.innerHTML = '<img src="/static/机器人1.png" alt="图标" style="width:36px;height:36px;vertical-align:middle;margin-right:8px;"> 导游服务';
                     input.classList.remove('cmd-mode');
                     input.innerText = '';
                     showSpotList();
