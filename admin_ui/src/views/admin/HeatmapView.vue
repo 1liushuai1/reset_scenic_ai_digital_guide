@@ -73,7 +73,11 @@
           <div class="block-title">模拟数据</div>
           <div class="btn-item">
             <el-button @click="onGlobalSimulate" style="width: 100%">全局模拟</el-button>
-            <span class="btn-desc">在8个热门区域批量生成40个签到点</span>
+            <span class="btn-desc">在灵山景区11个景点及路径间生成模拟签到点</span>
+          </div>
+          <div class="btn-item" v-if="lastBatchIds.length">
+            <el-button @click="onUndoSimulate" class="undo-btn" style="width: 100%">撤销模拟</el-button>
+            <span class="btn-desc" style="color: #e6a23c">撤回本次全局模拟的 {{ lastBatchIds.length }} 个签到点</span>
           </div>
           <div class="btn-item">
             <el-button @click="addingMode = !addingMode" style="width: 100%">
@@ -137,6 +141,7 @@ let map = null
 let heatLayer = null
 let boundaryRect = null
 let _simulating = false
+const lastBatchIds = ref([])
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'))
@@ -163,30 +168,47 @@ const onFullscreenChange = () => {
 }
 document.addEventListener('fullscreenchange', onFullscreenChange)
 
-function generateDemoHeatData(centerLat, centerLng, count = 40) {
-  const points = []
-  const hotspots = [
-    { latOffset: 0, lngOffset: 0, intensity: 0.95, spread: 0.0003 },
-    { latOffset: 0.002, lngOffset: 0.001, intensity: 0.85, spread: 0.0004 },
-    { latOffset: -0.001, lngOffset: 0.002, intensity: 0.78, spread: 0.00035 },
-    { latOffset: 0.0015, lngOffset: -0.001, intensity: 0.7, spread: 0.0005 },
-    { latOffset: -0.002, lngOffset: -0.0015, intensity: 0.65, spread: 0.0004 },
-    { latOffset: 0.003, lngOffset: 0.002, intensity: 0.6, spread: 0.0003 },
-    { latOffset: -0.003, lngOffset: 0.0015, intensity: 0.55, spread: 0.00045 },
-    { latOffset: 0.001, lngOffset: 0.003, intensity: 0.5, spread: 0.0005 },
+function generateDemoHeatData() {
+  const SCENIC_SPOTS = [
+    { lat: 31.4301, lng: 120.0966, intensity: 0.7 },
+    { lat: 31.4287, lng: 120.0974, intensity: 0.7 },
+    { lat: 31.4277, lng: 120.0980, intensity: 0.7 },
+    { lat: 31.4261, lng: 120.0993, intensity: 0.7 },
+    { lat: 31.4246, lng: 120.1002, intensity: 0.7 },
+    { lat: 31.4283, lng: 120.1023, intensity: 0.7 },
+    { lat: 31.4246, lng: 120.1030, intensity: 0.7 },
+    { lat: 31.4212, lng: 120.1026, intensity: 0.7 },
+    { lat: 31.4243, lng: 120.0963, intensity: 0.7 },
+    { lat: 31.4272, lng: 120.1026, intensity: 0.3 },
+    { lat: 31.4234, lng: 120.1011, intensity: 0.7 },
   ]
-  hotspots.forEach((hotspot) => {
-    const n = Math.floor(count / hotspots.length)
-    for (let i = 0; i < n; i++) {
-      const lat = centerLat + hotspot.latOffset + (Math.random() - 0.5) * hotspot.spread * 4
-      const lng = centerLng + hotspot.lngOffset + (Math.random() - 0.5) * hotspot.spread * 4
-      points.push({
-        lat,
-        lng,
-        intensity: Math.round(hotspot.intensity * (0.7 + Math.random() * 0.3) * 100) / 100,
-      })
+  const points = []
+  const spread = 0.0005
+  // 景点周边密集点
+  SCENIC_SPOTS.forEach(spot => {
+    const count = Math.round(spot.intensity * 3)
+    for (let i = 0; i < count; i++) {
+      const lat = spot.lat + (Math.random() - 0.5) * spread
+      const lng = spot.lng + (Math.random() - 0.5) * spread
+      points.push({ lat, lng, intensity: Math.round(spot.intensity * (0.6 + Math.random() * 0.4) * 100) / 100 })
     }
   })
+  // 景点间路径沿途撒点
+  for (let a = 0; a < SCENIC_SPOTS.length; a++) {
+    for (let b = a + 1; b < SCENIC_SPOTS.length; b++) {
+      const from = SCENIC_SPOTS[a], to = SCENIC_SPOTS[b]
+      const dist = Math.abs(to.lat - from.lat) + Math.abs(to.lng - from.lng)
+      if (dist > 0.004) continue
+      const n = Math.max(1, Math.round(1 * (0.005 / Math.max(0.001, dist))))
+      for (let i = 0; i < n; i++) {
+        const t = Math.random()
+        const lat = from.lat + (to.lat - from.lat) * t + (Math.random() - 0.5) * spread * 0.6
+        const lng = from.lng + (to.lng - from.lng) * t + (Math.random() - 0.5) * spread * 0.6
+        const avgIntensity = (from.intensity + to.intensity) / 2 * (0.4 + Math.random() * 0.3)
+        points.push({ lat, lng, intensity: Math.round(avgIntensity * 100) / 100 })
+      }
+    }
+  }
   return points
 }
 
@@ -252,7 +274,7 @@ async function refreshData() {
   } catch (e) {
     ElMessage.warning('后端未连接，使用模拟数据')
   }
-  heatPoints.value = generateDemoHeatData(CENTER.lat, CENTER.lng, 40)
+  heatPoints.value = generateDemoHeatData()
   renderHeatLayer(heatPoints.value)
 }
 
@@ -313,7 +335,7 @@ async function onGlobalSimulate() {
   _simulating = true
   try {
     await ElMessageBox.confirm(
-      '将在景区8个热门区域批量生成40个模拟签到点，确定继续？',
+      '将在景区11个景点及路径间批量生成模拟签到点，确定继续？',
       '全局模拟',
       { confirmButtonText: '确定', cancelButtonText: '取消', type: 'info' },
     )
@@ -321,15 +343,35 @@ async function onGlobalSimulate() {
     _simulating = false
     return
   }
-  const points = generateDemoHeatData(CENTER.lat, CENTER.lng, 40)
+  const points = generateDemoHeatData()
   try {
     const res = await api.post('/api/heatmap/checkin/batch/', { points })
     ElMessage.success(`已生成 ${res.created} 个模拟签到点`)
+    lastBatchIds.value = res.ids || []
     refreshData()
   } catch {
     ElMessage.error('批量生成失败')
   }
   _simulating = false
+}
+
+async function onUndoSimulate() {
+  if (!lastBatchIds.value.length) return
+  try {
+    await ElMessageBox.confirm(
+      `确定撤销本次全局模拟（共 ${lastBatchIds.value.length} 个签到点）？`,
+      '撤销模拟',
+      { confirmButtonText: '确定撤销', cancelButtonText: '取消', type: 'warning' },
+    )
+  } catch { return }
+  try {
+    const res = await api.post('/api/heatmap/checkin/batch/undo/', { ids: lastBatchIds.value })
+    ElMessage.success(`已撤销 ${res.deleted} 个签到点`)
+    lastBatchIds.value = []
+    refreshData()
+  } catch {
+    ElMessage.error('撤销失败')
+  }
 }
 
 async function onClearData() {
@@ -360,7 +402,7 @@ async function onClearData() {
   try {
     await axios.post('/api/users/login/', { telephone, password }, { timeout: 5000 })
   } catch (e) {
-    ElMessage.error(e.response?.data?.error || '密码错误')
+    ElMessage.error(e.response?.data?.message || '密码错误')
     return
   }
   try {
@@ -548,6 +590,18 @@ onBeforeUnmount(() => {
 }
 .data-block :deep(.el-button:active) {
   background: #3a8ee6;
+}
+.data-block :deep(.undo-btn.el-button) {
+  border-color: #e6a23c;
+  background: #e6a23c;
+  color: #fff;
+}
+.data-block :deep(.undo-btn.el-button:hover) {
+  background: #ebb563;
+  border-color: #ebb563;
+}
+.data-block :deep(.undo-btn.el-button:active) {
+  background: #cf9236;
 }
 
 /* 暗黑模式 */

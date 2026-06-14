@@ -87,7 +87,9 @@
 
     <view class="info-grid">
       <view class="info-card card-flat" wx:for="{{serviceList}}" wx:key="id" bindtap="goToChat" data-quick="{{item.query}}">
-        <text class="info-icon">{{item.icon}}</text>
+        <view class="info-icon-wrap" style="background: {{item.iconBg}};">
+          <text class="info-icon-char" style="color: {{item.iconColor}};">{{item.icon}}</text>
+        </view>
         <text class="info-label">{{item.label}}</text>
         <text class="info-val">{{item.value}}</text>
       </view>

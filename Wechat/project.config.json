@@ -49,7 +49,7 @@
     "disableSWC": false
   },
   "compileType": "miniprogram",
-  "libVersion": "2.32.0",
+  "libVersion": "3.16.1",
   "appid": "wx1692c7a1a9353fc1",
   "projectname": "ai-guide-miniprogram",
   "condition": {},

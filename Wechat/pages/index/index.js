@@ -28,12 +28,12 @@ Page({
 
     // 游览服务
     serviceList: [
-      { id: 1, icon: '🕐', label: '开放时间', value: '07:30 - 17:30',    query: '景区开放时间' },
-      { id: 2, icon: '🎫', label: '门票价格', value: '成人 210 元起',     query: '门票价格和优惠政策' },
-      { id: 3, icon: '🍽️', label: '素斋餐饮', value: '素斋堂 · 特色小吃', query: '景区内有什么好吃的？' },
-      { id: 4, icon: '🏨', label: '住宿指引', value: '灵山精舍',           query: '景区附近住宿推荐' },
-      { id: 5, icon: '📍', label: '景区地图', value: '查看游览地图',      query: '景区地图和导览' },
-      { id: 6, icon: '📞', label: '联系电话', value: '0510-8568XXXX',     query: '景区联系电话' },
+      { id: 1, icon: '时', iconBg: '#F5EDE0', iconColor: '#C4953A', label: '开放时间', value: '07:30 - 17:30',    query: '景区开放时间' },
+      { id: 2, icon: '票', iconBg: '#F0E8DB', iconColor: '#B8803A', label: '门票价格', value: '成人 210 元起',     query: '门票价格和优惠政策' },
+      { id: 3, icon: '食', iconBg: '#EDF0E5', iconColor: '#7A8B5A', label: '素斋餐饮', value: '素斋堂 · 特色小吃', query: '景区内有什么好吃的？' },
+      { id: 4, icon: '宿', iconBg: '#E5EDF2', iconColor: '#5A7A8B', label: '住宿指引', value: '灵山精舍',           query: '景区附近住宿推荐' },
+      { id: 5, icon: '图', iconBg: '#E8EEF3', iconColor: '#5A8098', label: '景区地图', value: '查看游览地图',      query: '景区地图和导览' },
+      { id: 6, icon: '联', iconBg: '#F0E8EE', iconColor: '#8B6A7A', label: '联系电话', value: '0510-8568XXXX',     query: '景区联系电话' },
     ],
   },
 

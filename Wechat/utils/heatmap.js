@@ -71,26 +71,31 @@ function generateHeatCircles(heatPoints, maxIntensity) {
 /**
  * 生成模拟热力数据点（围绕灵山景区 8 个热门区域）
  */
-function generateDemoHeatData(centerLat, centerLng, count = 30) {
+const SCENIC_SPOTS = [
+  { lat: 31.4301, lng: 120.0966, intensity: 0.7 },
+  { lat: 31.4287, lng: 120.0974, intensity: 0.7 },
+  { lat: 31.4277, lng: 120.0980, intensity: 0.7 },
+  { lat: 31.4261, lng: 120.0993, intensity: 0.7 },
+  { lat: 31.4246, lng: 120.1002, intensity: 0.7 },
+  { lat: 31.4283, lng: 120.1023, intensity: 0.7 },
+  { lat: 31.4246, lng: 120.1030, intensity: 0.7 },
+  { lat: 31.4212, lng: 120.1026, intensity: 0.7 },
+  { lat: 31.4243, lng: 120.0963, intensity: 0.7 },
+  { lat: 31.4272, lng: 120.1026, intensity: 0.3 },
+  { lat: 31.4234, lng: 120.1011, intensity: 0.7 },
+];
+
+function generateDemoHeatData() {
   const points = [];
+  const spread = 0.0005;
 
-  const hotspots = [
-    { latOffset: 0,      lngOffset: 0,       intensity: 0.95, spread: 0.0003 },
-    { latOffset: 0.002,  lngOffset: 0.001,   intensity: 0.85, spread: 0.0004 },
-    { latOffset: -0.001, lngOffset: 0.002,   intensity: 0.78, spread: 0.00035 },
-    { latOffset: 0.0015, lngOffset: -0.001,  intensity: 0.7,  spread: 0.0005 },
-    { latOffset: -0.002, lngOffset: -0.0015, intensity: 0.65, spread: 0.0004 },
-    { latOffset: 0.003,  lngOffset: 0.002,   intensity: 0.6,  spread: 0.0003 },
-    { latOffset: -0.003, lngOffset: 0.0015,  intensity: 0.55, spread: 0.00045 },
-    { latOffset: 0.001,  lngOffset: 0.003,   intensity: 0.5,  spread: 0.0005 },
-  ];
-
-  hotspots.forEach(hotspot => {
-    const pointsInArea = Math.floor(count / hotspots.length);
-    for (let i = 0; i < pointsInArea; i++) {
-      const lat = centerLat + hotspot.latOffset + (Math.random() - 0.5) * hotspot.spread * 4;
-      const lng = centerLng + hotspot.lngOffset + (Math.random() - 0.5) * hotspot.spread * 4;
-      const intensity = hotspot.intensity * (0.6 + Math.random() * 0.4);
+  // 景点周边密集点
+  SCENIC_SPOTS.forEach(spot => {
+    const count = Math.round(spot.intensity * 3);
+    for (let i = 0; i < count; i++) {
+      const lat = spot.lat + (Math.random() - 0.5) * spread;
+      const lng = spot.lng + (Math.random() - 0.5) * spread;
+      const intensity = spot.intensity * (0.6 + Math.random() * 0.4);
       points.push({
         latitude: lat,
         longitude: lng,
@@ -98,6 +103,27 @@ function generateDemoHeatData(centerLat, centerLng, count = 30) {
       });
     }
   });
+
+  // 景点间路径沿途撒点
+  for (let a = 0; a < SCENIC_SPOTS.length; a++) {
+    for (let b = a + 1; b < SCENIC_SPOTS.length; b++) {
+      const from = SCENIC_SPOTS[a], to = SCENIC_SPOTS[b];
+      const dist = Math.abs(to.lat - from.lat) + Math.abs(to.lng - from.lng);
+      if (dist > 0.004) continue;  // 远距离景点不加路径点
+      const n = Math.max(1, Math.round(1 * (0.005 / Math.max(0.001, dist))));
+      for (let i = 0; i < n; i++) {
+        const t = Math.random();
+        const lat = from.lat + (to.lat - from.lat) * t + (Math.random() - 0.5) * spread * 0.6;
+        const lng = from.lng + (to.lng - from.lng) * t + (Math.random() - 0.5) * spread * 0.6;
+        const avgIntensity = (from.intensity + to.intensity) / 2 * (0.4 + Math.random() * 0.3);
+        points.push({
+          latitude: lat,
+          longitude: lng,
+          intensity: Math.round(avgIntensity * 100) / 100
+        });
+      }
+    }
+  }
 
   return points;
 }
