@@ -79,8 +79,8 @@ def _call_llm(prompt):
     """调用 Qwen-Plus 进行分析（非流式）"""
     api_key = getattr(settings, 'DEEPSEEK_API_KEY', '')
     if not api_key:
-        logger.error('DEEPSEEK_API_KEY not configured, cannot call LLM')
-        raise ValueError('DEEPSEEK_API_KEY 未配置')
+        logger.error('DASHSCOPE_API_KEY not configured, cannot call LLM')
+        raise ValueError('DASHSCOPE_API_KEY 未配置')
     url = 'https://api.deepseek.com/v1/chat/completions'
     headers = {
         'Authorization': f'Bearer {api_key}',

@@ -189,9 +189,9 @@ CORS_ALLOWED_ORIGINS = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
-# DeepSeek API 密钥（用于 RAG 知识库问答）
-# 生产环境请通过环境变量 DEEPSEEK_API_KEY 设置，避免硬编码
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+# LLM API 密钥（用于 RAG 知识库问答，兼容多环境变量名）
+# 生产环境请通过环境变量 DASHSCOPE_API_KEY 设置，避免硬编码
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("DASHSCOPE_API_KEY", "")
 
 
 LOGGING = {

@@ -310,7 +310,7 @@ def map_viewer():
 @app.route('/preview')
 def preview():
     """数字人模型预览（管理后台 iframe 嵌入使用）"""
-    model = request.args.get('model', 'Hiyori')
+    model = request.args.get('model', 'March7th')
     return render_template('preview.html', model=model)
 
 

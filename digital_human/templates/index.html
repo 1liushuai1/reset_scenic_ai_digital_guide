@@ -1770,16 +1770,14 @@
         let currentEmotionIntensity = 0.5;
 
         // === 情感→Live2D表情系统 ===
-        // haru（无表情文件）→ 参数操控；natori/tsumiki → 命名表情；March7th/ren → 索引表情
+        // haru（无表情文件）→ 参数操控；natori → 命名表情；March7th → 索引表情
         const modelHasExpressions = {
             "haru_greeter_pro_jp": false,
-            "March7th": true, "natori_pro_zh": true, "ren_pro_zh": true, "tsumiki": true,
+            "March7th": true, "natori_pro_zh": true,
         };
         const expressionMap = {
             "March7th":     { happy:1, satisfied:1, sad:3, disappointed:3, worried:3, angry:5, surprised:6, excited:6, curious:6, confused:4, neutral:8 },
             "natori_pro_zh":{ happy:"Smile", satisfied:"Smile", sad:"Sad", disappointed:"Sad", worried:"Sad", angry:"Angry", surprised:"Surprised", excited:"Surprised", curious:"Surprised", confused:"Normal", neutral:"Normal" },
-            "ren_pro_zh":   { happy:1, satisfied:1, sad:2, disappointed:2, worried:2, angry:3, surprised:4, excited:4, curious:4, confused:5, neutral:1 },
-            "tsumiki":      { happy:"Smile", satisfied:"Smile", sad:"Sad", disappointed:"Sad", worried:"Sad", angry:"Angry", surprised:"Surprised", excited:"Surprised", curious:"Surprised", confused:"Normal", neutral:"Normal" },
         };
         // haru 参数操控（Live2D 原生参数，绕过表达式的缺失）
         const haruEmotionParams = {

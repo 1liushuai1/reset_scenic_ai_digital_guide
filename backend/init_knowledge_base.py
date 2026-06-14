@@ -121,9 +121,9 @@ def init_knowledge_base():
 
     # 初始化 RAG 服务
     try:
-        api_key = os.environ.get("DEEPSEEK_API_KEY", "")
+        api_key = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("DASHSCOPE_API_KEY", "")
         if not api_key:
-            print("错误：未设置 DEEPSEEK_API_KEY，请在项目根目录 .env 文件中配置")
+            print("错误：未设置 DASHSCOPE_API_KEY，请在项目根目录 .env 文件中配置")
             return False
         service = RAGService(api_key=api_key)
         print("RAG 服务初始化成功")
