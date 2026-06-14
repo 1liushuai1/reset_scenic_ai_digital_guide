@@ -30,6 +30,10 @@
             <el-icon><TrendCharts /></el-icon>
             <span v-if="!isCollapsed">景区热力图</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin/notifications">
+            <el-icon><Bell /></el-icon>
+            <span v-if="!isCollapsed">消息通知</span>
+          </el-menu-item>
         </el-menu>
 
         <!-- 折叠按钮：和黑夜版同款 -->
@@ -84,6 +88,7 @@ import {
   TrendCharts,
   SwitchButton,
   Fold,
+  Bell,
 } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 
@@ -117,6 +122,7 @@ function getRouteName(path) {
     'digital-human': '数字人配置',
     report: '数据分析',
     heatmap: '景区热力图',
+    notifications: '消息通知',
   }
   return map[path] || path
 }

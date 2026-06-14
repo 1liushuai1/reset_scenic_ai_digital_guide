@@ -340,6 +340,23 @@ def tts_config():
     })
 
 
+# ========== 消息通知代理（转发到 Django） ==========
+@app.route('/api/notifications/latest', methods=['GET'])
+def notification_latest():
+    """代理到 Django 的公开通知端点，返回最新一条活跃通知"""
+    import requests as _requests
+    try:
+        django_url = os.environ.get('DJANGO_BASE_URL', 'http://127.0.0.1:8000')
+        resp = _requests.get(f'{django_url}/api/myadmin/notifications/latest/', timeout=5)
+        resp.raise_for_status()
+        return jsonify(resp.json())
+    except Exception as e:
+        import traceback
+        print(f'[通知代理] 请求失败: {e}')
+        traceback.print_exc()
+        return jsonify({'active': False})
+
+
 # ========== 独立的 TTS 接口（带内容哈希缓存） ==========
 @app.route('/api/tts', methods=['POST'])
 @check_auth

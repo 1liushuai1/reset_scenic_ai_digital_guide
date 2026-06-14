@@ -66,6 +66,11 @@
             pointer-events: none;
         }
 
+        @keyframes slideInRight {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
         .layout-container {
             display: flex;
             width: 100vw;
@@ -2310,6 +2315,13 @@
         const CONFIG_RETRY_DELAY = 500;
         let _hasAutoGreeted = false;
 
+        // ========== 消息通知轮询 ==========
+        let _lastNotificationId = null;
+        let _notificationPollingTimer = null;
+        let _pendingNotification = null;
+        const NOTIFICATION_POLL_INTERVAL = 30000;
+        const DISMISSED_IDS_KEY = 'dismissedNotificationIds';
+
         // ========== 音色→语音文件工具 ==========
         const QWEN_VOICE_IDS = ["Cherry","Serena","Maia","Mia","Bellona","Jennifer","Ethan","Kai","Aiden"];
         function getVoiceProvider(voiceId) {
@@ -2387,6 +2399,108 @@
                 }
                 return null;
             }
+        }
+
+        // ========== 消息通知系统 ==========
+        function getDismissedIds() {
+            try {
+                return JSON.parse(localStorage.getItem(DISMISSED_IDS_KEY) || '[]');
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function addDismissedId(id) {
+            const ids = getDismissedIds();
+            if (!ids.includes(id)) {
+                ids.push(id);
+                localStorage.setItem(DISMISSED_IDS_KEY, JSON.stringify(ids.slice(-20)));
+            }
+        }
+
+        async function pollNotifications() {
+            try {
+                const resp = await axios.get(FLASK_BASE_URL + '/api/notifications/latest', { timeout: 5000 });
+                const data = resp.data;
+                if (!data || data.active === false) {
+                    _lastNotificationId = null;
+                    _pendingNotification = null;
+                    hideNotificationBadge();
+                    return;
+                }
+                const dismissedIds = getDismissedIds();
+                if (data.id === _lastNotificationId || dismissedIds.includes(data.id)) {
+                    return;
+                }
+                _lastNotificationId = data.id;
+                showNotificationBadge(data);
+                if (!isSending && !_audioPlaying && _audioQueue.length === 0) {
+                    await speakNotification(data);
+                    addDismissedId(data.id);
+                    hideNotificationBadge();
+                } else {
+                    _pendingNotification = data;
+                }
+            } catch (e) {
+                console.warn('[通知轮询] 获取失败:', e);
+            }
+        }
+
+        function startNotificationPolling() {
+            if (_notificationPollingTimer) return;
+            pollNotifications();
+            _notificationPollingTimer = setInterval(pollNotifications, NOTIFICATION_POLL_INTERVAL);
+        }
+
+        function showNotificationBadge(notification) {
+            hideNotificationBadge();
+            const badge = $(`
+                <div id="notificationBadge" style="
+                    position: fixed; top: 80px; right: 20px; z-index: 999;
+                    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+                    color: white; padding: 12px 18px; border-radius: 12px;
+                    box-shadow: 0 4px 15px rgba(238,90,36,0.4);
+                    cursor: pointer; font-size: 14px; max-width: 300px;
+                    animation: slideInRight 0.3s ease;
+                ">
+                    <span style="margin-right: 8px;">🔔</span>
+                    <strong>${escapeHtml(notification.title)}</strong>
+                    <span style="margin-left: 10px; font-size: 12px; opacity: 0.8;">点击播报</span>
+                    <span style="margin-left: 8px; cursor: pointer; font-size: 16px;" id="notificationClose">&times;</span>
+                </div>
+            `);
+            $('body').append(badge);
+            badge.on('click', async function(e) {
+                if (e.target.id === 'notificationClose') return;
+                stopSpeaking();
+                await speakNotification(notification);
+                addDismissedId(notification.id);
+                hideNotificationBadge();
+            });
+            $('#notificationClose').on('click', function(e) {
+                e.stopPropagation();
+                addDismissedId(notification.id);
+                hideNotificationBadge();
+            });
+            setTimeout(() => {
+                const b = $('#notificationBadge');
+                if (b.length) b.css({ opacity: 0.7, transform: 'scale(0.95)' });
+            }, 10000);
+        }
+
+        function hideNotificationBadge() {
+            $('#notificationBadge').remove();
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function speakNotification(notification) {
+            const text = notification.title + '。' + notification.content;
+            await speakText(text);
         }
 
         async function initSession() {
@@ -2852,6 +2966,15 @@
         function _playNextAfterEnd() {
             _audioPlaying = false;
             _playNext();
+            // 音频队列播放完毕，检查是否有待播报的通知
+            if (!_audioPlaying && _audioQueue.length === 0 && _pendingNotification && !isSending) {
+                const notification = _pendingNotification;
+                _pendingNotification = null;
+                speakNotification(notification).then(() => {
+                    addDismissedId(notification.id);
+                    hideNotificationBadge();
+                });
+            }
         }
 
         async function sendMessage() {
@@ -3830,6 +3953,7 @@
                 await initLive2D(modelMap[finalModel] || modelMap["haru_greeter_pro_jp"]);
 
                 await initSession();
+                startNotificationPolling();
             }
             // 暴露指令模式函数到全局，供 innerHTML onclick 调用
             window.smwGoBack = smwGoBack;

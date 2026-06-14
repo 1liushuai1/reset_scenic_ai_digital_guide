@@ -14,8 +14,13 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     proxy: {
-      '/api': {
-        target: 'http://127.0.0.1:8000',
+      '/api/speech-to-text': {
+        target: 'http://127.0.0.1:5000',
+        changeOrigin: true,
+        secure: false,
+      },
+      '/api/notifications/latest': {
+        target: 'http://127.0.0.1:5000',
         changeOrigin: true,
         secure: false,
       },
@@ -24,6 +29,11 @@ export default defineConfig({
         changeOrigin: true,
         secure: false,
         rewrite: (path) => path.replace(/^\/chat/, '/api/chat'),
+      },
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        secure: false,
       },
     },
   },

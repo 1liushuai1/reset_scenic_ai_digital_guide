@@ -195,6 +195,52 @@ export const sendAssistantMessage = async (text) => {
   }
 }
 
+/**
+ * 消息通知管理
+ */
+
+/**
+ * 获取通知列表
+ * @param {Object} params - { active: true/false } 可选筛选
+ * @returns {Promise<Object>} 通知列表
+ */
+export const getNotifications = async (params = {}) => {
+  try {
+    const response = await api.get('/notifications/', { params })
+    return response
+  } catch (error) {
+    throw error
+  }
+}
+
+/**
+ * 创建新通知
+ * @param {Object} data - { title, content }
+ * @returns {Promise<Object>} 创建的通知
+ */
+export const createNotification = async (data) => {
+  try {
+    const response = await api.post('/notifications/', data)
+    return response
+  } catch (error) {
+    throw error
+  }
+}
+
+/**
+ * 停用通知（软删除）
+ * @param {string} id - 通知ID
+ * @returns {Promise<Object>} 更新后的通知
+ */
+export const deactivateNotification = async (id) => {
+  try {
+    const response = await api.delete(`/notifications/${id}/`)
+    return response
+  } catch (error) {
+    throw error
+  }
+}
+
 // 默认导出所有 API
 export default {
   getKnowledgeList,
@@ -205,4 +251,7 @@ export default {
   getReport,
   getDashboard,
   sendAssistantMessage,
+  getNotifications,
+  createNotification,
+  deactivateNotification,
 }
