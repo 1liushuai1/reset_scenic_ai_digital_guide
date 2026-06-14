@@ -1593,9 +1593,13 @@
             <button id="sidebarSwitchModel" class="sidebar-settings-btn">
                 <i class="fa-solid fa-rotate"></i> 切换模型
             </button>
-            <button id="sidebarSwitchBg" class="sidebar-settings-btn">
-                <i class="fa-solid fa-image"></i> 切换背景
-            </button>
+            <select id="bgSelect" class="sidebar-select" title="选择背景">
+                <option value="#E5F2FF">蓝色背景</option>
+                <option value="/static/img.png">灵山梵宫</option>
+                <option value="/static/九龙.png">九龙灌浴</option>
+                <option value="/static/灵山7.jpg">五印坛城</option>
+                <option value="/static/灵山9.jpg">祥符禅寺</option>
+            </select>
 
             <div class="sidebar-bottom">
                 <button id="sidebarBackToNav" class="sidebar-settings-btn">
@@ -1742,25 +1746,20 @@
         })();
 
         // ========== 背景切换功能 ==========
-        const backgroundImages = [
-            "/static/灵山.jpg",
-            "/static/灵山5.jpg",
-            "/static/灵山6.jpg",
-            "/static/灵山4.jpg",
-            "/static/灵山7.jpg",
-            "/static/灵山8.jpg",
-            "/static/灵山9.jpg",
-        ];
-        let currentBgIndex = 0;
-
-        function switchBackground() {
-            currentBgIndex = (currentBgIndex + 1) % backgroundImages.length;
-            const newBgUrl = backgroundImages[currentBgIndex] + "?t=" + Date.now();
-            document.body.style.backgroundImage = `url(${newBgUrl})`;
-            console.log(`已切换背景：${backgroundImages[currentBgIndex]}`);
-            const nextIndex = (currentBgIndex + 1) % backgroundImages.length;
-            const preloadImg = new Image();
-            preloadImg.src = backgroundImages[nextIndex];
+        function setBackground(bgValue) {
+            if (bgValue === '#E5F2FF') {
+                // 纯白背景：清除背景图，设置浅蓝底色
+                document.body.style.backgroundImage = 'none';
+                document.body.style.backgroundColor = '#E6F2FF';
+                console.log('已切换背景：纯白');
+            } else {
+                // 图片背景
+                document.body.style.backgroundColor = '';
+                const newBgUrl = bgValue + "?t=" + Date.now();
+                document.body.style.backgroundImage = `url(${newBgUrl})`;
+                console.log(`已切换背景：${bgValue}`);
+            }
+            localStorage.setItem('selectedBg', bgValue);
         }
 
         // ========== 核心功能 ==========
@@ -2567,7 +2566,7 @@
             thinkingMessageDiv = document.createElement("div");
             thinkingMessageDiv.className = "thinking-message";
             thinkingMessageDiv.innerHTML = `
-                <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
+                <img src="/static/机器人.png" class="message-avatar" alt="AI导游头像">
                 <div class="thinking-dots"><span></span><span></span><span></span></div>`;
             container.appendChild(thinkingMessageDiv);
             container.scrollTop = container.scrollHeight;
@@ -2778,7 +2777,7 @@
                     </div>`;
                 }
                 msgDiv.innerHTML = `
-                    <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
+                    <img src="/static/机器人.png" class="message-avatar" alt="AI导游头像">
                     <div class="message-bubble">导游：${escapeHtml(text)}</div>${fbHtml}`;
             }
             container.appendChild(msgDiv);
@@ -2790,7 +2789,7 @@
             const msgDiv = document.createElement("div");
             msgDiv.className = "ai-message message";
             msgDiv.innerHTML = `
-                <img src="/static/机器人1.png" class="message-avatar" alt="AI导游头像">
+                <img src="/static/机器人.png" class="message-avatar" alt="AI导游头像">
                 <div class="message-bubble">导游：<span class="streaming-text"></span></div>`;
             container.appendChild(msgDiv);
             container.scrollTop = container.scrollHeight;
@@ -3311,9 +3310,10 @@
                 setTimeout(() => updateStatus("导游在线"), 1500);
             });
 
-            // 侧边栏切换背景按钮
-            $("#sidebarSwitchBg").click(function () {
-                switchBackground();
+            // 侧边栏切换背景下拉
+            $("#bgSelect").change(function () {
+                const bgVal = $(this).val();
+                setBackground(bgVal);
                 updateStatus("背景已切换");
                 setTimeout(() => updateStatus("导游在线"), 1500);
             });
@@ -3331,6 +3331,7 @@
             $("#sidebarLogout").click(function () {
                 localStorage.removeItem("selectedModel");
                 localStorage.removeItem("selectedVoice");
+                localStorage.removeItem("selectedBg");
                 document.cookie = "jwt=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 document.cookie = "user_info=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 window.location.href = "http://localhost:5000/login";
@@ -3433,12 +3434,18 @@
                     case 'info':
                         showUtilityInfo(cmd.arg);
                         return true;
-                    case 'bg':
-                        switchBackground();
-                        const curBgName = backgroundImages[currentBgIndex].split('/').pop().replace('.jpg','');
-                        addCmdChat('bg', '已切换背景为「' + curBgName + '」');
+                    case 'bg': {
+                        const bgSelect = document.getElementById('bgSelect');
+                        const bgOpts = bgSelect.querySelectorAll('option');
+                        const curIdx = Array.from(bgOpts).findIndex(o => o.value === (localStorage.getItem('selectedBg') || '/static/灵山.jpg'));
+                        const nextIdx = (curIdx + 1) % bgOpts.length;
+                        const nextBg = bgOpts[nextIdx];
+                        bgSelect.value = nextBg.value;
+                        setBackground(nextBg.value);
+                        addCmdChat('bg', '已切换背景为「' + nextBg.textContent + '」');
                         return true;
-                    case 'voice':
+                    }
+                    case 'voice': {
                         const vs = document.getElementById('voiceSelect');
                         const opts = vs.querySelectorAll('option');
                         const curIdx = Array.from(opts).findIndex(o => o.value === currentVoiceId);
@@ -3448,6 +3455,7 @@
                         localStorage.setItem('selectedVoice', currentVoiceId);
                         addCmdChat('voice', '已切换音色为「' + nextOpt.textContent + '」');
                         return true;
+                    }
                     case 'spot':
                         showSpotDetail(cmd.arg);
                         return true;
@@ -3826,9 +3834,12 @@
                 const cfg = await loadAdminConfig();
                 let finalModel = cfg?.model_identifier || localStorage.getItem("selectedModel") || "March7th";
                 let finalVoice = cfg?.voice_id || localStorage.getItem("selectedVoice") || "Cherry";
+                let finalBg = localStorage.getItem("selectedBg") || "/static/灵山.jpg";
                 $("#modelSelect").val(finalModel);
                 $("#voiceSelect").val(finalVoice);
+                $("#bgSelect").val(finalBg);
                 currentVoiceId = finalVoice;
+                setBackground(finalBg);
                 await initLive2D(modelMap[finalModel] || modelMap["haru_greeter_pro_jp"]);
 
                 await initSession();
