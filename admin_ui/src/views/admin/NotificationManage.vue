@@ -67,7 +67,7 @@
               v-if="row.is_active"
               type="danger"
               size="small"
-              text
+              link
               @click="deactivate(row.id)"
             >
               停用
