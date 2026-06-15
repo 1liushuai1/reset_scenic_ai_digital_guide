@@ -1,5 +1,6 @@
 <template>
-  <div class="notification-manage">
+  <!-- 绑定暗黑类名 -->
+  <div class="notification-manage" :class="{ dark: isDark }">
     <!-- 新建通知 -->
     <el-card class="create-card">
       <template #header>
@@ -7,7 +8,12 @@
       </template>
       <el-form :model="form" label-width="80px" @submit.prevent>
         <el-form-item label="通知标题">
-          <el-input v-model="form.title" placeholder="如：大佛区人流拥挤" maxlength="100" show-word-limit />
+          <el-input
+            v-model="form.title"
+            placeholder="如：大佛区人流拥挤"
+            maxlength="100"
+            show-word-limit
+          />
         </el-form-item>
         <el-form-item label="通知内容">
           <el-input
@@ -74,12 +80,15 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getNotifications, createNotification, deactivateNotification } from '@/api/admin'
 
 const route = useRoute()
+// 暗黑模式判断：和热力图页面保持一致，路由匹配 /myadmin2 开启暗黑
+const isDark = computed(() => route.path.startsWith('/myadmin2'))
+
 const form = reactive({ title: '', content: '' })
 const sending = ref(false)
 const notifications = ref([])
@@ -150,6 +159,10 @@ onMounted(() => {
 <style scoped>
 .notification-manage {
   padding: 20px;
+  /* 浅色模式背景 */
+  background: #ffffff;
+  min-height: calc(100vh - 100px);
+  transition: background 0.3s ease;
 }
 .create-card {
   margin-bottom: 24px;
@@ -158,5 +171,106 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+/* ===================== 暗黑模式全局样式 ===================== */
+.notification-manage.dark {
+  background: #1e1e1e;
+}
+
+/* 卡片样式 */
+.notification-manage.dark :deep(.el-card) {
+  background: #252525;
+  border: 1px solid #333;
+}
+/* 卡片头部 */
+.notification-manage.dark :deep(.el-card__header) {
+  border-bottom: 1px solid #333;
+  color: #eee;
+}
+/* 卡片正文 */
+.notification-manage.dark :deep(.el-card__body) {
+  color: #ccc;
+}
+
+/* 表单标签 */
+.notification-manage.dark :deep(.el-form-item__label) {
+  color: #bbbbbb;
+}
+
+/* 输入框 / 文本域 */
+.notification-manage.dark :deep(.el-input__wrapper) {
+  background: #2d2d2d;
+  box-shadow: 0 0 0 1px #444 inset;
+}
+.notification-manage.dark :deep(.el-input__inner) {
+  color: #e5e5e5;
+  background: transparent;
+}
+.notification-manage.dark :deep(.el-textarea__inner) {
+  background: #2d2d2d;
+  color: #e5e5e5;
+  border: 1px solid #444;
+}
+
+/* 单选按钮组 */
+.notification-manage.dark :deep(.el-radio-button__inner) {
+  background: #2d2d2d;
+  border-color: #444;
+  color: #ccc;
+}
+.notification-manage.dark :deep(.el-radio-button__orig-radio:checked + .el-radio-button__inner) {
+  background: #409eff;
+  border-color: #409eff;
+  color: #fff;
+}
+
+/* 表格整体 */
+.notification-manage.dark :deep(.el-table) {
+  background: #252525;
+  color: #ccc;
+}
+
+/* 🔴 重点修复：表头背景色 */
+.notification-manage.dark :deep(.el-table__header-wrapper) {
+  background: #2d2d2d;
+}
+.notification-manage.dark :deep(.el-table__header) {
+  background: #2d2d2d;
+}
+.notification-manage.dark :deep(.el-table th) {
+  background: #2d2d2d !important;
+  color: #aaaaaa;
+  border-bottom: 1px solid #333;
+}
+
+/* 表格行 */
+.notification-manage.dark :deep(.el-table tr) {
+  background: #252525;
+}
+.notification-manage.dark :deep(.el-table td) {
+  border-bottom: 1px solid #333;
+  color: #cccccc;
+}
+/* 表格hover行 */
+.notification-manage.dark :deep(.el-table__row:hover > td) {
+  background: #2f2f2f !important;
+}
+
+/* 加载占位、空数据文字 */
+.notification-manage.dark :deep(.el-table__empty-text) {
+  color: #888;
+}
+
+/* 标签 Tag */
+.notification-manage.dark :deep(.el-tag) {
+  background-color: #2d2d2d;
+}
+
+/* 文字溢出提示 */
+.notification-manage.dark :deep(.el-tooltip__content) {
+  background: #333;
+  color: #eee;
+  border: 1px solid #444;
 }
 </style>
