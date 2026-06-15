@@ -234,9 +234,9 @@ const formRules = {
 }
 
 const modelOptions = [
-  { value: 'March7th', label: 'March7th' },
-  { value: 'haru_greeter_pro_jp', label: 'Haru Greeter Pro JP' },
-  { value: 'natori_pro_zh', label: 'Natori Pro ZH' },
+  { value: 'March7th', label: '二次元三月七' },
+  { value: 'haru_greeter_pro_jp、', label: '景区服务员' },
+  { value: 'natori_pro_zh', label: '青年导游' },
 ]
 
 const edgeVoices = [

@@ -163,7 +163,6 @@
           <div class="chart-actions">
             <el-radio-group v-model="chartType" size="small">
               <el-radio-button label="line">折线图</el-radio-button>
-              <el-radio-button label="bar">柱状图</el-radio-button>
             </el-radio-group>
             <el-button link :icon="isFullscreen ? Close : FullScreen" @click="toggleFullscreen">
               {{ isFullscreen ? '退出全屏' : '全屏展示' }}
