@@ -190,7 +190,8 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_CREDENTIALS = True
 
 # LLM API 密钥（用于 RAG 知识库问答，兼容多环境变量名）
-# 生产环境请通过环境变量 DASHSCOPE_API_KEY 设置，避免硬编码
+# 生产环境请通过环境变量设置，避免硬编码
+DASHSCOPE_API_KEY = os.environ.get("DASHSCOPE_API_KEY", "")
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("DASHSCOPE_API_KEY", "")
 
 

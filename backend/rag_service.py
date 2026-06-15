@@ -799,7 +799,7 @@ class RAGService:
             return f"回答问题失败: {e}"
 
     def stream_answer(self, question: str, top_k: int = None, history: list = None,
-                      pre_results: list = None, sentiment: dict = None):
+                      pre_results: list = None, sentiment: dict = None, max_tokens: int = None):
         """
         history: [{"question": "...", "answer": "..."}, ...]  最近N轮对话，按时间正序
         pre_results: 预检索结果（与 sentiment 并行获取），传入时跳过 query()
@@ -847,8 +847,10 @@ class RAGService:
                     messages.append({"role": "user", "content": h.get("question", "")})
                     messages.append({"role": "assistant", "content": h.get("answer", "")})
             messages.append({"role": "user", "content": user_message})
-            # max_tokens: 路线512 / 详细请求512 / 默认256
-            if is_route or is_detail:
+            # max_tokens: 外部指定 > 路线512 / 详细请求512 / 默认256
+            if max_tokens is not None:
+                max_tok = max_tokens
+            elif is_route or is_detail:
                 max_tok = 512
             else:
                 max_tok = 256

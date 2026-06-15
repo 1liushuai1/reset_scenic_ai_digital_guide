@@ -679,6 +679,16 @@
             border: none;
         }
 
+        .btn-camera {
+            background: #e2e8f0;
+            color: #334155;
+        }
+        .btn-camera:hover:not(:disabled) {
+            background: #10b981;
+            color: white;
+            transform: scale(1.05);
+        }
+
         .btn-send:hover:not(:disabled) {
             background: #0056b3;
             transform: scale(1.05);
@@ -1650,6 +1660,13 @@
                         <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
                     </div>
                 </button>
+                <button class="input-btn btn-camera" id="cameraBtn" title="拍照识景">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                        <circle cx="12" cy="13" r="4"></circle>
+                    </svg>
+                </button>
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none">
                 <button class="input-btn btn-send" id="sendBtn">➤</button>
             </div>
         </div>
@@ -2268,7 +2285,7 @@
 
         // ========== 动作播放 ==========
         const modelMotionMap = {
-            "haru_greeter_pro_jp": { thinking: 27, introduction: 28, introduction_end: 29, hello: 30, window_hello: 31, bow: 32, happy: 33, sad1: 34, agree: 35 }
+            "haru_greeter_pro_jp": { sikao: 27, introduction: 28, introduction_end: 29, hello: 30, window_hello: 31, bow: 32, happy: 33, sad1: 34, agree: 35 }
         };
 
         function playModelMotion(motionName) {
@@ -3008,7 +3025,7 @@
             setInputEnabled(false);
 
             const greeting = isGreeting(text);
-            if (!greeting) playModelMotion("thinking");
+            if (!greeting) playModelMotion("sikao");
 
             let sseController = null;
             let sseTimeout = null;
@@ -3407,6 +3424,249 @@
                 updateStatus(`音色已切换`);
                 setTimeout(() => updateStatus("导游在线"), 1500);
             };
+        }
+
+        // ═══════════════════════════════════════════════════════
+        // 拍照识景 — 图片上传 + Qwen-VL 识别 + RAG 讲解
+        // ═══════════════════════════════════════════════════════
+        function initCameraButton() {
+            const cameraBtn = document.getElementById("cameraBtn");
+            const cameraInput = document.getElementById("cameraInput");
+
+            cameraBtn.onclick = () => {
+                if (isSending) return;
+                cameraInput.click();
+            };
+
+            cameraInput.onchange = async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                // 重置 input，允许重复选同一张图
+                cameraInput.value = "";
+
+                // 校验类型和大小
+                if (!file.type.startsWith("image/")) {
+                    alert("请选择图片文件");
+                    return;
+                }
+                if (file.size > 20 * 1024 * 1024) {
+                    alert("图片大小不能超过 20MB");
+                    return;
+                }
+
+                // 压缩大图（>2MB），避免 base64 过长
+                updateStatus("处理图片...");
+                let base64 = await compressImage(file, 1920, 0.85);
+                updateStatus("拍照识景中...");
+
+                // 图片预览暂存，等 Qwen-VL 识别出景点后再渲染用户消息
+                const imgPreviewUrl = base64.startsWith("data:") ? base64 : `data:image/jpeg;base64,${base64}`;
+                let userImageMsgAdded = false;
+
+                // 确保有会话
+                if (!sessionId) {
+                    await initSession();
+                    if (!sessionId) {
+                        addMessage("会话初始化失败，请刷新页面重试", false);
+                        updateStatus("导游在线");
+                        return;
+                    }
+                }
+
+                // 中断之前的流式请求 + 清理音频队列
+                if (currentAbortController) {
+                    currentAbortController.abort();
+                    currentAbortController = null;
+                }
+                _audioQueue = [];
+                _audioPlaying = false;
+                _speakTimers.forEach(t => clearTimeout(t));
+                _speakTimers = [];
+                stopSpeaking();
+                removeThinking();
+
+                // 移除 data URI 前缀，只传纯 base64
+                const pureB64 = base64.replace(/^data:image\/\w+;base64,/, "");
+
+                setInputEnabled(false);
+                showThinking();
+                playModelMotion("sikao");
+
+                const sseCtrl = new AbortController();
+                currentAbortController = sseCtrl;
+                const sseTimeout = setTimeout(() => {
+                    sseCtrl.abort();
+                    currentAbortController = null;
+                }, 90000);
+
+                try {
+                    const resp = await fetch(DJANGO_BASE_URL + "/api/chat/vision/", {
+                        method: "POST",
+                        headers: Object.assign({ "Content-Type": "application/json" }, getAuthHeader()),
+                        body: JSON.stringify({ image: pureB64, session_id: sessionId }),
+                        signal: sseCtrl.signal,
+                    });
+                    clearTimeout(sseTimeout);
+
+                    if (!resp.ok) {
+                        const err = await resp.json().catch(() => ({}));
+                        throw new Error(err.error || `HTTP ${resp.status}`);
+                    }
+
+                    let answerText = "";
+                    let answerMsgEl = null;
+                    let spotName = "";
+                    const reader = resp.body.getReader();
+                    const decoder = new TextDecoder("utf-8");
+                    let buf = "";
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buf += decoder.decode(value, { stream: true });
+                        const lines = buf.split("\n");
+                        buf = lines.pop() || "";
+                        for (const line of lines) {
+                            if (!line.startsWith("data: ")) continue;
+                            const jsonStr = line.slice(6);
+                            if (jsonStr === "[DONE]") break;
+                            try {
+                                const msg = JSON.parse(jsonStr);
+                                if (msg.type === "status") {
+                                    updateStatus(msg.message);
+                                } else if (msg.type === "vision") {
+                                    spotName = msg.spot;
+                                    // 等 Qwen-VL 识别结果到了再渲染用户图片+文字
+                                    if (!userImageMsgAdded) {
+                                        userImageMsgAdded = true;
+                                        const userText = spotName !== "未识别到景点"
+                                            ? `请问这是${spotName}吗？`
+                                            : "请帮我看看这个景点";
+                                        addImageMessage(imgPreviewUrl, userText);
+                                    }
+                                    removeThinking();
+                                    answerMsgEl = addMessageStreaming();
+                                    updateStatus(`已识别：${spotName}`);
+                                } else if (msg.type === "text") {
+                                    answerText += msg.token;
+                                    if (!answerMsgEl) {
+                                        // 兜底：没收到 vision 事件也要渲染用户图片
+                                        if (!userImageMsgAdded) {
+                                            userImageMsgAdded = true;
+                                            addImageMessage(imgPreviewUrl, "请帮我看看这个景点");
+                                        }
+                                        removeThinking();
+                                        answerMsgEl = addMessageStreaming();
+                                    }
+                                    updateMessageStreaming(answerMsgEl, answerText);
+                                }
+                            } catch (e) {}
+                        }
+                    }
+
+                    removeThinking();
+                    updateStatus("导游在线");
+
+                    if (answerText) {
+                        playModelMotion("introduction");
+                        const playedUrl = await speakText(answerText);
+                        if (playedUrl) {
+                            let _endFired = false;
+                            const tracker = new Audio();
+                            tracker.preload = "metadata";
+                            tracker.src = playedUrl;
+                            const fireEnd = () => {
+                                if (_endFired) return;
+                                _endFired = true;
+                                playModelMotion("introduction_end");
+                            };
+                            tracker.onloadedmetadata = () => {
+                                const realDur = tracker.duration;
+                                const ms = (realDur && isFinite(realDur) && realDur > 0.5)
+                                    ? realDur * 1000 + 300
+                                    : estimateSpeechDuration(answerText);
+                                _speakTimers.push(setTimeout(fireEnd, ms));
+                            };
+                            tracker.onerror = () => {
+                                _speakTimers.push(setTimeout(fireEnd, estimateSpeechDuration(answerText)));
+                            };
+                        }
+                    } else if (spotName === "未识别到景点") {
+                        addMessage("抱歉，未能从图片中识别到灵山景区景点。您可以尝试换个角度拍摄，或直接输入文字提问哦~", false);
+                        await speakText("抱歉，未能从图片中识别到灵山景区景点。您可以换个角度拍摄试试哦。");
+                    }
+                } catch (e) {
+                    if (e.name === "AbortError") return;
+                    console.error("拍照识景失败:", e);
+                    removeThinking();
+                    addMessage(`图片识别失败：${e.message}`, false);
+                    updateStatus("导游在线");
+                } finally {
+                    clearTimeout(sseTimeout);
+                    if (currentAbortController === sseCtrl) currentAbortController = null;
+                    setInputEnabled(true);
+                }
+            };
+        }
+
+        // 图片压缩（超过2MB时自动压缩到目标尺寸以下）
+        function compressImage(file, maxWidth, quality) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const dataUrl = e.target.result;
+                    // 小于 2MB 不压缩
+                    if (dataUrl.length < 2 * 1024 * 1024) {
+                        resolve(dataUrl.replace(/^data:image\/\w+;base64,/, ""));
+                        return;
+                    }
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement("canvas");
+                        let w = img.width, h = img.height;
+                        if (w > maxWidth) { h = h * maxWidth / w; w = maxWidth; }
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext("2d");
+                        ctx.drawImage(img, 0, 0, w, h);
+                        const compressed = canvas.toDataURL("image/jpeg", quality);
+                        resolve(compressed.replace(/^data:image\/\w+;base64,/, ""));
+                    };
+                    img.onerror = reject;
+                    img.src = dataUrl;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 在聊天区显示用户上传的图片（右侧，用户侧，可附带文字）
+        function addImageMessage(imgUrl, text) {
+            const container = document.getElementById("chatContainer");
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "user-message message";
+            const img = document.createElement("img");
+            img.src = imgUrl;
+            img.style.maxWidth = "200px";
+            img.style.maxHeight = "200px";
+            img.style.borderRadius = "8px";
+            img.style.cursor = "pointer";
+            img.title = "点击查看大图";
+            img.onclick = () => window.open(imgUrl, "_blank");
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            if (text) {
+                const textSpan = document.createElement("span");
+                textSpan.textContent = text;
+                textSpan.style.display = "block";
+                textSpan.style.marginBottom = "6px";
+                bubble.appendChild(textSpan);
+            }
+            bubble.appendChild(img);
+            msgDiv.innerHTML = renderUserAvatar();
+            msgDiv.appendChild(bubble);
+            container.appendChild(msgDiv);
+            container.scrollTop = container.scrollHeight;
         }
 
         window.addEventListener("resize", () => {
@@ -3953,6 +4213,7 @@
 
             initVoiceButton();
             initVoiceSelector();
+            initCameraButton();
 
             async function initializeApp() {
                 const cfg = await loadAdminConfig();

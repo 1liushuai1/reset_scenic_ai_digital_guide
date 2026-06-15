@@ -101,6 +101,7 @@ class Interaction(models.Model):
     INPUT_TYPE_CHOICES = [
         ('text', '文本'),
         ('voice', '语音'),
+        ('vision', '图片'),
     ]
 
     id = models.CharField(

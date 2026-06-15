@@ -7,6 +7,8 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError
 from pathlib import Path
 from django.db import transaction
 
+import base64
+
 logger = logging.getLogger(__name__)
 
 from django.http import JsonResponse, StreamingHttpResponse
@@ -420,6 +422,235 @@ def _independent_stream_generator(session_id: str, question: str, cache_key: str
                 session.last_active = timezone.now()
                 session.save(update_fields=["last_active"])
                 yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
+            except Exception:
+                pass
+        yield "data: [DONE]\n\n"
+
+
+# ═══════════════════════════════════════════════════════════════
+# 拍照识景 — Qwen-VL 视觉识别 + RAG 增强讲解
+# ═══════════════════════════════════════════════════════════════
+
+_VISION_PROMPT = """你是一个景区导览助手。请仔细观察这张图片，完成以下任务：
+1. 判断图片中是否包含灵山胜境景区的景点、建筑、雕塑或自然景观
+2. 如果识别到具体景点，请给出景点名称，并用一句话描述你看到的画面
+3. 如果图片是人物自拍、食物、票据等非景点内容，也请如实说明
+请直接回答，格式：
+景点：【景点名称或"未识别到景点"】
+描述：【一句话画面描述】"""
+
+
+def _call_qwen_vl(image_base64: str) -> str:
+    """
+    调用 DashScope Qwen-VL 模型进行图像识别。
+    返回模型输出的文本描述。
+    """
+    import requests as _requests
+    from django.conf import settings
+
+    api_key = settings.DASHSCOPE_API_KEY
+    if not api_key:
+        raise RuntimeError("DASHSCOPE_API_KEY 未配置，无法使用视觉识别")
+
+    # 确保 base64 有正确的 data URI 前缀
+    if not image_base64.startswith("data:"):
+        image_base64 = f"data:image/jpeg;base64,{image_base64}"
+
+    body = {
+        "model": "qwen-vl-plus",
+        "input": {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": [
+                        {"image": image_base64},
+                        {"text": _VISION_PROMPT},
+                    ],
+                }
+            ]
+        },
+    }
+
+    resp = _requests.post(
+        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json=body,
+        timeout=30,
+    )
+    resp.raise_for_status()
+    result = resp.json()
+
+    if result.get("code") and result["code"] != "":
+        raise RuntimeError(
+            f"Qwen-VL 调用失败 (code={result.get('code')}): {result.get('message', '?')}"
+        )
+
+    try:
+        content = result["output"]["choices"][0]["message"]["content"]
+        # 可能返回 list[dict] 或 str
+        if isinstance(content, list):
+            content = "".join(
+                item.get("text", "") for item in content if isinstance(item, dict)
+            )
+        return content.strip()
+    except (KeyError, IndexError) as e:
+        raise RuntimeError(f"解析 Qwen-VL 响应失败: {e}\n原始响应: {result}")
+
+
+@csrf_exempt
+def vision_chat(request):
+    """
+    拍照识景 SSE 端点。
+    流程：图片 → Qwen-VL 识别景点 → RAG 检索 → 流式生成讲解
+
+    POST JSON: {"image": "<base64>", "session_id": "...", "question": "（可选）用户自定义问题"}
+    Response: text/event-stream
+    """
+    import requests as _requests
+
+    total_start = time.time()
+
+    try:
+        raw_body = request.body.decode("utf-8")
+        data = json.loads(raw_body)
+        image_b64 = data.get("image", "").strip()
+        session_id = data.get("session_id", "")
+        user_question = data.get("question", "").strip()
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse({"error": "无效的 JSON"}, status=400)
+
+    if not image_b64:
+        return JsonResponse({"error": "缺少 image 参数"}, status=400)
+    if not session_id:
+        return JsonResponse({"error": "缺少 session_id"}, status=400)
+
+    # 验证会话
+    user = request.user if request.user.is_authenticated else None
+    session, err = _get_active_session(session_id, user)
+    if err == 'forbidden':
+        return JsonResponse({"error": "无权访问此会话"}, status=403)
+    if not session:
+        return JsonResponse({"error": "会话不存在"}, status=404)
+
+    return StreamingHttpResponse(
+        _vision_stream_generator(session.id, image_b64, total_start, user_question),
+        content_type="text/event-stream",
+    )
+
+
+def _vision_stream_generator(session_id: str, image_b64: str, total_start: float, user_question: str = ""):
+    """
+    Qwen-VL 识别 → RAG 增强 → SSE 流式输出的生成器
+    user_question: 用户自定义问题（可选），优先级高于 Qwen-VL 自动生成
+    """
+    full_text = ""
+    question = ""  # 用于保存到 Interaction
+
+    # 查询 session
+    try:
+        session = Session.objects.get(id=session_id)
+    except Session.DoesNotExist:
+        yield f"data: {json.dumps({'error': '会话不存在'}, ensure_ascii=False)}\n\n"
+        yield "data: [DONE]\n\n"
+        return
+
+    session.last_active = timezone.now()
+    session.save(update_fields=["last_active"])
+
+    try:
+        # --- 第1步: 调用 Qwen-VL 识别图片 ---
+        yield ": analyzing image\n\n"
+        yield f"data: {json.dumps({'type': 'status', 'message': '正在识别图片...'}, ensure_ascii=False)}\n\n"
+
+        t0 = time.time()
+        vision_result = _call_qwen_vl(image_b64)
+        t1 = time.time()
+        print(f"[视觉] Qwen-VL 识别完成 ({(t1 - t0) * 1000:.0f}ms): {vision_result[:120]}")
+
+        # 解析识别结果
+        spot_name = "未识别到景点"
+        description = vision_result
+        for line in vision_result.split("\n"):
+            line = line.strip()
+            if line.startswith("景点：") or line.startswith("景点:"):
+                spot_name = line.split("：", 1)[-1].split(":", 1)[-1].strip()
+            elif line.startswith("描述：") or line.startswith("描述:"):
+                description = line.split("：", 1)[-1].split(":", 1)[-1].strip()
+
+        # 推送识别结果给前端
+        yield f"data: {json.dumps({'type': 'vision', 'spot': spot_name, 'description': description}, ensure_ascii=False)}\n\n"
+
+        # 构造 RAG 查询：用户自定义问题优先，否则根据图片识别结果自动生成
+        if user_question:
+            question = user_question
+        elif spot_name == "未识别到景点":
+            question = f"用户上传了一张图片，图片内容描述：{description}。请以导游身份友好回复，可以引导用户询问灵山景区相关问题。"
+        else:
+            question = f"请详细介绍{spot_name}。用户上传的图片显示：{description}"
+
+        # --- 第2步: RAG 检索 + 流式生成 ---
+        if rag_service is None:
+            yield f"data: {json.dumps({'error': 'RAG 服务暂不可用'}, ensure_ascii=False)}\n\n"
+            yield "data: [DONE]\n\n"
+            return
+
+        rag = rag_service.get_rag_service()
+        yield ": searching\n\n"
+
+        # RAG 检索
+        results = rag.query(question)
+
+        # 流式生成（图片讲解限制 180 token ≈ 100-150 字）
+        print(f"[视觉] RAG 流式生成启动, question={question[:80]}...")
+        for token in rag.stream_answer(question, pre_results=results, max_tokens=180):
+            stripped = _strip_emoji(token)
+            if stripped:
+                full_text += stripped
+                yield f"data: {json.dumps({'type': 'text', 'token': stripped}, ensure_ascii=False)}\n\n"
+
+        # --- 保存 Interaction ---
+        if full_text:
+            inter = Interaction.objects.create(
+                session=session,
+                input_type="vision",
+                input_content=f"[图片] {question[:500]}",
+                output_text=full_text,
+                emotion_label="neutral",
+                latency_ms=int((time.time() - total_start) * 1000),
+            )
+            cache_key = cache_service.make_key_md5("qa", question.strip())
+            if not _is_failure_response(full_text):
+                cache_service.set(cache_key, full_text, timeout=3600)
+            yield f"data: {json.dumps({'type': 'meta', 'interaction_id': inter.id}, ensure_ascii=False)}\n\n"
+
+        yield "data: [DONE]\n\n"
+
+        session.last_active = timezone.now()
+        session.save(update_fields=["last_active"])
+
+        total_end = time.time()
+        print(f"[视觉] 全链路完成: {total_end - total_start:.1f}s")
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        print(f"[视觉] 异常: {e}")
+        yield f"data: {json.dumps({'error': f'视觉识别失败: {str(e)}'}, ensure_ascii=False)}\n\n"
+        if full_text:
+            try:
+                Interaction.objects.create(
+                    session=session,
+                    input_type="vision",
+                    input_content=f"[图片] {question[:500]}" if question else "[图片]",
+                    output_text=full_text,
+                    emotion_label="neutral",
+                    latency_ms=int((time.time() - total_start) * 1000),
+                )
+                session.last_active = timezone.now()
+                session.save(update_fields=["last_active"])
             except Exception:
                 pass
         yield "data: [DONE]\n\n"
