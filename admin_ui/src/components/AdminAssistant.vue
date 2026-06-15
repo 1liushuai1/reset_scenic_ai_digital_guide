@@ -8,7 +8,22 @@
       @click.stop="onBallClick"
       ref="ballRef"
     >
-      <span class="ball-icon">?</span>
+      <svg
+        t="1781510010733"
+        class="icon"
+        viewBox="0 0 1026 1024"
+        version="1.1"
+        xmlns="http://www.w3.org/2000/svg"
+        p-id="19860"
+        width="34"
+        height="34"
+      >
+        <path
+          d="M384 469.333333H85.333333c-46.933333 0-85.333333-38.4-85.333333-85.333333V85.333333c0-46.933333 38.4-85.333333 85.333333-85.333333h298.666667c46.933333 0 85.333333 38.4 85.333333 85.333333v298.666667c0 46.933333-38.4 85.333333-85.333333 85.333333z m0-85.333333v42.666667-42.666667zM85.333333 85.333333v298.666667h298.666667V85.333333H85.333333zM770.133333 512c-21.333333 0-40.533333-8.533333-55.466666-23.466667l-177.066667-177.066666c-14.933333-14.933333-23.466667-34.133333-23.466667-55.466667s8.533333-40.533333 23.466667-55.466667L714.666667 21.333333c29.866667-29.866667 81.066667-29.866667 110.933333 0L1002.666667 200.533333c14.933333 14.933333 23.466667 34.133333 23.466666 55.466667s-8.533333 40.533333-23.466666 55.466667l-177.066667 177.066666c-14.933333 14.933333-34.133333 23.466667-55.466667 23.466667z m-166.4-256l168.533334 168.533333L938.666667 256l-168.533334-168.533333-166.4 168.533333zM384 1024H85.333333c-46.933333 0-85.333333-38.4-85.333333-85.333333V640c0-46.933333 38.4-85.333333 85.333333-85.333333h298.666667c46.933333 0 85.333333 38.4 85.333333 85.333333v298.666667c0 46.933333-38.4 85.333333-85.333333 85.333333z m0-85.333333v42.666666-42.666666zM85.333333 640v298.666667h298.666667V640H85.333333zM940.8 1024h-298.666667c-46.933333 0-85.333333-38.4-85.333333-85.333333V640c0-46.933333 38.4-85.333333 85.333333-85.333333h298.666667c46.933333 0 85.333333 38.4 85.333333 85.333333v298.666667c0 46.933333-38.4 85.333333-85.333333 85.333333z m0-85.333333v42.666666-42.666666z m-298.666667-298.666667v298.666667h298.666667V640h-298.666667z"
+          p-id="19861"
+          fill="#e6e6e6"
+        ></path>
+      </svg>
     </div>
 
     <!-- 对话框 -->
@@ -30,7 +45,9 @@
             </div>
           </div>
           <div v-if="loading" class="msg-item assistant">
-            <div class="msg-bubble typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="msg-bubble typing">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+            </div>
           </div>
         </div>
         <div class="chat-footer">
@@ -114,8 +131,14 @@ const ballStyle = computed(() => {
 
 const panelStyle = computed(() => {
   const style = {}
-  if (panelPos.x !== null) style.left = panelPos.x + 'px'
-  if (panelPos.y !== null) style.top = panelPos.y + 'px'
+  if (panelPos.x !== null) {
+    style.right = 'auto'
+    style.left = panelPos.x + 'px'
+  }
+  if (panelPos.y !== null) {
+    style.bottom = 'auto'
+    style.top = panelPos.y + 'px'
+  }
   return style
 })
 
@@ -171,9 +194,39 @@ function onPanelDragEnd() {
   document.removeEventListener('mouseup', onPanelDragEnd)
 }
 
+// ---- 获取悬浮球当前视口位置 ----
+function getBallViewportRect() {
+  const bw = 54,
+    bh = 54
+  const dr = 28,
+    db = 28
+  let left, top
+  if (ballPos.x !== null) {
+    left = ballPos.x
+    top = ballPos.y
+  } else {
+    left = window.innerWidth - bw - dr
+    top = window.innerHeight - bh - db
+  }
+  return { left, top, right: left + bw, bottom: top + bh, width: bw, height: bh }
+}
+
 // ---- 点击悬浮球 ----
 function onBallClick() {
   if (draggingBall) return
+  if (!visible.value) {
+    const ball = getBallViewportRect()
+    const pw = 380,
+      ph = 480,
+      gap = 12
+    let left = ball.right - pw
+    let top = ball.top - ph - gap
+    if (top < 10) top = ball.bottom + gap
+    if (left < 8) left = 8
+    if (left + pw > window.innerWidth - 8) left = window.innerWidth - pw - 8
+    panelPos.x = left
+    panelPos.y = top
+  }
   visible.value = !visible.value
 }
 
@@ -377,7 +430,9 @@ function goToNotification(draft) {
   cursor: pointer;
   user-select: none;
   pointer-events: all;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
 }
 .float-ball:hover {
   transform: scale(1.08);
@@ -475,12 +530,26 @@ function goToNotification(draft) {
   background: #c0c4cc;
   animation: blink 1.4s infinite ease-in-out both;
 }
-.dot:nth-child(1) { animation-delay: 0s; }
-.dot:nth-child(2) { animation-delay: 0.2s; }
-.dot:nth-child(3) { animation-delay: 0.4s; }
+.dot:nth-child(1) {
+  animation-delay: 0s;
+}
+.dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
 @keyframes blink {
-  0%, 80%, 100% { opacity: 0.3; transform: scale(0.9); }
-  40% { opacity: 1; transform: scale(1); }
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.9);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* 草稿操作 */
@@ -505,8 +574,13 @@ function goToNotification(draft) {
   animation: pulse-mic 1s infinite ease-in-out;
 }
 @keyframes pulse-mic {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 108, 108, 0.5); }
-  50% { box-shadow: 0 0 0 6px rgba(245, 108, 108, 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 108, 108, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 108, 108, 0);
+  }
 }
 
 /* 输入区 */
@@ -522,7 +596,9 @@ function goToNotification(draft) {
 /* 过渡动画 */
 .dialog-enter-active,
 .dialog-leave-active {
-  transition: opacity 0.22s ease, transform 0.22s ease;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
 }
 .dialog-enter-from,
 .dialog-leave-to {
