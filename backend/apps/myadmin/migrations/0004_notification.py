@@ -9,16 +9,11 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('myadmin', '0002_add_tts_provider'),
+        ('myadmin', '0003_alter_digitalhumanconfig_model_identifier'),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
     operations = [
-        migrations.AlterField(
-            model_name='digitalhumanconfig',
-            name='model_identifier',
-            field=models.CharField(choices=[('March7th', 'March7th'), ('haru_greeter_pro_jp', 'Haru Greeter Pro JP'), ('natori_pro_zh', 'Natori Pro ZH')], default='March7th', max_length=50, verbose_name='数字人模型'),
-        ),
         migrations.CreateModel(
             name='Notification',
             fields=[
