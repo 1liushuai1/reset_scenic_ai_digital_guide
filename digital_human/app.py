@@ -343,11 +343,14 @@ def tts_config():
 # ========== 消息通知代理（转发到 Django） ==========
 @app.route('/api/notifications/latest', methods=['GET'])
 def notification_latest():
-    """代理到 Django 的公开通知端点，返回最新一条活跃通知"""
+    """代理到 Django 的公开通知端点，支持 ?limit=N 查询多条"""
     import requests as _requests
     try:
         django_url = os.environ.get('DJANGO_BASE_URL', 'http://127.0.0.1:8000')
-        resp = _requests.get(f'{django_url}/api/myadmin/notifications/latest/', timeout=5)
+        params = {}
+        if request.args.get('limit'):
+            params['limit'] = request.args.get('limit')
+        resp = _requests.get(f'{django_url}/api/myadmin/notifications/latest/', params=params, timeout=5)
         resp.raise_for_status()
         return jsonify(resp.json())
     except Exception as e:

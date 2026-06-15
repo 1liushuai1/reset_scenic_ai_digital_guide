@@ -232,14 +232,19 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], permission_classes=[AllowAny])
     def latest(self, request):
-        """公开端点：获取最新一条活跃通知（游客可访问）"""
-        notification = Notification.objects.filter(
+        """公开端点：获取最新活跃通知（游客可访问，支持 ?limit=N 获取多条）"""
+        limit = int(request.query_params.get('limit', 1))
+        notifications = Notification.objects.filter(
             is_active=True
-        ).order_by('-created_at').first()
-        if notification:
-            serializer = self.get_serializer(notification)
-            return Response(serializer.data)
-        return Response({'active': False})
+        ).order_by('-created_at')[:max(limit, 1)]
+        if limit == 1:
+            noti = notifications.first()
+            if noti:
+                serializer = self.get_serializer(noti)
+                return Response(serializer.data)
+            return Response({'active': False})
+        serializer = self.get_serializer(notifications, many=True)
+        return Response(serializer.data)
 
 
 class ReportView(views.APIView):

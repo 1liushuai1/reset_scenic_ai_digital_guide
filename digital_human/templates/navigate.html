@@ -258,6 +258,55 @@
       background: rgba(26, 92, 122, 0.12);
     }
 
+    /* 通知铃铛 */
+    #notifyNavLink { position: relative; }
+    #notifyNavLink a { cursor: pointer; }
+    .notify-dot {
+      position: absolute;
+      top: -2px;
+      right: -6px;
+      width: 8px;
+      height: 8px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: none;
+    }
+    .notify-dot.show { display: block; }
+
+    /* 通知弹窗 */
+    .notify-popup {
+      display: none;
+      position: fixed;
+      top: 75px;
+      right: 20px;
+      width: 360px;
+      max-height: 300px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+      z-index: 1000;
+      padding: 20px;
+    }
+    .notify-popup.show { display: block; }
+    .notify-popup h4 { margin: 0 0 8px; font-size: 16px; color: #1e293b; }
+    .notify-popup .notify-list { max-height: 260px; overflow-y: auto; }
+    .notify-item { padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .notify-item:last-child { border-bottom: none; }
+    .notify-item .notify-item-title { font-weight: 600; font-size: 14px; color: #1e293b; margin-bottom: 4px; }
+    .notify-item .notify-item-content { font-size: 13px; color: #64748b; line-height: 1.5; }
+    .notify-item .notify-item-time { font-size: 11px; color: #94a3b8; margin-top: 4px; }
+    .notify-empty { text-align: center; color: #94a3b8; font-size: 14px; padding: 20px 0; }
+    .notify-popup .popup-close {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+
     .hero-section {
       width: 100%;
       height: 100vh;
@@ -945,6 +994,7 @@
       <li><a href="#guide-section">AI 数字导游</a></li>
       <li><a href="#scenic-intro">景区介绍</a></li>
       <li><a href="#achievements">景区地图</a></li>
+      <li id="notifyNavLink"><a onclick="toggleNotifyPopup(event)">🔔 消息<span id="notifyDot" class="notify-dot"></span></a></li>
       <li id="adminNavLink" style="display:none;"><a href="#admin-system">后台管理</a></li>
     </ul>
 
@@ -961,6 +1011,13 @@
       </div>
     </div>
   </nav>
+
+  <!-- 通知弹窗 -->
+  <div class="notify-popup" id="notifyPopup">
+    <button class="popup-close" onclick="closeNotifyPopup(event)">✕</button>
+    <h4 id="notifyPopupTitle">消息通知</h4>
+    <div class="notify-list" id="notifyList"><div class="notify-empty">暂无新消息</div></div>
+  </div>
 
   <section class="hero-section" id="home">
     <div class="carousel-bg active" style="background-image: url('/static/灵山.jpg');"></div>
@@ -1402,6 +1459,85 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
+
+    /* ====== 消息通知 ====== */
+    let _notifyList = [];
+    let _lastNotifyId = localStorage.getItem("ls_notify_read") || "";
+
+    function timeAgo(dateStr) {
+      const diff = Date.now() - new Date(dateStr).getTime();
+      const mins = Math.floor(diff / 60000);
+      if (mins < 1) return "刚刚";
+      if (mins < 60) return mins + "分钟前";
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return hours + "小时前";
+      const days = Math.floor(hours / 24);
+      if (days < 30) return days + "天前";
+      return new Date(dateStr).toLocaleDateString("zh-CN");
+    }
+
+    function renderNotifyList() {
+      const listEl = document.getElementById("notifyList");
+      if (!listEl) return;
+      if (!_notifyList.length) {
+        listEl.innerHTML = '<div class="notify-empty">暂无新消息</div>';
+        return;
+      }
+      listEl.innerHTML = _notifyList.map(function(item) {
+        return '<div class="notify-item">'
+          + '<div class="notify-item-title">' + (item.title || "景区通知") + '</div>'
+          + '<div class="notify-item-content">' + (item.content || "") + '</div>'
+          + '<div class="notify-item-time">' + (item.created_at ? timeAgo(item.created_at) : "") + '</div>'
+          + '</div>';
+      }).join("");
+    }
+
+    async function checkNotification() {
+      try {
+        const resp = await fetch("/api/notifications/latest?limit=5");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        // 支持数组和单条两种返回格式
+        const list = Array.isArray(data) ? data : (data && data.id ? [data] : []);
+        if (!list.length) {
+          document.getElementById("notifyDot").classList.remove("show");
+          return;
+        }
+        _notifyList = list;
+        // 按最新一条的 id 判断是否有未读
+        if (list[0].id !== _lastNotifyId) {
+          document.getElementById("notifyDot").classList.add("show");
+        }
+      } catch (e) {}
+    }
+
+    function toggleNotifyPopup(e) {
+      if (e) e.stopPropagation();
+      const popup = document.getElementById("notifyPopup");
+      if (!popup) return;
+      if (popup.classList.contains("show")) { closeNotifyPopup(); return; }
+      renderNotifyList();
+      popup.classList.add("show");
+      document.getElementById("notifyDot").classList.remove("show");
+      _lastNotifyId = _notifyList.length ? _notifyList[0].id : _lastNotifyId;
+      try { localStorage.setItem("ls_notify_read", _lastNotifyId); } catch (e) {}
+    }
+
+    function closeNotifyPopup(e) {
+      if (e) e.stopPropagation();
+      document.getElementById("notifyPopup").classList.remove("show");
+    }
+
+    document.addEventListener("click", function(e) {
+      const popup = document.getElementById("notifyPopup");
+      const nav = document.getElementById("notifyNavLink");
+      if (popup && popup.classList.contains("show") && !popup.contains(e.target) && (!nav || !nav.contains(e.target))) {
+        closeNotifyPopup();
+      }
+    });
+
+    checkNotification();
+    setInterval(checkNotification, 30000);
     checkAuth();
     renderUserInfo();
   </script>
