@@ -437,7 +437,34 @@ _VISION_PROMPT = """你是一个景区导览助手。请仔细观察这张图片
 3. 如果图片是人物自拍、食物、票据等非景点内容，也请如实说明
 请直接回答，格式：
 景点：【景点名称或"未识别到景点"】
-描述：【一句话画面描述】"""
+描述：【一句话画面描述】
+
+以下是灵山胜境各景点视觉特征参考，请优先根据这些特征进行匹配识别：
+
+【灵山大照壁】39.8m长7m高巨大青石照壁，正面有鎏金"灵山胜境"四个大字，背靠太湖。
+【五明桥】5座并列的汉白玉石拱桥，横跨水面，桥栏雕有莲花和飞天图案。
+【佛足坛】一对巨型青铜佛足印，每只长1.2m，足心刻满吉祥花纹，游客常触摸。
+【五智门】高16.8m宽35m的五门六柱汉白玉大牌坊，门楣有飞天、神兽雕刻。
+【菩提大道】长约250m的林荫大道，两侧近百棵菩提树形成绿色拱廊。
+【九龙灌浴】高27.2m的大型动态青铜雕塑群，中央鎏金太子佛高7.2m，周围九条飞龙环绕，圆形水池，莲花绽放时九龙喷水。
+【降魔浮雕】长26m高4.6m的大型花岗岩石雕长卷，中央佛陀端坐，两侧魔鬼形象。
+【阿育王柱】高16.9m的整块花岗岩大石柱，柱头有四头朝向四方的石狮。
+【百子戏弥勒】高3m宽7.8m的青铜群雕，卧姿笑面弥勒佛袒胸露腹，身上爬满上百个嬉戏小孩。
+【祥符禅寺】红墙黛瓦仿唐风格古寺，钟楼悬挂大铜钟，寺内有一棵千年古银杏树，秋季金黄。
+【灵山大佛】88m高巨型青铜站立佛像，右手施无畏印举于胸前左手与愿印下垂，脚下有216级登云道台阶，可俯瞰太湖。
+【佛教文化博览馆】位于大佛座基内，三层展馆，三层万佛殿满墙排列密集的小金佛。
+【灵山梵宫】巨型宏伟建筑，米黄色石材外立面，顶部五座金色莲花塔错落分布，内部金碧辉煌有星空穹顶和巨幅琉璃壁画。
+【五印坛城】藏式风格碉楼建筑群，白墙红边金顶，鎏金铜瓦，四面环水在湖心岛上，像微型布达拉宫。
+【曼飞龙塔】白色塔群，一座高约17m主塔围绕八座小塔，金色塔刹，傣族南传佛教风格。
+【无尽意斋】青砖灰瓦北京四合院建筑，隐藏在树林中，赵朴初纪念馆。
+【佛手广场】高11.7m的巨大铜质佛手雕塑，五指朝天，游客排队摸佛手祈福。
+【拈花广场】青石板大广场，中央12m高鎏金"拈花微笑"佛陀雕塑。
+【梵天花海】大面积花田，格桑花、波斯菊等花海，有木质步道和凉亭。
+【香月花街】长约800m禅意商业街，白墙黛瓦飞檐翘角，两侧挂中式灯笼。
+【五灯湖】开阔湖面，木质栈道连接湖心六角亭，夜间有灯光投影秀。
+【拈花堂】白墙黛瓦朱红门窗的中式禅堂，隐藏在竹林中。
+
+注意：如果图片是自然景色（湖面、花海、山林等），请结合上述特征判断是否属于灵山胜境或拈花湾区域。"""
 
 
 def _call_qwen_vl(image_base64: str) -> str:
@@ -580,16 +607,13 @@ def _vision_stream_generator(session_id: str, image_b64: str, total_start: float
             elif line.startswith("描述：") or line.startswith("描述:"):
                 description = line.split("：", 1)[-1].split(":", 1)[-1].strip()
 
-        # 推送识别结果给前端
-        yield f"data: {json.dumps({'type': 'vision', 'spot': spot_name, 'description': description}, ensure_ascii=False)}\n\n"
+        # 清理 spot_name（去除可能的【】等符号）
+        spot_name_clean = spot_name.strip("【】[] \t")
+        # 再去掉引号
+        spot_name_clean = spot_name_clean.strip("\"'“”'")
 
-        # 构造 RAG 查询：用户自定义问题优先，否则根据图片识别结果自动生成
-        if user_question:
-            question = user_question
-        elif spot_name == "未识别到景点":
-            question = f"用户上传了一张图片，图片内容描述：{description}。请以导游身份友好回复，可以引导用户询问灵山景区相关问题。"
-        else:
-            question = f"请详细介绍{spot_name}。用户上传的图片显示：{description}"
+        # 推送识别结果给前端
+        yield f"data: {json.dumps({'type': 'vision', 'spot': spot_name_clean, 'description': description}, ensure_ascii=False)}\n\n"
 
         # --- 第2步: RAG 检索 + 流式生成 ---
         if rag_service is None:
@@ -600,11 +624,27 @@ def _vision_stream_generator(session_id: str, image_b64: str, total_start: float
         rag = rag_service.get_rag_service()
         yield ": searching\n\n"
 
-        # RAG 检索
-        results = rag.query(question)
+        # RAG 检索：优先用景点名精准检索，提高召回率
+        if spot_name_clean != "未识别到景点":
+            rag_query = f"{spot_name_clean} 景点介绍 建筑特色 文化背景"
+        else:
+            rag_query = description[:200]
+        results = rag.query(rag_query)
 
-        # 流式生成（图片讲解限制 180 token ≈ 100-150 字）
-        print(f"[视觉] RAG 流式生成启动, question={question[:80]}...")
+        # 构造对话问题：始终融入已识别的景点名
+        if user_question:
+            if spot_name_clean != "未识别到景点":
+                question = f"关于{spot_name_clean}，用户问：{user_question}"
+            else:
+                question = user_question
+        elif spot_name_clean == "未识别到景点":
+            question = f"用户上传了一张图片，图片内容描述：{description}。请以导游身份友好回复，可以引导用户描述想了解的景点。"
+        else:
+            # 不用"详细介绍"避免触发 DETAIL 模式（要求6-10句）与 max_tokens 冲突
+            question = f"请给用户介绍一下{spot_name_clean}。用户上传的图片显示：{description}"
+
+        # 流式生成（图片识别场景控制在 180 token ≈ 100-150 字）
+        print(f"[视觉] RAG 流式生成启动, rag_query={rag_query[:60]}..., question={question[:80]}...")
         for token in rag.stream_answer(question, pre_results=results, max_tokens=180):
             stripped = _strip_emoji(token)
             if stripped:

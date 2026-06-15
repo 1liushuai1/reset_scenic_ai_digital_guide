@@ -9,6 +9,11 @@
 		"Physics": "haru_greeter_t05.physics3.json",
 		"DisplayInfo": "haru_greeter_t05.cdi3.json",
 		"Motions": {
+			"Idle": [
+				{"File": "motion/haru_g_idle.motion3.json"},
+				{"File": "motion/yiyibumin.motion3.json"},
+				{"File": "motion/yiyibumin2.motion3.json"}
+			],
 			"": [
 				{"File": "motion/haru_g_idle.motion3.json"},
 				{"File": "motion/haru_g_m01.motion3.json"},
@@ -37,7 +42,7 @@
 				{"File": "motion/haru_g_m24.motion3.json"},
 				{"File": "motion/haru_g_m25.motion3.json"},
 				{"File": "motion/haru_g_m26.motion3.json"},
-				{"File": "motion/thinking.motion3.json"},
+				{"File": "motion/sikao.motion3.json"},
 				{"File": "motion/introduction.motion3.json"},
 				{"File": "motion/introduction_end.motion3.json"},
 				{"File": "motion/hello.motion3.json"},
