@@ -124,12 +124,12 @@
 ```
 用户语音 → FunASR ASR（语音→文字）
            ├──→ Redis 缓存（命中即返回）
-           ├──→ 文本情感分析（LLM qwen-plus → 11种情绪）
+           ├──→ 文本情感分析（LLM deepseek-chat → 11种情绪）
            ├──→ 语音情感分析（emotion2vec → 8种情绪 + 置信度）
            │       └──→ 双通道情感融合 ──→ SSE 推送前端 → Live2D 表情驱动
            ├──→ Query Expansion → ChromaDB 向量检索 + BM25 关键词检索
            │       └──→ RRF 融合 → 分类加权 → Top-8
-           └──→ Qwen-Plus 流式生成（temperature=0.2）
+           └──→ DeepSeek-Chat 流式生成（temperature=0.2）
                    └──→ SSE 逐 token 推送前端
                    └──→ Redis 缓存（TTL 1h，失败响应过滤）
                    └──→ 情感标签 → Qwen-TTS instruct 情感语音合成
@@ -311,7 +311,7 @@ AI数字人智慧景区导览系统
   │
   ├── 分类加权重排（自动推断主导类别 · 同类前置）
   │
-  └── Top-8 上下文 + 历史15轮 → Qwen-Plus 流式生成
+  └── Top-8 上下文 + 历史15轮 → DeepSeek-Chat 流式生成
 ```
 
 **关键设计点：**
@@ -320,7 +320,7 @@ AI数字人智慧景区导览系统
 |------|------|
 | 文档分割 | `【】` 标题优先分割 > 空行段落 > 固定 800 字（150 重叠） |
 | 嵌入模型 | BAAI/bge-small-zh 本地离线运行，~185MB，免 API 调用 |
-| LLM | 阿里云 Qwen-Plus，temperature=0.2，3次重试 |
+| LLM | DeepSeek-Chat (api.deepseek.com)，temperature=0.2，3次重试 |
 | 缓存 | Redis QA 缓存（TTL 1h，失败响应自动过滤）+ 防雪崩三层防御 |
 | 知识分类 | 8 大类自动推断（景区介绍/历史文化/景点详情/服务设施/票务/交通/路线/其他） |
 
@@ -339,7 +339,7 @@ AI数字人智慧景区导览系统
 
 文本输入
   │
-  └──→ LLM 情感分析（qwen-plus · 11种细腻标签）
+  └──→ LLM 情感分析（deepseek-chat · 11种细腻标签）
          └──→ [happy, excited, satisfied, sad, disappointed, angry,
                surprised, curious, worried, confused, neutral]
 
@@ -358,9 +358,9 @@ AI数字人智慧景区导览系统
   → 前端 setModelEmotion() → Live2D 表情实时驱动
 ```
 
-**双模型价值：** 语音侧 emotion2vec（自监督预训练，阿里达摩院）+ 文本侧 LLM 情感分析（Qwen-Plus），两个 AI 模型协同工作实现多模态情感理解。
+**双模型价值：** 语音侧 emotion2vec（自监督预训练，阿里达摩院）+ 文本侧 LLM 情感分析（DeepSeek-Chat），两个 AI 模型协同工作实现多模态情感理解。
 
-**多模态大模型支撑：** 系统核心 AI 能力由 **Qwen3.5-Omni**（阿里通义千问全模态大模型）提供支撑——支持文本、图像、音频、视频多模态输入与文本、语音多模态输出，256K 上下文，113 种语言，在 216 项基准测试中达到 SOTA。通过 DashScope API（兼容 OpenAI 协议）调用，满足赛题"至少使用 1 个多模态大模型作为核心 AI 能力支撑"的要求。语音识别（FunASR Paraformer）、语音情感（emotion2vec）、文本理解与生成（Qwen-Plus 通道）三线协同，实现系统级多模态情感交互。
+**多模态大模型支撑：** 系统核心多模态 AI 能力由 **Qwen-VL (qwen-vl-plus)**（阿里通义千问视觉-语言大模型）提供支撑——支持图像+文本多模态输入，精准识别景区建筑、雕塑与自然景观。通过 DashScope API 调用，满足赛题"至少使用 1 个多模态大模型作为核心 AI 能力支撑"的要求。语音识别（FunASR Paraformer）、语音情感（emotion2vec）、文本理解与生成（DeepSeek-Chat 通道）、视觉识别（Qwen-VL）四线协同，实现系统级多模态智能交互。
 
 ### 4.3 语音识别与合成
 
@@ -403,7 +403,7 @@ AI数字人智慧景区导览系统
                  │       └── 变化趋势（change / change_pct）
                  │
                  ▼
-        Qwen-Plus LLM 分析
+        DeepSeek-Chat LLM 分析
             ├── 哪些区域人流密集需关注？
             ├── 有无异常增长/减少？
             └── 1-2 条具体的游客分流或管理建议
@@ -477,7 +477,7 @@ RAG 检索增强（景点名精准查询 ChromaDB + BM25）
 
 ❌ **常规做法：** 只用文本情感分析，数字人表情单一或固定。
 
-✅ **我们的做法：** 以 Qwen3.5-Omni 多模态大模型为核心 AI 支撑，语音（emotion2vec 神经网络）+ 文本（LLM 情感分析）双通道独立分析 → 映射表对齐 → 三策略融合（一致增强/语音主导/冲突降权）→ 实时驱动 Live2D 表情。语音侧由 AI 模型而非手写规则判断情绪，多模态协同实现自然情感交互。
+✅ **我们的做法：** 以 Qwen-VL 多模态大模型为核心 AI 支撑，语音（emotion2vec 神经网络）+ 文本（LLM 情感分析）双通道独立分析 → 映射表对齐 → 三策略融合（一致增强/语音主导/冲突降权）→ 实时驱动 Live2D 表情。语音侧由 AI 模型而非手写规则判断情绪，多模态协同实现自然情感交互。
 
 ### 5.2 混合检索 + RRF 融合
 
@@ -607,9 +607,8 @@ RAG 检索增强（景点名精准查询 ChromaDB + BM25）
 | 数据库 | MySQL 8.0 |
 | 缓存 | Redis 6.0 |
 | 向量库 | ChromaDB (本地持久化) |
-| 多模态大模型 | 阿里云 Qwen3.5-Omni (DashScope，文本+图像+音频+视频 → 文本+语音) |
-| 视觉识别 | Qwen-VL (qwen-vl-plus，DashScope，拍照识景多模态识别) |
-| LLM | DeepSeek-Chat (api.deepseek.com，RAG对话流式生成) |
+| 多模态大模型 | 阿里云 Qwen-VL (qwen-vl-plus，DashScope，图文多模态输入，拍照识景核心 AI 支撑) |
+| LLM | DeepSeek-Chat (api.deepseek.com，对话生成、情感分析、热力图分析) |
 | 嵌入模型 | BAAI/bge-small-zh (本地离线) |
 | 语音识别 | FunASR Paraformer + VAD + 标点恢复 |
 | 语音情感 | emotion2vec (ModelScope) |
