@@ -428,7 +428,36 @@ class AdminAssistantView(views.APIView):
             "type": "function",
             "function": {
                 "name": "draft_notification",
-                "description": "基于热力图数据，AI生成一条推送通知草稿（标题+内容），管理员审核后可发送给游客",
+                "description": "【仅起草】基于热力图数据，AI生成一条通知草稿（标题+内容），返回后由管理员审核确认再发送。用户说'帮我写/起草/生成一条通知'时使用此工具，不要用 create_notification",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "create_notification",
+                "description": "【直接发送】立即创建并推送一条通知给所有游客，无需管理员审核。仅当用户明确说'发/发送/推送一条通知'时使用。用户说'写/起草'时绝对不要调用此工具",
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "title": {
+                            "type": "string",
+                            "description": "通知标题，10字以内",
+                        },
+                        "content": {
+                            "type": "string",
+                            "description": "通知正文，50-200字",
+                        },
+                    },
+                    "required": ["title", "content"],
+                },
+            },
+        },
+        {
+            "type": "function",
+            "function": {
+                "name": "get_dashboard_overview",
+                "description": "获取管理后台完整仪表盘数据概览，包括今日/本周访问人次、互动次数、平均响应延迟、满意度趋势、系统可用率等核心运营指标",
                 "parameters": {"type": "object", "properties": {}},
             },
         },
@@ -561,6 +590,77 @@ class AdminAssistantView(views.APIView):
                 'draft_content': draft_content,
             }
 
+        elif tool_name == 'create_notification':
+            title = (tool_args.get('title') or '').strip()
+            content = (tool_args.get('content') or '').strip()
+            if not title or not content:
+                return {
+                    'action': 'show_message',
+                    'message': '创建通知失败：标题和内容不能为空。请提供完整的标题和内容后重试。',
+                }
+            noti = Notification.objects.create(
+                title=title[:200],
+                content=content[:500],
+                created_by=request.user if request.user.is_authenticated else None,
+            )
+            return {
+                'action': 'show_message',
+                'message': f'通知「{noti.title}」已成功创建并推送给游客。游客端将在30秒内收到该通知。',
+            }
+
+        elif tool_name == 'get_dashboard_overview':
+            week_ago = today - timedelta(days=7)
+            two_weeks_ago = today - timedelta(days=14)
+
+            session_stats = Session.objects.filter(
+                start_time__date__gte=two_weeks_ago
+            ).aggregate(
+                today_visitors=Count('pk', filter=Q(start_time__date=today)),
+                week_visitors=Count('pk', filter=Q(start_time__date__gte=week_ago)),
+                last_week_visitors=Count('pk', filter=Q(
+                    start_time__date__gte=two_weeks_ago,
+                    start_time__date__lt=week_ago,
+                )),
+            )
+
+            interaction_stats = Interaction.objects.filter(
+                created_at__date__gte=today
+            ).aggregate(
+                today_count=Count('pk'),
+                today_avg_latency=Avg('latency_ms', filter=Q(latency_ms__isnull=False)),
+            )
+
+            # 满意度：今日 like / (like + dislike)
+            like_count = Interaction.objects.filter(
+                created_at__date=today, feedback='like'
+            ).count()
+            dislike_count = Interaction.objects.filter(
+                created_at__date=today, feedback='dislike'
+            ).count()
+            total_feedback = like_count + dislike_count
+            satisfaction = f"{round(like_count / total_feedback * 100, 1)}%" if total_feedback > 0 else "暂无数据"
+
+            # 系统可用率（简化：24h内无异常会话就算100%）
+            ended_today = Session.objects.filter(
+                end_time__date=today, status='ended'
+            ).count()
+            active_today = Session.objects.filter(status='active').count()
+            availability = f"{round(active_today / max(active_today + ended_today, 1) * 100, 1)}%"
+
+            msg_lines = [
+                "📊 今日运营概览：",
+                f"今日访问：{session_stats['today_visitors']} 人次",
+                f"本周累计：{session_stats['week_visitors']} 人次（上周同期 {session_stats['last_week_visitors']} 人次）",
+                f"今日互动：{interaction_stats['today_count']} 次",
+                f"平均响应：{interaction_stats['today_avg_latency'] or 0:.0f}ms",
+                f"满意度：{satisfaction}",
+                f"系统可用率：{availability}",
+            ]
+            return {
+                'action': 'show_message',
+                'message': '\n'.join(msg_lines),
+            }
+
         elif tool_name == 'navigate_to_report':
             period = (tool_args.get('period') or '').strip()
             today_weekday = today.weekday()
@@ -639,6 +739,10 @@ class AdminAssistantView(views.APIView):
                         '你是灵山胜境景区管理后台的智能助手。'
                         '根据用户意图调用合适的工具，然后用自然语言告知结果。'
                         '不要编造数据，工具返回什么就说什么。'
+                        '\n\n重要规则：'
+                        '\n- 用户说"写/起草/生成通知"→ 调用 draft_notification（只起草草稿，需审核）'
+                        '\n- 用户说"发/发送/推送通知"→ 调用 create_notification（直接发送，不审核）'
+                        '\n- 用户问运营数据/仪表盘/概览 → 调用 get_dashboard_overview'
                     ),
                 },
                 {'role': 'user', 'content': text},
@@ -689,6 +793,35 @@ class AdminAssistantView(views.APIView):
     def _fast_path(self, text: str):
         """命中即返回 dict，未命中返回 None"""
         today = timezone.now().date()
+
+        # 仪表盘概览 / 运营数据
+        if any(kw in text for kw in ('仪表盘概览', '运营概览', '运营数据', '今日数据概览', '整体数据', '跑一遍数据')):
+            week_ago = today - timedelta(days=7)
+            two_weeks_ago = today - timedelta(days=14)
+            session_stats = Session.objects.filter(start_time__date__gte=two_weeks_ago).aggregate(
+                today_visitors=Count('pk', filter=Q(start_time__date=today)),
+                week_visitors=Count('pk', filter=Q(start_time__date__gte=week_ago)),
+                last_week_visitors=Count('pk', filter=Q(
+                    start_time__date__gte=two_weeks_ago, start_time__date__lt=week_ago,
+                )),
+            )
+            interaction_stats = Interaction.objects.filter(created_at__date__gte=today).aggregate(
+                today_count=Count('pk'),
+                today_avg_latency=Avg('latency_ms', filter=Q(latency_ms__isnull=False)),
+            )
+            like_count = Interaction.objects.filter(created_at__date=today, feedback='like').count()
+            dislike_count = Interaction.objects.filter(created_at__date=today, feedback='dislike').count()
+            total_fb = like_count + dislike_count
+            satisfaction = f"{round(like_count / total_fb * 100, 1)}%" if total_fb > 0 else "暂无"
+            msg_lines = [
+                "📊 今日运营概览：",
+                f"今日访问：{session_stats['today_visitors']} 人次",
+                f"本周累计：{session_stats['week_visitors']} 人次（上周同期 {session_stats['last_week_visitors']} 人次）",
+                f"今日互动：{interaction_stats['today_count']} 次",
+                f"平均响应：{interaction_stats['today_avg_latency'] or 0:.0f}ms",
+                f"满意度：{satisfaction}",
+            ]
+            return {'action': 'show_message', 'message': '\n'.join(msg_lines)}
 
         # 今日访问量
         if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
@@ -746,6 +879,42 @@ class AdminAssistantView(views.APIView):
                 'redirect_url': '/myadmin/heatmap',
             }
 
+        # 帮我发通知（直接发送，不走草稿）
+        if any(kw in text for kw in ('帮我发通知', '发送通知', '发一条通知', '推送通知', '帮我发一条', '发送一条通知')):
+            # 用 LLM 提取标题和内容 → 直接创建
+            try:
+                from apps.heatmap.views import _call_llm
+                prompt = (
+                    "你是景区运营助手。用户想直接发送一条通知给游客。请根据用户意图生成通知内容。\n"
+                    f"用户指令：{text}\n\n"
+                    "要求：\n"
+                    "1. 标题：10字以内\n"
+                    "2. 内容：50-200字，语气亲切\n"
+                    "3. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                )
+                llm_result = _call_llm(prompt)
+                lines = llm_result.strip().split('\n')
+                draft_title, draft_content = '', ''
+                for line in lines:
+                    if '标题：' in line or '标题:' in line:
+                        draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    elif '内容：' in line or '内容:' in line:
+                        draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                if draft_title and draft_content:
+                    noti = Notification.objects.create(
+                        title=draft_title[:200],
+                        content=draft_content[:500],
+                        created_by=request.user if request.user.is_authenticated else None,
+                    )
+                    return {
+                        'action': 'show_message',
+                        'message': f'通知「{noti.title}」已成功创建并推送给游客。',
+                    }
+                return {'action': 'show_message', 'message': '未能解析通知内容，请提供明确的标题和正文。'}
+            except Exception as e:
+                logger.error(f'快速通道-发送通知失败: {e}')
+                return {'action': 'show_message', 'message': f'发送通知时出错：{e}'}
+
         # 帮我写通知
         if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '帮我写一条通知', '写一条通知', '草拟通知')):
             try:
@@ -797,6 +966,12 @@ class AdminAssistantView(views.APIView):
     def _fallback_rule(self, text: str):
         """LLM 不可用时的规则兜底（保留核心高频指令）"""
         today = timezone.now().date()
+
+        if any(kw in text for kw in ('仪表盘概览', '运营概览', '运营数据')):
+            return Response(self._fast_path(text))
+
+        if any(kw in text for kw in ('发通知', '发送通知', '推送通知')):
+            return Response(self._fast_path(text))
 
         if any(kw in text for kw in ('今日访问量', '今天多少人', '今日访问', '今天访问')):
             count = Session.objects.filter(start_time__date=today).count()
