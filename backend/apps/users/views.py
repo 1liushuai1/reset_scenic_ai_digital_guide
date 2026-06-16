@@ -14,7 +14,7 @@ class LoginView(APIView):
         serializer = LoginSerializer(data=request.data)
         if serializer.is_valid():
             user = serializer.validated_data['user']
-            last_login = datetime.now()
+            user.last_login = datetime.now()
             user.save()
             token = generate_jwt(user)
             return Response({'token': token, 'user': UserSerializer(user).data})
