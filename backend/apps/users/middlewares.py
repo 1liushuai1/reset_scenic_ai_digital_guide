@@ -27,6 +27,7 @@ class LoginCheckMiddleware(MiddlewareMixin):
         self.guest_allowed = [
             '/api/chat/start/',
             '/api/chat/stream/',
+            '/api/chat/vision/',
             '/api/chat/history/',
             '/api/chat/feedback/',
             '/api/chat/sessions/',

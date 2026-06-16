@@ -910,8 +910,8 @@ def get_rag_service():
         if not api_key:
             raise ValueError(
                 "AI 大模型 API Key 未配置！\n"
-                "请在 Django settings.py 中设置 DASHSCOPE_API_KEY，\n"
-                "或通过环境变量 DASHSCOPE_API_KEY 提供。\n"
+                "请在 Django settings.py 中设置 DEEPSEEK_API_KEY，\n"
+                "或通过环境变量 DEEPSEEK_API_KEY 提供。\n"
                 "示例: DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', 'sk-xxx')"
             )
 
