@@ -375,34 +375,13 @@ async function onUndoSimulate() {
 }
 
 async function onClearData() {
-  let password = ''
   try {
-    const result = await ElMessageBox.prompt('请输入管理员密码以确认清空', '确认清空', {
+    await ElMessageBox.confirm('确认清空所有签到数据？此操作不可撤销。', '确认清空', {
       confirmButtonText: '确认清空',
       cancelButtonText: '取消',
       type: 'warning',
-      inputType: 'password',
-      inputPlaceholder: '请输入密码',
-      inputValidator(val) {
-        if (!val) return '密码不能为空'
-        return true
-      },
     })
-    password = result.value
   } catch {
-    return
-  }
-  let telephone = ''
-  try {
-    const userInfo = JSON.parse(getCookie('user_info') || '{}')
-    telephone = userInfo.telephone || ''
-  } catch {
-    telephone = ''
-  }
-  try {
-    await axios.post('/api/users/login/', { telephone, password }, { timeout: 5000 })
-  } catch (e) {
-    ElMessage.error(e.response?.data?.message || '密码错误')
     return
   }
   try {

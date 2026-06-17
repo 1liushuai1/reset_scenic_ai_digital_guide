@@ -38,6 +38,10 @@
             <el-icon><Bell /></el-icon>
             <span>消息通知</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin2/feedback">
+            <el-icon><ChatDotRound /></el-icon>
+            <span>用户反馈</span>
+          </el-menu-item>
         </el-menu>
 
         <div class="collapse-btn" @click="toggleCollapse">
@@ -87,6 +91,7 @@ import {
   SwitchButton,
   Fold,
   Bell,
+  ChatDotRound,
 } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 

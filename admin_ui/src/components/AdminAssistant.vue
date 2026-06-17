@@ -82,7 +82,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, nextTick, onUnmounted } from 'vue'
+import { ref, reactive, computed, nextTick, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { Close, Microphone } from '@element-plus/icons-vue'
@@ -243,10 +243,6 @@ async function onSend() {
   try {
     const res = await sendAssistantMessage(text)
 
-    if (res.message) {
-      messages.push({ role: 'assistant', content: res.message })
-    }
-
     switch (res.action) {
       case 'redirect':
         if (res.redirect_url) {
@@ -255,7 +251,9 @@ async function onSend() {
             url = url.replace('/myadmin/', '/myadmin2/')
           }
           router.push(url)
-          visible.value = false
+        }
+        if (res.message) {
+          messages.push({ role: 'assistant', content: res.message })
         }
         break
       case 'trigger_export':
@@ -265,6 +263,9 @@ async function onSend() {
           await exportReportData()
         } finally {
           exporting.value = false
+        }
+        if (res.message) {
+          messages.push({ role: 'assistant', content: res.message })
         }
         break
       case 'draft_notification':
@@ -276,6 +277,9 @@ async function onSend() {
         break
       case 'show_message':
       default:
+        if (res.message) {
+          messages.push({ role: 'assistant', content: res.message })
+        }
         break
     }
   } catch (e) {
@@ -318,8 +322,6 @@ async function toggleVoiceInput() {
         const res = await axios.post('/api/speech-to-text', formData, { timeout: 15000 })
         if (res.data?.success && res.data.text) {
           inputText.value = res.data.text
-          messages.push({ role: 'user', content: res.data.text })
-          onSend()
         }
       } catch {
         // 识别失败，静默处理
@@ -378,6 +380,12 @@ function clearSilenceDetection() {
   }
 }
 
+watch(visible, (val) => {
+  if (val && messages.length === 0) {
+    messages.push({ role: 'assistant', content: '你好，我是你的管理助手，请问有什么可以帮助你的吗？' })
+  }
+})
+
 onUnmounted(() => {
   clearSilenceDetection()
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
@@ -402,7 +410,6 @@ function goToNotification(draft) {
     path: `${basePath}/notifications`,
     query: { title: draft.title, content: draft.content },
   })
-  visible.value = false
 }
 </script>
 

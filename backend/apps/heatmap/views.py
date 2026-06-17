@@ -92,7 +92,7 @@ def _call_llm(prompt):
         'Content-Type': 'application/json',
     }
     data = {
-        'model': 'deepseek-chat',
+        'model': 'deepseek-v4-flash',
         'messages': [
             {'role': 'system', 'content': '你是灵山胜境景区运营分析助手。用简洁专业的中文回答，不超过200字。'},
             {'role': 'user', 'content': prompt},

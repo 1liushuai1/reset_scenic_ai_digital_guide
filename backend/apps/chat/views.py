@@ -15,7 +15,7 @@ from django.http import JsonResponse, StreamingHttpResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
-from .models import Session, Interaction
+from .models import Session, Interaction, TextFeedback
 from cache_service import cache_service
 
 # ========== 情感打标 ==========
@@ -469,7 +469,7 @@ _VISION_PROMPT = """你是一个景区导览助手。请仔细观察这张图片
 
 def _call_qwen_vl(image_base64: str) -> str:
     """
-    调用 DashScope Qwen-VL 模型进行图像识别。
+    调用 DashScope Qwen-VL 模型进行图像识别（OpenAI 兼容 API）。
     返回模型输出的文本描述。
     """
     import requests as _requests
@@ -485,21 +485,19 @@ def _call_qwen_vl(image_base64: str) -> str:
 
     body = {
         "model": "qwen-vl-plus",
-        "input": {
-            "messages": [
-                {
-                    "role": "user",
-                    "content": [
-                        {"image": image_base64},
-                        {"text": _VISION_PROMPT},
-                    ],
-                }
-            ]
-        },
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": image_base64}},
+                    {"type": "text", "text": _VISION_PROMPT},
+                ],
+            }
+        ],
     }
 
     resp = _requests.post(
-        "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation",
+        "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
@@ -510,13 +508,8 @@ def _call_qwen_vl(image_base64: str) -> str:
     resp.raise_for_status()
     result = resp.json()
 
-    if result.get("code") and result["code"] != "":
-        raise RuntimeError(
-            f"Qwen-VL 调用失败 (code={result.get('code')}): {result.get('message', '?')}"
-        )
-
     try:
-        content = result["output"]["choices"][0]["message"]["content"]
+        content = result["choices"][0]["message"]["content"]
         # 可能返回 list[dict] 或 str
         if isinstance(content, list):
             content = "".join(
@@ -643,9 +636,9 @@ def _vision_stream_generator(session_id: str, image_b64: str, total_start: float
             # 不用"详细介绍"避免触发 DETAIL 模式（要求6-10句）与 max_tokens 冲突
             question = f"请给用户介绍一下{spot_name_clean}。用户上传的图片显示：{description}"
 
-        # 流式生成（图片识别场景控制在 180 token ≈ 100-150 字）
+        # 流式生成（图片识别场景 300 token ≈ 200-250 字，确保景点介绍完整）
         print(f"[视觉] RAG 流式生成启动, rag_query={rag_query[:60]}..., question={question[:80]}...")
-        for token in rag.stream_answer(question, pre_results=results, max_tokens=180):
+        for token in rag.stream_answer(question, pre_results=results, max_tokens=300):
             stripped = _strip_emoji(token)
             if stripped:
                 full_text += stripped
@@ -836,3 +829,65 @@ def session_list(request):
         })
 
     return JsonResponse({'sessions': result})
+
+
+def text_feedback(request):
+    """
+    文字反馈：提交 + 查看历史
+    POST /api/chat/text-feedback/  → 提交文字反馈
+    GET  /api/chat/text-feedback/  → 获取当前用户的反馈列表
+    """
+    user = request.user if request.user.is_authenticated else None
+
+    if request.method == 'POST':
+        try:
+            body = json.loads(request.body.decode('utf-8'))
+        except json.JSONDecodeError:
+            return JsonResponse({'error': '请求体格式错误'}, status=400)
+
+        content = (body.get('content') or '').strip()
+        if not content:
+            return JsonResponse({'error': '反馈内容不能为空'}, status=400)
+        if len(content) > 1000:
+            return JsonResponse({'error': '反馈内容不能超过1000字'}, status=400)
+
+        try:
+            fb = TextFeedback.objects.create(user=user, content=content)
+            return JsonResponse({
+                'success': True,
+                'item': {
+                    'id': fb.id,
+                    'content': fb.content,
+                    'created_at': fb.created_at.isoformat(),
+                }
+            })
+        except Exception as e:
+            logger.error(f'提交文字反馈失败: {e}')
+            return JsonResponse({'error': '提交失败，请稍后再试'}, status=500)
+
+    if request.method == 'GET':
+        try:
+            qs = TextFeedback.objects.all()
+            if user:
+                qs = qs.filter(user=user)
+            else:
+                qs = qs.filter(user__isnull=True)
+            qs = qs.order_by('-created_at')[:50]
+
+            items = []
+            for item in qs:
+                items.append({
+                    'id': item.id,
+                    'content': item.content,
+                    'created_at': item.created_at.isoformat() if item.created_at else None,
+                })
+
+            return JsonResponse({
+                'items': items,
+                'stats': {'total': len(items)},
+            })
+        except Exception as e:
+            logger.error(f'获取文字反馈列表失败: {e}')
+            return JsonResponse({'error': str(e)}, status=500)
+
+    return JsonResponse({'error': '仅支持 GET/POST 请求'}, status=405)

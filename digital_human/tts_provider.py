@@ -159,19 +159,22 @@ class QwenTTSSynthesizer(BaseTTSSynthesizer):
     def default_voice(self) -> str:
         return self.DEFAULT_VOICE
 
-    # 情绪 → Qwen-TTS instruct 自然语言指令
+    # 用户情绪 → AI回复语气（Qwen-TTS instruct 自然语言指令）
+    # 核心原则：语音语气应体现AI对用户情绪的"回应"，而非复刻用户情绪
+    # 例如：用户angry → AI用抱歉/共情的语气，而非严肃克制的语气
     EMOTION_INSTRUCTIONS = {
-        "happy":      "用开心活泼的语气说话，听起来很高兴",
-        "excited":    "用兴奋热情的语气说话，充满活力",
-        "satisfied":  "用温柔满足的语气说话，带着笑意",
-        "sad":        "用温柔低沉的语气说话，带着关心和安慰",
-        "disappointed": "用温和理解的语气说话，带着体谅",
-        "angry":      "用严肃稳重的语气说话，保持冷静克制",
-        "worried":    "用轻柔安抚的语气说话，让人感到安心",
-        "fearful":    "用温和镇定的语气说话，给人安全感",
-        "surprised":  "用轻快好奇的语气说话，带着新鲜感",
-        "confused":   "用耐心温和的语气说话，慢慢解释",
-        "curious":    "用轻快探询的语气说话，带着亲切感",
+        "happy":       "用开心活泼的语气说话，听起来很高兴",
+        "excited":     "用兴奋热情的语气说话，充满活力",
+        "satisfied":   "用温柔满足的语气说话，带着笑意",
+        "sad":         "用温柔抚慰的语气说话，带着关切与理解",
+        "disappointed": "用诚恳体谅的语气说话，带着理解与歉意",
+        "angry":       "用抱歉、温和的语气说话，带着真诚的理解与共情",
+        "worried":     "用轻柔安抚的语气说话，让人感到安心与信赖",
+        "fearful":     "用温和镇定的语气说话，给人安全感与信心",
+        "surprised":   "用轻快好奇的语气说话，带着新鲜感与热情",
+        "confused":    "用耐心温和的语气说话，娓娓道来",
+        "curious":     "用轻快探询的语气说话，像在分享有趣的秘密",
+        "neutral":     "用温暖亲切的语气说话，像一名热情专业的导游",
     }
 
     def synthesize(self, text: str, voice_id: str, output_path: str, emotion: str = None):

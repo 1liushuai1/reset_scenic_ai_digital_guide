@@ -594,15 +594,17 @@ class RAGService:
 
 只返回JSON，不要解释。"""
 
+    # 用户情绪 → LLM回复策略（文案层：指导"说什么"）
+    # 与 TTS 层的 EMOTION_INSTRUCTIONS（语音层：指导"怎么说的语气"）保持语义一致
     EMOTION_ADJUSTMENTS = {
-        "angry": "游客可能有些不满，请用更温和、共情的语气回应，先表示理解再回答问题。",
-        "sad": "游客可能情绪低落，请用温暖、抚慰的语气回应。",
+        "angry": "游客可能有些不满，请先诚恳地表达理解与歉意，再用温和、共情的语气回答问题。",
+        "sad": "游客可能情绪低落，请用温暖、抚慰的语气回应，让游客感受到关怀。",
         "confused": "游客可能感到困惑，请用更清晰、耐心的方式解释，适当补充背景信息。",
         "curious": "游客对景点很感兴趣，可以适当扩展相关的历史典故和文化背景。",
         "excited": "游客很兴奋，请用同样热情的语气回应，可以多分享一些有趣的细节。",
-        "disappointed": "游客可能有些失望，请先表达理解，再提供有帮助的建议或替代方案。",
-        "worried": "游客可能有些担忧，请先安抚情绪，再提供实用的信息和建议。",
-        "surprised": "游客感到惊讶，可以进一步展开介绍相关的特色亮点。",
+        "disappointed": "游客可能有些失望，请先表达理解与歉意，再提供有帮助的建议或替代方案。",
+        "worried": "游客可能有些担忧，请先安抚情绪，再提供实用的信息和建议，消除顾虑。",
+        "surprised": "游客感到惊讶，可以进一步展开介绍相关的特色亮点，让游客了解更多。",
     }
 
     def analyze_sentiment(self, question: str, history: list = None) -> dict:
@@ -623,7 +625,7 @@ class RAGService:
             messages.append({"role": "user", "content": question})
 
             data = {
-                "model": "deepseek-chat",
+                "model": "deepseek-v4-flash",
                 "messages": messages,
                 "temperature": 0.1,
                 "max_tokens": 80,
@@ -773,7 +775,7 @@ class RAGService:
                 else:
                     max_tok = 256
                 data = {
-                    "model": "deepseek-chat",
+                    "model": "deepseek-v4-flash",
                     "messages": messages,
                     "temperature": 0.2,
                     "max_tokens": max_tok
@@ -855,7 +857,7 @@ class RAGService:
             else:
                 max_tok = 256
             data = {
-                "model": "deepseek-chat",
+                "model": "deepseek-v4-flash",
                 "messages": messages,
                 "temperature": 0.2,
                 "max_tokens": max_tok,

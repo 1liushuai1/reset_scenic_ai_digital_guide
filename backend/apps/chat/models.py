@@ -197,3 +197,45 @@ class Interaction(models.Model):
         if self.latency_ms:
             return self.latency_ms / 1000.0
         return None
+
+
+class TextFeedback(models.Model):
+    """用户文字反馈模型（建议/意见）"""
+
+    id = models.CharField(
+        primary_key=True,
+        max_length=32,
+        default=shortuuid.uuid,
+        editable=False,
+        verbose_name='反馈ID'
+    )
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='text_feedbacks',
+        verbose_name='用户',
+        db_index=True,
+        null=True,
+        blank=True
+    )
+
+    content = models.TextField(
+        verbose_name='反馈内容'
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='创建时间',
+        db_index=True
+    )
+
+    class Meta:
+        db_table = 'chat_text_feedback'
+        verbose_name = '文字反馈'
+        verbose_name_plural = '文字反馈'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        user_info = f'{self.user.telephone}' if self.user else '游客'
+        return f'{user_info} - {self.content[:30]} ({self.created_at})'

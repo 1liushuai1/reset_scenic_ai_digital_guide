@@ -10,9 +10,7 @@
 		"DisplayInfo": "haru_greeter_t05.cdi3.json",
 		"Motions": {
 			"Idle": [
-				{"File": "motion/haru_g_idle.motion3.json"},
-				{"File": "motion/yiyibumin.motion3.json"},
-				{"File": "motion/yiyibumin2.motion3.json"}
+				{"File": "motion/haru_g_idle.motion3.json"}
 			],
 			"": [
 				{"File": "motion/haru_g_idle.motion3.json"},
@@ -50,7 +48,8 @@
 				{"File": "motion/bow.motion3.json"},
 				{"File": "motion/happy.motion3.json"},
 				{"File": "motion/sad1.motion3.json"},
-				{"File": "motion/agree.motion3 (1).json"}
+				{"File": "motion/agree.motion3 (1).json"},
+				{"File": "motion/thinking.motion3.json"}
 			]
 		}
 	},

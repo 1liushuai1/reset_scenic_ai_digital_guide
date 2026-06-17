@@ -8,4 +8,5 @@ urlpatterns = [
     path('history/', views.chat_history, name='chat_history'),
     path('feedback/', views.chat_feedback, name='chat_feedback'),
     path('sessions/', views.session_list, name='session_list'),
+    path('text-feedback/', views.text_feedback, name='text_feedback'),
 ]

@@ -11,6 +11,7 @@ import DigitalHumanManage from '@/views/admin/DigitalHumanManage.vue'
 import ReportView from '@/views/admin/ReportView.vue'
 import HeatmapView from '@/views/admin/HeatmapView.vue'
 import NotificationManage from '@/views/admin/NotificationManage.vue'
+import FeedbackManage from '@/views/admin/FeedbackManage.vue'
 
 // 炫酷版布局和页面（文件名带2）
 import AdminLayout2 from '@/views/admin/AdminLayout2.vue'
@@ -18,6 +19,7 @@ import DashboardView2 from '@/views/admin/DashboardView2.vue'
 import KnowledgeManage2 from '@/views/admin/KnowledgeManage2.vue'
 import DigitalHumanManage2 from '@/views/admin/DigitalHumanManage2.vue'
 import ReportView2 from '@/views/admin/ReportView2.vue'
+import FeedbackManage2 from '@/views/admin/FeedbackManage2.vue'
 
 // 主应用页面
 import ChatWindow from '@/components/ChatWindow.vue'
@@ -62,6 +64,12 @@ const routes = [
         component: NotificationManage,
         meta: { title: '消息通知' },
       },
+      {
+        path: 'feedback',
+        name: 'AdminFeedback',
+        component: FeedbackManage,
+        meta: { title: '用户反馈' },
+      },
     ],
   },
   // 炫酷版管理后台（路径前缀 /myadmin2）
@@ -96,6 +104,12 @@ const routes = [
         name: 'AdminNotifications2',
         component: NotificationManage,
         meta: { title: '消息通知' },
+      },
+      {
+        path: 'feedback',
+        name: 'AdminFeedback2',
+        component: FeedbackManage2,
+        meta: { title: '用户反馈' },
       },
     ],
   },

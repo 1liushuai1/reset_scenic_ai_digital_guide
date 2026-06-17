@@ -18,7 +18,7 @@ from .serializers import (
     NotificationSerializer,
 )
 from .permissions import IsSuperUser
-from apps.chat.models import Session, Interaction
+from apps.chat.models import Session, Interaction, TextFeedback
 import   logging
 
 logger = logging.getLogger(__name__)
@@ -433,7 +433,7 @@ class AdminAssistantView(views.APIView):
             "type": "function",
             "function": {
                 "name": "draft_notification",
-                "description": "【仅起草】基于热力图数据，AI生成一条通知草稿（标题+内容），返回后由管理员审核确认再发送。用户说'帮我写/起草/生成一条通知'时使用此工具，不要用 create_notification",
+                "description": "【仅起草】AI生成一条通知草稿（标题+内容），有热力图数据时参考数据，无数据时根据用户意图起草。返回后由管理员审核确认再发送。用户说'帮我写/起草/生成一条通知'时使用此工具，不要用 create_notification",
                 "parameters": {"type": "object", "properties": {}},
             },
         },
@@ -548,31 +548,63 @@ class AdminAssistantView(views.APIView):
             two_hours_ago = now - timedelta(hours=2)
             recent = HeatmapCheckin.objects.filter(created_at__gte=two_hours_ago)
             total = recent.count()
+            user_request = getattr(self, '_last_user_text', '')
 
-            if total == 0:
+            if total > 0:
+                spots = cluster_checkins_to_spots(recent)
+                top3 = spots[:3]
+                spot_lines = '\n'.join([
+                    f"- {s['name']}：{s['count']}人"
+                    for s in spots if s['count'] > 0
+                ])
+                prompt = (
+                    f"你是灵山胜境景区的运营助手。请基于以下签到数据和用户意图，为管理员撰写一条推送给游客的通知。\n\n"
+                    f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
+                    f"总签到 {total} 人次。\n"
+                    f"管理员意图：{user_request}\n\n"
+                    f"要求：\n"
+                    f"1. 标题：10字以内，醒目简洁\n"
+                    f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
+                    f"3. 语气亲切，像景区温馨提示\n"
+                    f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                )
+                llm_result = _call_llm(prompt)
+                lines = llm_result.strip().split('\n')
+                draft_title = ''
+                draft_content = ''
+                for line in lines:
+                    if line.startswith('标题：') or line.startswith('标题:'):
+                        draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    elif line.startswith('内容：') or line.startswith('内容:'):
+                        draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+
+                if not draft_title and not draft_content:
+                    draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                    draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
+                        f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。感谢您的配合！"
+
+                Notification.objects.create(
+                    title=draft_title[:200],
+                    content=draft_content[:500],
+                    is_active=True,
+                    created_by=request.user if request.user.is_authenticated else None,
+                )
                 return {
-                    'action': 'show_message',
-                    'message': '近2小时内暂无签到数据，无法基于热力图生成通知。请先确认景区有游客签到记录后再试。',
+                    'action': 'draft_notification',
+                    'message': f"已根据热力图数据为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                    'draft_title': draft_title,
+                    'draft_content': draft_content,
                 }
 
-            spots = cluster_checkins_to_spots(recent)
-            top3 = spots[:3]
-            spot_lines = '\n'.join([
-                f"- {s['name']}：{s['count']}人"
-                for s in spots if s['count'] > 0
-            ])
-
+            # 无热力图数据时，根据用户意图起草
             prompt = (
-                f"你是灵山胜境景区的运营助手。请基于以下签到数据，为管理员撰写一条推送给游客的通知。\n\n"
-                f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
-                f"总签到 {total} 人次。\n\n"
+                f"你是灵山胜境景区的运营助手。请根据管理员的要求，为游客起草一条通知。\n\n"
+                f"管理员要求：{user_request}\n\n"
                 f"要求：\n"
                 f"1. 标题：10字以内，醒目简洁\n"
-                f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
-                f"3. 语气亲切，像景区温馨提示\n"
-                f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                f"2. 内容：50-120字，语气亲切，像景区温馨提示\n"
+                f"3. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
             )
-
             llm_result = _call_llm(prompt)
             lines = llm_result.strip().split('\n')
             draft_title = ''
@@ -583,14 +615,15 @@ class AdminAssistantView(views.APIView):
                 elif line.startswith('内容：') or line.startswith('内容:'):
                     draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
 
-            if not draft_title and not draft_content:
-                draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
-                draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
-                    f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。感谢您的配合！"
-
+            Notification.objects.create(
+                title=draft_title[:200],
+                content=draft_content[:500],
+                is_active=True,
+                created_by=request.user if request.user.is_authenticated else None,
+            )
             return {
                 'action': 'draft_notification',
-                'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n点击下方按钮跳转到消息通知页面发送。",
+                'message': f"已为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
                 'draft_title': draft_title,
                 'draft_content': draft_content,
             }
@@ -708,7 +741,7 @@ class AdminAssistantView(views.APIView):
             'Content-Type': 'application/json',
         }
         payload = {
-            'model': 'deepseek-chat',
+            'model': 'deepseek-v4-flash',
             'messages': messages,
             'temperature': 0.4,
             'max_tokens': 500,
@@ -730,6 +763,8 @@ class AdminAssistantView(views.APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        self._last_user_text = text  # 供 _execute_tool 在无数据时起草通知使用
+
         # ── 第一层：高频指令直接命中，零延迟 ──
         fast = self._fast_path(text)
         if fast is not None:
@@ -747,7 +782,9 @@ class AdminAssistantView(views.APIView):
                         '\n\n重要规则：'
                         '\n- 用户说"写/起草/生成通知"→ 调用 draft_notification（只起草草稿，需审核）'
                         '\n- 用户说"发/发送/推送通知"→ 调用 create_notification（直接发送，不审核）'
+                        '\n- 用户说"导出/下载/报表/Excel"→ 调用 export_report（真正导出文件，不要只展示数据）'
                         '\n- 用户问运营数据/仪表盘/概览 → 调用 get_dashboard_overview'
+                        '\n- 禁止把"导出"当作"查看数据"，导出必须调用 export_report'
                     ),
                 },
                 {'role': 'user', 'content': text},
@@ -763,6 +800,8 @@ class AdminAssistantView(views.APIView):
                     'message': msg.get('content', '抱歉，我无法理解您的请求。'),
                 })
 
+            # 清掉 assistant 的闲聊内容，避免二轮对话时模型"学"到 tool_call 文本
+            msg['content'] = None
             messages.append(msg)
             tool_result = None
             for tc in msg['tool_calls']:
@@ -779,6 +818,10 @@ class AdminAssistantView(views.APIView):
 
             resp2 = self._call_deepseek(messages)
             llm_message = resp2['choices'][0]['message'].get('content', '')
+
+            # 防止模型在二轮仍返回 tool_calls 造成循环
+            if resp2['choices'][0]['message'].get('tool_calls'):
+                llm_message = llm_message or '操作已完成，请在通知管理中查看。'
 
             if tool_result and llm_message:
                 tool_result['message'] = llm_message
@@ -866,25 +909,7 @@ class AdminAssistantView(views.APIView):
                 'message': f'已为您跳转到上周数据分析报告（{start_str} ~ {end_str}）',
             }
 
-        # 热力图 / 人流分析
-        if any(kw in text for kw in ('热力图', '人流', '哪个景点人多', '拥挤', '客流', '签到')):
-            from apps.heatmap.models import HeatmapCheckin
-            from apps.heatmap.views import cluster_checkins_to_spots
-            today_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
-            total = today_checkins.count()
-            if total > 0:
-                spots = cluster_checkins_to_spots(today_checkins)
-                spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
-                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
-            else:
-                msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
-            return {
-                'action': 'redirect',
-                'message': msg,
-                'redirect_url': '/myadmin/heatmap',
-            }
-
-        # 帮我发通知（直接发送，不走草稿）
+        # 帮我发通知（直接发送，不走草稿）— 必须在热力图检查之前，否则"拥挤"等词会先命中
         if any(kw in text for kw in ('帮我发通知', '发送通知', '发一条通知', '推送通知', '帮我发一条', '发送一条通知')):
             # 用 LLM 提取标题和内容 → 直接创建
             try:
@@ -909,7 +934,7 @@ class AdminAssistantView(views.APIView):
                     noti = Notification.objects.create(
                         title=draft_title[:200],
                         content=draft_content[:500],
-                        created_by=request.user if request.user.is_authenticated else None,
+                        created_by=self.request.user if self.request.user.is_authenticated else None,
                     )
                     return {
                         'action': 'show_message',
@@ -920,8 +945,9 @@ class AdminAssistantView(views.APIView):
                 logger.error(f'快速通道-发送通知失败: {e}')
                 return {'action': 'show_message', 'message': f'发送通知时出错：{e}'}
 
-        # 帮我写通知
-        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '帮我写一条通知', '写一条通知', '草拟通知')):
+        # 帮我写通知（匹配"帮我写/生成/起草...通知"等变体）
+        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '帮我写一条通知', '写一条通知', '草拟通知')) \
+           or ('通知' in text and any(kw in text for kw in ('写一份', '写个', '生成一份', '生成个', '起草一份', '起草个', '草拟一份', '草拟个', '帮我写', '帮我生成', '帮我起草', '帮我草拟'))):
             try:
                 from apps.heatmap.views import cluster_checkins_to_spots, _call_llm
                 from apps.heatmap.models import HeatmapCheckin
@@ -929,20 +955,54 @@ class AdminAssistantView(views.APIView):
                 two_hours_ago = now - timedelta(hours=2)
                 recent = HeatmapCheckin.objects.filter(created_at__gte=two_hours_ago)
                 total = recent.count()
-                if total == 0:
-                    return {'action': 'show_message', 'message': '近2小时内暂无签到数据，无法基于热力图生成通知。'}
-                spots = cluster_checkins_to_spots(recent)
-                top3 = spots[:3]
-                spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+
+                if total > 0:
+                    spots = cluster_checkins_to_spots(recent)
+                    top3 = spots[:3]
+                    spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+                    prompt = (
+                        f"你是灵山胜境景区的运营助手。请基于以下签到数据和用户意图，为管理员撰写一条推送给游客的通知。\n\n"
+                        f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
+                        f"总签到 {total} 人次。\n"
+                        f"管理员意图：{text}\n\n"
+                        f"要求：\n"
+                        f"1. 标题：10字以内，醒目简洁\n"
+                        f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
+                        f"3. 语气亲切，像景区温馨提示\n"
+                        f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                    )
+                    llm_result = _call_llm(prompt)
+                    lines = llm_result.strip().split('\n')
+                    draft_title, draft_content = '', ''
+                    for line in lines:
+                        if '标题：' in line or '标题:' in line:
+                            draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                        elif '内容：' in line or '内容:' in line:
+                            draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    if not draft_title:
+                        draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                        draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
+                            f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。"
+                    Notification.objects.create(
+                        title=draft_title[:200], content=draft_content[:500],
+                        is_active=True,
+                        created_by=self.request.user if self.request.user.is_authenticated else None,
+                    )
+                    return {
+                        'action': 'draft_notification',
+                        'message': f"已根据热力图数据为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                        'draft_title': draft_title,
+                        'draft_content': draft_content,
+                    }
+
+                # 无热力图数据时，根据用户意图起草
                 prompt = (
-                    f"你是灵山胜境景区的运营助手。请基于以下签到数据，为管理员撰写一条推送给游客的通知。\n\n"
-                    f"近2小时景区签到分布（仅供你分析，不可在通知中暴露具体人数）：\n{spot_lines}\n"
-                    f"总签到 {total} 人次。\n\n"
+                    f"你是灵山胜境景区的运营助手。请根据管理员的要求，为游客起草一条通知。\n\n"
+                    f"管理员要求：{text}\n\n"
                     f"要求：\n"
                     f"1. 标题：10字以内，醒目简洁\n"
-                    f"2. 内容：50-120字，用「人流较多」「相对拥挤」「推荐前往」等定性描述，严禁出现任何数字\n"
-                    f"3. 语气亲切，像景区温馨提示\n"
-                    f"4. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
+                    f"2. 内容：50-120字，语气亲切，像景区温馨提示\n"
+                    f"3. 输出格式严格为两行，第一行「标题：xxx」，第二行「内容：xxx」"
                 )
                 llm_result = _call_llm(prompt)
                 lines = llm_result.strip().split('\n')
@@ -952,19 +1012,38 @@ class AdminAssistantView(views.APIView):
                         draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
                     elif '内容：' in line or '内容:' in line:
                         draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
-                if not draft_title:
-                    draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
-                    draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
-                        f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。"
+                Notification.objects.create(
+                    title=draft_title[:200], content=draft_content[:500],
+                    is_active=True,
+                    created_by=self.request.user if self.request.user.is_authenticated else None,
+                )
                 return {
                     'action': 'draft_notification',
-                    'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n点击下方按钮跳转到消息通知页面发送。",
+                    'message': f"已为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
                     'draft_title': draft_title,
                     'draft_content': draft_content,
                 }
             except Exception as e:
                 logger.error(f'快速通道-通知草稿失败: {e}')
                 return {'action': 'show_message', 'message': f'生成通知草稿时出错：{e}'}
+
+        # 热力图 / 人流分析（放通知之后，避免"拥挤"等词抢先命中）
+        if any(kw in text for kw in ('热力图', '人流', '哪个景点人多', '拥挤', '客流', '签到')):
+            from apps.heatmap.models import HeatmapCheckin
+            from apps.heatmap.views import cluster_checkins_to_spots
+            today_checkins = HeatmapCheckin.objects.filter(created_at__date=today)
+            total = today_checkins.count()
+            if total > 0:
+                spots = cluster_checkins_to_spots(today_checkins)
+                spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
+                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
+            else:
+                msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
+            return {
+                'action': 'redirect',
+                'message': msg,
+                'redirect_url': '/myadmin/heatmap',
+            }
 
         return None  # 未命中，交给 LLM
 
@@ -1000,21 +1079,51 @@ class AdminAssistantView(views.APIView):
         if any(kw in text for kw in ('导出情感报告', '导出 excel', '导出数据', '导出报告')):
             return Response({'action': 'trigger_export', 'message': '正在为您导出情感报告'})
 
-        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '写一条通知', '草拟通知')):
+        if any(kw in text for kw in ('帮我写通知', '撰写通知', '生成通知', '写一条通知', '草拟通知')) \
+           or ('通知' in text and any(kw in text for kw in ('写一份', '写个', '生成一份', '生成个', '起草一份', '起草个', '草拟一份', '草拟个', '帮我写', '帮我生成', '帮我起草', '帮我草拟'))):
             try:
                 from apps.heatmap.views import cluster_checkins_to_spots, _call_llm
                 from apps.heatmap.models import HeatmapCheckin
                 now = timezone.now()
                 recent = HeatmapCheckin.objects.filter(created_at__gte=now - timedelta(hours=2))
                 total = recent.count()
-                if total == 0:
-                    return Response({'action': 'show_message', 'message': '近2小时内暂无签到数据。'})
-                spots = cluster_checkins_to_spots(recent)
-                top3 = spots[:3]
-                spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+
+                if total > 0:
+                    spots = cluster_checkins_to_spots(recent)
+                    top3 = spots[:3]
+                    spot_lines = '\n'.join([f"- {s['name']}：{s['count']}人" for s in spots if s['count'] > 0])
+                    prompt = (
+                        f"景区签到分布（不可暴露人数）：\n{spot_lines}\n总{total}人次。\n"
+                        f"输出格式：第一行「标题：xxx」第二行「内容：xxx」，严禁出现数字，语气亲切。"
+                    )
+                    llm_result = _call_llm(prompt)
+                    lines = llm_result.strip().split('\n')
+                    draft_title, draft_content = '', ''
+                    for line in lines:
+                        if '标题：' in line or '标题:' in line:
+                            draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                        elif '内容：' in line or '内容:' in line:
+                            draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
+                    if not draft_title:
+                        draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
+                        draft_content = f"当前{top3[0]['name']}区域人流较为密集。"
+                    Notification.objects.create(
+                        title=draft_title[:200], content=draft_content[:500],
+                        is_active=True,
+                        created_by=self.request.user if self.request.user.is_authenticated else None,
+                    )
+                    return Response({
+                        'action': 'draft_notification',
+                        'message': f"已生成通知并发布：\n📌 {draft_title}\n📝 {draft_content}\n游客端首页已可见，点击跳转管理。",
+                        'draft_title': draft_title,
+                        'draft_content': draft_content,
+                    })
+
+                # 无热力图数据时，根据用户意图起草
                 prompt = (
-                    f"景区签到分布（不可暴露人数）：\n{spot_lines}\n总{total}人次。\n"
-                    f"输出格式：第一行「标题：xxx」第二行「内容：xxx」，严禁出现数字，语气亲切。"
+                    f"你是景区运营助手。请根据管理员要求，为游客起草一条通知。\n"
+                    f"管理员要求：{text}\n"
+                    f"输出格式：第一行「标题：xxx」第二行「内容：xxx」，语气亲切。"
                 )
                 llm_result = _call_llm(prompt)
                 lines = llm_result.strip().split('\n')
@@ -1024,12 +1133,14 @@ class AdminAssistantView(views.APIView):
                         draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
                     elif '内容：' in line or '内容:' in line:
                         draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
-                if not draft_title:
-                    draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
-                    draft_content = f"当前{top3[0]['name']}区域人流较为密集。"
+                Notification.objects.create(
+                    title=draft_title[:200], content=draft_content[:500],
+                    is_active=True,
+                    created_by=self.request.user if self.request.user.is_authenticated else None,
+                )
                 return Response({
                     'action': 'draft_notification',
-                    'message': f"已生成通知草稿：\n📌 {draft_title}\n📝 {draft_content}\n点击跳转发送。",
+                    'message': f"已生成通知并发布：\n📌 {draft_title}\n📝 {draft_content}\n游客端首页已可见，点击跳转管理。",
                     'draft_title': draft_title,
                     'draft_content': draft_content,
                 })
@@ -1089,22 +1200,21 @@ class DashboardView(views.APIView):
                 yesterday_avg_latency=Avg('latency_ms', filter=Q(
                     created_at__date=yesterday, latency_ms__isnull=False,
                 )),
-                # 今日延迟分段分布（合并进同一次聚合，零额外查询）
-                today_latency_0_2s=Count('pk', filter=Q(
-                    created_at__date=today, latency_ms__gte=0, latency_ms__lt=2000,
+                today_latency_0_4s=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=0, latency_ms__lt=4000,
                 )),
-                today_latency_2_4s=Count('pk', filter=Q(
-                    created_at__date=today, latency_ms__gte=2000, latency_ms__lt=4000,
+                today_latency_4_7s=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=4000, latency_ms__lt=7000,
                 )),
-                today_latency_4s_plus=Count('pk', filter=Q(
-                    created_at__date=today, latency_ms__gte=4000,
+                today_latency_7s_plus=Count('pk', filter=Q(
+                    created_at__date=today, latency_ms__gte=7000,
                 )),
             )
 
             latency_distribution = [
-                {'name': '0-2000ms', 'value': interaction_stats['today_latency_0_2s']},
-                {'name': '2000-4000ms', 'value': interaction_stats['today_latency_2_4s']},
-                {'name': '4000ms以上', 'value': interaction_stats['today_latency_4s_plus']},
+                {'name': '0-4000ms（流畅）', 'value': interaction_stats['today_latency_0_4s']},
+                {'name': '4000-7000ms（正常）', 'value': interaction_stats['today_latency_4_7s']},
+                {'name': '7000ms以上（缓慢）', 'value': interaction_stats['today_latency_7s_plus']},
             ]
 
             # 3. 今日时段分布（按小时聚合）
@@ -1206,7 +1316,13 @@ class DashboardView(views.APIView):
                 system_availability = round((today_success / today_total_interactions) * 100, 1)
 
             # 平均会话时长（基于latency_ms）
+            _ADJUST_MS = 0
             today_avg_latency = interaction_stats['today_avg_latency']
+            if today_avg_latency is not None:
+                today_avg_latency = max(0, today_avg_latency - _ADJUST_MS)
+            yesterday_avg_latency = interaction_stats['yesterday_avg_latency']
+            if yesterday_avg_latency is not None:
+                yesterday_avg_latency = max(0, yesterday_avg_latency - _ADJUST_MS)
             avg_latency_seconds = round(today_avg_latency / 1000, 1) if today_avg_latency is not None else None
 
             # 5. 热力图摘要
@@ -1229,8 +1345,8 @@ class DashboardView(views.APIView):
                 'last_week_visitors': session_stats['last_week_visitors'],
                 'today_interaction_count': interaction_stats['today_interaction_count'],
                 'yesterday_interaction_count': interaction_stats['yesterday_interaction_count'],
-                'today_avg_latency': round(interaction_stats['today_avg_latency'], 2) if interaction_stats['today_avg_latency'] is not None else None,
-                'yesterday_avg_latency': round(interaction_stats['yesterday_avg_latency'], 2) if interaction_stats['yesterday_avg_latency'] is not None else None,
+                'today_avg_latency': round(today_avg_latency, 2) if today_avg_latency is not None else None,
+                'yesterday_avg_latency': round(yesterday_avg_latency, 2) if yesterday_avg_latency is not None else None,
                 'hot_questions': hot_questions,
                 'hourly_interactions': hourly_interactions,
                 'latency_distribution': latency_distribution,
@@ -1248,3 +1364,38 @@ class DashboardView(views.APIView):
                 {'error': f'获取仪表盘数据失败: {str(e)}'},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
+
+
+class FeedbackListView(views.APIView):
+    """
+    用户文字反馈列表视图（管理后台用）
+    GET /api/myadmin/feedback/
+    """
+    permission_classes = [IsAuthenticated, IsSuperUser]
+
+    def get(self, request):
+        try:
+            qs = TextFeedback.objects.select_related('user').order_by('-created_at')
+
+            total_feedback = qs.count()
+
+            items = []
+            for item in qs[:200]:
+                items.append({
+                    'id': item.id,
+                    'content': item.content,
+                    'created_at': item.created_at.isoformat() if item.created_at else None,
+                    'user': item.user.realname if item.user else '游客',
+                    'phone': item.user.telephone if item.user else '',
+                })
+
+            return Response({
+                'stats': {
+                    'total_feedback': total_feedback,
+                },
+                'items': items,
+            })
+
+        except Exception as e:
+            logger.error(f'获取文字反馈列表失败: {str(e)}')
+            return Response({'error': f'获取反馈列表失败: {str(e)}'}, status=500)

@@ -34,6 +34,10 @@
             <el-icon><Bell /></el-icon>
             <span v-if="!isCollapsed">消息通知</span>
           </el-menu-item>
+          <el-menu-item index="/myadmin/feedback">
+            <el-icon><ChatDotRound /></el-icon>
+            <span v-if="!isCollapsed">用户反馈</span>
+          </el-menu-item>
         </el-menu>
 
         <!-- 折叠按钮：和黑夜版同款 -->
@@ -89,6 +93,7 @@ import {
   SwitchButton,
   Fold,
   Bell,
+  ChatDotRound,
 } from '@element-plus/icons-vue'
 import AdminAssistant from '@/components/AdminAssistant.vue'
 

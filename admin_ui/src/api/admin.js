@@ -241,6 +241,24 @@ export const deactivateNotification = async (id) => {
   }
 }
 
+/**
+ * 用户反馈管理
+ */
+
+/**
+ * 获取用户文字反馈列表
+ * @param {Object} params - 查询参数
+ * @returns {Promise<Object>} { stats: { total_feedback }, items: [{ id, content, user, phone, created_at }] }
+ */
+export const getFeedbackList = async (params = {}) => {
+  try {
+    const response = await api.get('/feedback/', { params })
+    return response
+  } catch (error) {
+    throw error
+  }
+}
+
 // 默认导出所有 API
 export default {
   getKnowledgeList,
@@ -254,4 +272,5 @@ export default {
   getNotifications,
   createNotification,
   deactivateNotification,
+  getFeedbackList,
 }

@@ -822,6 +822,83 @@
         .feedback-btn.like-btn.active { background: #dcfce7; border-color: #86efac; color: #16a34a; }
         .feedback-btn.dislike-btn.active { background: #fee2e2; border-color: #fca5a5; color: #dc2626; }
 
+        /* ========== 用户反馈侧边栏 ========== */
+        .feedback-sidebar {
+            left: auto;
+            right: -320px;
+            transition: right 0.3s ease;
+        }
+        .feedback-sidebar.open {
+            left: auto;
+            right: 0;
+        }
+        .feedback-form-area {
+            padding: 12px 18px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .feedback-textarea {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            color: #334155;
+            background: #f8fafc;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        .feedback-textarea:focus {
+            border-color: #8b5cf6;
+            background: #fff;
+        }
+        .feedback-textarea::placeholder { color: #94a3b8; }
+        .feedback-form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .feedback-char-count {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+        .feedback-submit-btn {
+            padding: 6px 18px;
+            border: none;
+            border-radius: 8px;
+            background: #8b5cf6;
+            color: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .feedback-submit-btn:hover { background: #7c3aed; }
+        .feedback-submit-btn:disabled { background: #c4b5fd; cursor: not-allowed; }
+
+        .feedback-item {
+            padding: 12px;
+            margin-bottom: 6px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.15s;
+        }
+        .feedback-item:hover { background: #f8fafc; }
+        .feedback-item .fb-content {
+            font-size: 13px;
+            color: #334155;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .feedback-item .fb-time {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 6px;
+        }
+
         /* ========== 增强波形动画 ========== */
         .btn-voice.recording .recording-dots span {
             transition: transform 0.08s ease, opacity 0.08s ease;
@@ -1572,6 +1649,10 @@
                 <span class="nav-icon"><i class="fa-solid fa-clock-rotate-left"></i></span>
                 <span class="nav-label">历史会话</span>
             </button>
+            <button class="sidebar-nav-item" id="sidebarFeedback" title="用户反馈">
+                <span class="nav-icon"><i class="fa-solid fa-comment-dots"></i></span>
+                <span class="nav-label">用户反馈</span>
+            </button>
 
             <div class="sidebar-divider"></div>
             <div class="sidebar-section-title">设置</div>
@@ -1612,10 +1693,10 @@
             </button>
             <select id="bgSelect" class="sidebar-select" title="选择背景">
                 <option value="/static/img.png">灵山梵宫</option>
-                <option value="/static/拈花湾1.jpg">拈花湾</option>
                 <option value="/static/九龙.png">九龙灌浴</option>
                 <option value="/static/灵山7.jpg">五印坛城</option>
                 <option value="/static/灵山9.jpg">祥符禅寺</option>
+                <option value="/static/拈花湾1.jpg">拈花湾1</option>
                 <option value="/static/拈花湾2.jpg">拈花湾2</option>
                 <option value="/static/拈花湾3.jpg">拈花湾3</option>
                 <option value="/static/拈花湾4.jpg">拈花湾4</option>
@@ -1642,7 +1723,7 @@
             <div class="chat-header">
                 <div class="chat-title">
                     <img src="/static/机器人1.png" alt="AI导游头像">
-                    AI数字人导游
+                        灵犀智旅
                 </div>
                 <div class="status-indicator"><span class="status-dot"></span><span id="statusText">导游在线</span></div>
             </div>
@@ -1710,6 +1791,24 @@
             <button class="sidebar-close" id="sidebarClose">✕</button>
         </div>
         <div class="sidebar-list" id="sessionList">
+            <div class="sidebar-empty">加载中...</div>
+        </div>
+    </div>
+
+    <!-- 用户反馈侧边栏 -->
+    <div class="history-sidebar feedback-sidebar" id="feedbackSidebar">
+        <div class="sidebar-header">
+            <span>用户反馈</span>
+            <button class="sidebar-close" id="feedbackSidebarClose">✕</button>
+        </div>
+        <div class="feedback-form-area">
+            <textarea id="feedbackTextarea" class="feedback-textarea" placeholder="请写下您的意见或建议..." maxlength="1000"></textarea>
+            <div class="feedback-form-footer">
+                <span class="feedback-char-count" id="feedbackCharCount">0/1000</span>
+                <button class="feedback-submit-btn" id="feedbackSubmitBtn">提交反馈</button>
+            </div>
+        </div>
+        <div class="sidebar-list" id="feedbackList">
             <div class="sidebar-empty">加载中...</div>
         </div>
     </div>
@@ -2287,7 +2386,7 @@
 
         // ========== 动作播放 ==========
         const modelMotionMap = {
-            "haru_greeter_pro_jp": { sikao: 27, introduction: 28, introduction_end: 29, hello: 30, window_hello: 31, bow: 32, happy: 33, sad1: 34, agree: 35 }
+            "haru_greeter_pro_jp": { sikao: 27, introduction: 28, introduction_end: 29, hello: 30, window_hello: 31, bow: 32, happy: 33, sad1: 34, agree: 35, thinking: 36 }
         };
 
         function playModelMotion(motionName) {
@@ -2590,6 +2689,7 @@
 
         // ========== 历史侧边栏 ==========
         function openSidebar() {
+            closeFeedbackPanel();
             document.getElementById("historySidebar").classList.add("open");
             document.getElementById("sidebarBackdrop").classList.add("active");
             loadSessionList();
@@ -2598,6 +2698,82 @@
         function closeSidebar() {
             document.getElementById("historySidebar").classList.remove("open");
             document.getElementById("sidebarBackdrop").classList.remove("active");
+        }
+
+        // ========== 用户反馈侧边栏 ==========
+        function openFeedbackPanel() {
+            closeSidebar();
+            document.getElementById("feedbackSidebar").classList.add("open");
+            document.getElementById("sidebarBackdrop").classList.add("active");
+            document.getElementById("feedbackTextarea").value = '';
+            updateFeedbackCharCount();
+            loadFeedbackHistory();
+        }
+
+        function closeFeedbackPanel() {
+            document.getElementById("feedbackSidebar").classList.remove("open");
+            document.getElementById("sidebarBackdrop").classList.remove("active");
+        }
+
+        function updateFeedbackCharCount() {
+            const textarea = document.getElementById("feedbackTextarea");
+            const count = document.getElementById("feedbackCharCount");
+            if (textarea && count) {
+                count.textContent = textarea.value.length + '/1000';
+            }
+        }
+
+        async function submitTextFeedback() {
+            const textarea = document.getElementById("feedbackTextarea");
+            const btn = document.getElementById("feedbackSubmitBtn");
+            const content = (textarea.value || '').trim();
+            if (!content) return;
+
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+            try {
+                await axios.post(DJANGO_BASE_URL + "/api/chat/text-feedback/",
+                    { content: content },
+                    { headers: getAuthHeader(), timeout: 5000 }
+                );
+                textarea.value = '';
+                updateFeedbackCharCount();
+                loadFeedbackHistory();
+            } catch (e) {
+                console.error("提交反馈失败:", e);
+                alert('提交失败，请稍后再试');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '提交反馈';
+            }
+        }
+
+        async function loadFeedbackHistory() {
+            const list = document.getElementById("feedbackList");
+            list.innerHTML = '<div class="sidebar-empty">加载中...</div>';
+            try {
+                const resp = await axios.get(DJANGO_BASE_URL + "/api/chat/text-feedback/", {
+                    headers: getAuthHeader(), timeout: 5000
+                });
+                if (!resp.data || !resp.data.items || resp.data.items.length === 0) {
+                    list.innerHTML = '<div class="sidebar-empty">暂无反馈记录</div>';
+                    return;
+                }
+                list.innerHTML = '';
+                resp.data.items.forEach(item => {
+                    const div = document.createElement("div");
+                    div.className = "feedback-item";
+                    const d = item.created_at ? new Date(item.created_at) : new Date();
+                    const timeStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+                    div.innerHTML = `
+                        <div class="fb-content">${escapeHtml(item.content || '')}</div>
+                        <div class="fb-time">${timeStr}</div>`;
+                    list.appendChild(div);
+                });
+            } catch (e) {
+                console.error("加载反馈失败:", e);
+                list.innerHTML = '<div class="sidebar-empty">加载失败</div>';
+            }
         }
 
         async function loadSessionList() {
@@ -3029,7 +3205,7 @@
                 updateStatus("拍照识景中...");
                 addImageMessage(url, text);
                 showThinking();
-                playModelMotion("sikao");
+                playModelMotion("thinking");
                 try {
                     if (!sessionId) {
                         await initSession();
@@ -3054,7 +3230,7 @@
             setInputEnabled(false);
 
             const greeting = isGreeting(text);
-            if (!greeting) playModelMotion("sikao");
+            if (!greeting) playModelMotion("thinking");
 
             let sseController = null;
             let sseTimeout = null;
@@ -3747,6 +3923,9 @@
             // 侧边栏历史会话按钮
             $("#sidebarHistory").click(openSidebar);
 
+            // 侧边栏用户反馈按钮
+            $("#sidebarFeedback").click(openFeedbackPanel);
+
             $("#sendBtn").click(sendMessage);
 
             // 点击引导气泡：点击气泡等同于点击数字人
@@ -4211,7 +4390,16 @@
 
             // 历史侧边栏关闭
             $("#sidebarClose").click(closeSidebar);
-            $("#sidebarBackdrop").click(closeSidebar);
+            // 用户反馈侧边栏关闭
+            $("#feedbackSidebarClose").click(closeFeedbackPanel);
+            // 用户反馈提交
+            $("#feedbackSubmitBtn").click(submitTextFeedback);
+            $("#feedbackTextarea").on("input", updateFeedbackCharCount);
+            // 遮罩层点击关闭所有侧边栏
+            $("#sidebarBackdrop").click(function() {
+                closeSidebar();
+                closeFeedbackPanel();
+            });
 
             // 反馈事件委托
             $("#chatContainer").on("click", ".feedback-btn", function () {

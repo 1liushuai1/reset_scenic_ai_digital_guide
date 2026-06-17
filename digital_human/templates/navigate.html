@@ -50,6 +50,22 @@
       overflow-x: hidden;
     }
 
+    /* ========== 粒子背景层 ========== */
+    #tsparticles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Hero 区粒子被暗色遮罩覆盖自动隐掉，不需额外处理 */
+    .hero-section { z-index: 1; }
+    .section { position: relative; z-index: 1; }
+    .navbar { z-index: 1000; }
+
     .navbar {
       position: fixed;
       top: 0;
@@ -572,7 +588,7 @@
 
     /* 关键修改：背景改为纯白 */
     .digital-guide-section {
-      background: var(--white);
+      background: transparent;
       text-align: center;
     }
 
@@ -646,7 +662,7 @@
     }
 
     .scenic-intro-section {
-      background: var(--white);
+      background: transparent;
     }
 
     .scenic-grid {
@@ -761,7 +777,7 @@
     }
 
     .admin-system-section {
-      background: var(--white);
+      background: transparent;
     }
 
     /* 优化后的布局：上3下2，居中对称 */
@@ -863,7 +879,7 @@
     }
 
     .achievements-section {
-      background: var(--white);
+      background: transparent;
       color: var(--text-body);
     }
 
@@ -1016,6 +1032,8 @@
 </head>
 
 <body>
+  <!-- 粒子背景 -->
+  <div id="tsparticles"></div>
   <nav class="navbar">
 <div class="logo">
   <span class="logo-icon">
@@ -1058,6 +1076,7 @@
 
   <section class="hero-section" id="home">
     <div class="carousel-bg active" style="background-image: url('/static/灵山.jpg');"></div>
+      <div class="carousel-bg" style="background-image: url('/static/拈花湾1.jpg');"></div>
     <div class="carousel-bg" style="background-image: url('/static/九龙灌浴.jpg');"></div>
     <div class="carousel-bg" style="background-image: url('/static/天下第一掌.jpg');"></div>
     <div class="carousel-bg" style="background-image: url('/static/灵山4.jpg');"></div>
@@ -1065,7 +1084,7 @@
     <div class="carousel-bg" style="background-image: url('/static/灵山7.jpg');"></div>
     <div class="carousel-bg" style="background-image: url('/static/拈花湾2.jpg');"></div>
     <div class="carousel-bg" style="background-image: url('/static/灵山9.jpg');"></div>
-    <div class="carousel-bg" style="background-image: url('/static/拈花湾1.jpg');"></div>
+
 
     <div class="hero-overlay"></div>
 
@@ -1328,6 +1347,55 @@
   </button>
 
   <script>
+    // ========== 动态加载 tsParticles ==========
+    (function() {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/tsparticles@2.12.0/tsparticles.bundle.min.js';
+      s.onload = function() {
+        // === 粒子背景初始化 ===
+        tsParticles.load("tsparticles", {
+          fpsLimit: 60,
+          particles: {
+            number: { value: 45, density: { enable: true, area: 800 } },
+            color: { value: ["#2d8ab5", "#4facfe", "#1a5c7a", "#6fb3e0"] },
+            shape: { type: "circle" },
+            opacity: { value: { min: 0.1, max: 0.3 } },
+            size: { value: { min: 2, max: 5 } },
+            move: {
+              enable: true,
+              speed: 0.4,
+              direction: "none",
+              random: true,
+              straight: false,
+              outModes: "bounce"
+            },
+            links: {
+              enable: true,
+              distance: 150,
+              color: "#2d8ab5",
+              opacity: 0.12,
+              width: 1
+            }
+          },
+          interactivity: {
+            events: {
+              onHover: { enable: true, mode: "grab" },
+              onClick: { enable: false }
+            },
+            modes: {
+              grab: { distance: 180, links: { opacity: 0.25 } }
+            }
+          },
+          detectRetina: true,
+          background: { color: "transparent" }
+        });
+      };
+      s.onerror = function() {
+        console.warn('tsParticles CDN 加载失败');
+      };
+      document.head.appendChild(s);
+    })();
+
     const DJANGO_BASE = 'http://localhost:8000';
 
     function getCookie(name) {
