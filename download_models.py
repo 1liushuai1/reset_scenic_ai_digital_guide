@@ -649,9 +649,66 @@ def download_huggingface_model(force=False):
             if os.path.isfile(src) and not os.path.exists(dst):
                 shutil.copy2(src, dst)
 
+        # 写入 refs/main（Windows 上 symlink 可能失败，回退为文本文件）
+        refs_dir = os.path.join(hf_home, "hub", "models--BAAI--bge-small-zh", "refs")
+        os.makedirs(refs_dir, exist_ok=True)
+        refs_main = os.path.join(refs_dir, "main")
+        with open(refs_main, "w", encoding="utf-8") as f:
+            f.write(model_hash)
+
         # 清理 ModelScope 临时文件
         shutil.rmtree(ms_cache, ignore_errors=True)
         print(f"  已迁移至 HF 缓存: {hf_snapshot_dir}")
+
+    def _fix_pooling_config(hf_home):
+        """
+        旧版 bge-small-zh 模型使用 sentence-transformers v2.x 格式保存，
+        缺少 1_Pooling/config.json。新版 ST（≥v4）要求该文件包含
+        word_embedding_dimension。从模型 config.json 读取 hidden_size 并补全。
+        """
+        model_dir = os.path.join(
+            hf_home, "hub", "models--BAAI--bge-small-zh"
+        )
+        if not os.path.isdir(model_dir):
+            return
+        # 找最新的 snapshot
+        snapshots_dir = os.path.join(model_dir, "snapshots")
+        if not os.path.isdir(snapshots_dir):
+            return
+        for snap in sorted(os.listdir(snapshots_dir), reverse=True):
+            snap_path = os.path.join(snapshots_dir, snap)
+            if not os.path.isdir(snap_path):
+                continue
+            # 读模型 config 获取 hidden_size
+            config_path = os.path.join(snap_path, "config.json")
+            if not os.path.exists(config_path):
+                continue
+            try:
+                with open(config_path, "r", encoding="utf-8") as f:
+                    config = json.load(f)
+                hidden_size = config.get("hidden_size", 512)
+            except Exception:
+                hidden_size = 512
+
+            pooling_dir = os.path.join(snap_path, "1_Pooling")
+            pooling_config = os.path.join(pooling_dir, "config.json")
+            if os.path.exists(pooling_config):
+                break  # 已有，无需修复
+
+            os.makedirs(pooling_dir, exist_ok=True)
+            pooling_data = {
+                "word_embedding_dimension": hidden_size,
+                "pooling_mode_cls_token": True,
+                "pooling_mode_mean_tokens": False,
+                "pooling_mode_max_tokens": False,
+                "pooling_mode_mean_sqrt_len_tokens": False,
+                "pooling_mode_weightedmean_tokens": False,
+                "pooling_mode_lasttoken": False,
+            }
+            with open(pooling_config, "w", encoding="utf-8") as f:
+                json.dump(pooling_data, f, indent=2)
+            print(f"  已补全 Pooling 配置: {pooling_config}")
+            break
 
     for attempt, (label, download_fn) in enumerate([
         ("HF 镜像", _try_hf_download),
@@ -660,6 +717,10 @@ def download_huggingface_model(force=False):
         try:
             download_fn()
             print(f"✓ 向量模型下载完成（{label}）。")
+
+            # 修复旧模型与新版 sentence-transformers 的兼容性
+            _fix_pooling_config(hf_home)
+
             return True
         except Exception as e:
             print(f"  [{label}] 下载失败: {e}")

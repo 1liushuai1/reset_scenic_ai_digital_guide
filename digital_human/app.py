@@ -1,3 +1,7 @@
+import sys
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
 from flask import Flask, render_template, request, jsonify, send_file, redirect, url_for
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -138,13 +142,13 @@ _system_which = _shutil.which("ffmpeg") or _shutil.which("ffmpeg.exe")
 
 if os.path.exists(_local_ffmpeg):
     FFMPEG_PATH = _local_ffmpeg
-    print(f"✓ 使用项目内 ffmpeg: {FFMPEG_PATH}")
+    print(f"[OK] 使用项目内 ffmpeg: {FFMPEG_PATH}")
 elif _system_which:
     FFMPEG_PATH = _system_which
-    print(f"✓ 使用系统 ffmpeg: {FFMPEG_PATH}")
+    print(f"[OK] 使用系统 ffmpeg: {FFMPEG_PATH}")
 else:
     FFMPEG_PATH = None
-    print(f"⚠️ 未找到 ffmpeg，运行 python download_models.py --ffmpeg-only 可自动下载")
+    print(f"[WARN] 未找到 ffmpeg，运行 python download_models.py --ffmpeg-only 可自动下载")
 
 # 确保 FunASR 内部调用 ffmpeg 时能找到（将 ffmpeg 所在目录加入 PATH）
 if FFMPEG_PATH and os.path.exists(FFMPEG_PATH):
