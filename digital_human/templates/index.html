@@ -2434,12 +2434,13 @@
         const CONFIG_RETRY_MAX = 2;
         const CONFIG_RETRY_DELAY = 500;
         let _hasAutoGreeted = false;
+        let _clickToggle = true;  // true=打招呼, false=鞠躬, 交替循环
 
         // ========== 消息通知轮询 ==========
         let _lastNotificationId = null;
         let _notificationPollingTimer = null;
         let _pendingNotification = null;
-        const NOTIFICATION_POLL_INTERVAL = 30000;
+        const NOTIFICATION_POLL_INTERVAL = 10000;
         const DISMISSED_IDS_KEY = 'dismissedNotificationIds';
 
         // ========== 音色→语音文件工具 ==========
@@ -2542,7 +2543,7 @@
             try {
                 const resp = await axios.get(FLASK_BASE_URL + '/api/notifications/latest', { timeout: 5000 });
                 const data = resp.data;
-                if (!data || data.active === false) {
+                if (!data || !data.id) {
                     _lastNotificationId = null;
                     _pendingNotification = null;
                     hideNotificationBadge();
@@ -2574,42 +2575,32 @@
 
         function showNotificationBadge(notification) {
             hideNotificationBadge();
-            const badge = $(`
-                <div id="notificationBadge" style="
-                    position: fixed; top: 80px; right: 20px; z-index: 999;
-                    background: linear-gradient(135deg, #ff6b6b, #ee5a24);
-                    color: white; padding: 12px 18px; border-radius: 12px;
-                    box-shadow: 0 4px 15px rgba(238,90,36,0.4);
-                    cursor: pointer; font-size: 14px; max-width: 300px;
-                    animation: slideInRight 0.3s ease;
-                ">
-                    <span style="margin-right: 8px;">🔔</span>
-                    <strong>${escapeHtml(notification.title)}</strong>
-                    <span style="margin-left: 10px; font-size: 12px; opacity: 0.8;">点击播报</span>
-                    <span style="margin-left: 8px; cursor: pointer; font-size: 16px;" id="notificationClose">&times;</span>
-                </div>
-            `);
-            $('body').append(badge);
-            badge.on('click', async function(e) {
+            var badge = document.createElement('div');
+            badge.id = 'notificationBadge';
+            badge.style.cssText = 'position:fixed;top:80px;right:20px;z-index:99999;background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:white;padding:12px 18px;border-radius:12px;box-shadow:0 4px 15px rgba(238,90,36,0.4);cursor:pointer;font-size:14px;max-width:300px;animation:slideInRight 0.3s ease;';
+            badge.innerHTML = '<span style="margin-right:8px;">🔔</span><strong>' + escapeHtml(notification.title) + '</strong><span style="margin-left:10px;font-size:12px;opacity:0.8;">点击播报</span><span style="margin-left:8px;cursor:pointer;font-size:16px;" id="notificationClose">&times;</span>';
+            document.body.appendChild(badge);
+            badge.addEventListener('click', async function(e) {
                 if (e.target.id === 'notificationClose') return;
                 stopSpeaking();
                 await speakNotification(notification);
                 addDismissedId(notification.id);
                 hideNotificationBadge();
             });
-            $('#notificationClose').on('click', function(e) {
+            document.getElementById('notificationClose').addEventListener('click', function(e) {
                 e.stopPropagation();
                 addDismissedId(notification.id);
                 hideNotificationBadge();
             });
             setTimeout(() => {
-                const b = $('#notificationBadge');
-                if (b.length) b.css({ opacity: 0.7, transform: 'scale(0.95)' });
+                var b = document.getElementById('notificationBadge');
+                if (b) { b.style.opacity = '0.7'; b.style.transform = 'scale(0.95)'; }
             }, 10000);
         }
 
         function hideNotificationBadge() {
-            $('#notificationBadge').remove();
+            var el = document.getElementById('notificationBadge');
+            if (el) el.remove();
         }
 
         function escapeHtml(str) {
@@ -2988,7 +2979,8 @@
                 if (dist < 8) {
                     console.log("[数字人] 检测到点击，打开服务小窗");
                     hideHintBubble();
-                    playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
+                    _clickToggle = !_clickToggle;
+                    playModelMotion(_clickToggle ? "window_hello" : "bow");
                     stopSpeaking();
                     speak(getClickAudio(currentVoiceId, Math.floor(Math.random() * 3) + 1));
                     openServiceWindow();
@@ -3931,7 +3923,8 @@
             // 点击引导气泡：点击气泡等同于点击数字人
             $("#clickHint").click(function () {
                 hideHintBubble();
-                playModelMotion(Math.random() < 0.5 ? "window_hello" : "bow");
+                _clickToggle = !_clickToggle;
+                playModelMotion(_clickToggle ? "window_hello" : "bow");
                 stopSpeaking();
                 speak(getClickAudio(currentVoiceId, Math.floor(Math.random() * 3) + 1));
                 openServiceWindow();

@@ -425,7 +425,7 @@ class AdminAssistantView(views.APIView):
             "type": "function",
             "function": {
                 "name": "analyze_heatmap",
-                "description": "分析今日景区热力图签到数据，查看各景点人流分布、哪些区域拥挤需要关注",
+                "description": "查询今日热力图签到数据（人流分布），仅当用户明确提到「热力图」「人流」「签到」「拥挤」时使用。一般的数据分析/运营数据请用 get_dashboard_overview",
                 "parameters": {"type": "object", "properties": {}},
             },
         },
@@ -532,13 +532,12 @@ class AdminAssistantView(views.APIView):
             if total > 0:
                 spots = cluster_checkins_to_spots(today_checkins)
                 spot_lines = '、'.join([f"{s['name']}{s['count']}人" for s in spots[:3]])
-                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。建议前往「景区热力图」页面查看实时热力分布。"
+                msg = f"今日共 {total} 次签到。热门区域：{spot_lines}。如需查看实时热力分布图，可以说「打开热力图」。"
             else:
-                msg = "今日暂无签到数据。可前往「景区热力图」页面查看模拟热力分布。"
+                msg = "今日暂无签到数据。如需查看模拟热力分布，可以说「打开热力图」。"
             return {
-                'action': 'redirect',
+                'action': 'show_message',
                 'message': msg,
-                'redirect_url': '/myadmin/heatmap',
             }
 
         elif tool_name == 'draft_notification':
@@ -583,15 +582,9 @@ class AdminAssistantView(views.APIView):
                     draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
                         f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。感谢您的配合！"
 
-                Notification.objects.create(
-                    title=draft_title[:200],
-                    content=draft_content[:500],
-                    is_active=True,
-                    created_by=request.user if request.user.is_authenticated else None,
-                )
                 return {
                     'action': 'draft_notification',
-                    'message': f"已根据热力图数据为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                    'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                     'draft_title': draft_title,
                     'draft_content': draft_content,
                 }
@@ -615,15 +608,9 @@ class AdminAssistantView(views.APIView):
                 elif line.startswith('内容：') or line.startswith('内容:'):
                     draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
 
-            Notification.objects.create(
-                title=draft_title[:200],
-                content=draft_content[:500],
-                is_active=True,
-                created_by=request.user if request.user.is_authenticated else None,
-            )
             return {
                 'action': 'draft_notification',
-                'message': f"已为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                'message': f"已为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                 'draft_title': draft_title,
                 'draft_content': draft_content,
             }
@@ -783,8 +770,11 @@ class AdminAssistantView(views.APIView):
                         '\n- 用户说"写/起草/生成通知"→ 调用 draft_notification（只起草草稿，需审核）'
                         '\n- 用户说"发/发送/推送通知"→ 调用 create_notification（直接发送，不审核）'
                         '\n- 用户说"导出/下载/报表/Excel"→ 调用 export_report（真正导出文件，不要只展示数据）'
-                        '\n- 用户问运营数据/仪表盘/概览 → 调用 get_dashboard_overview'
+                        '\n- 用户问运营数据/仪表盘/概览/今日数据/分析 → 调用 get_dashboard_overview'
+                        '\n- 用户问热力图/人流分布/签到 → 调用 analyze_heatmap'
+                        '\n- 用户说"打开/跳转/查看热力图页面"→ 调用 navigate_to_report 并指定热力图'
                         '\n- 禁止把"导出"当作"查看数据"，导出必须调用 export_report'
+                        '\n- 禁止把"分析数据"当作"打开热力图"，分析数据走仪表盘'
                     ),
                 },
                 {'role': 'user', 'content': text},
@@ -983,14 +973,9 @@ class AdminAssistantView(views.APIView):
                         draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
                         draft_content = f"当前{top3[0]['name']}区域人流较为密集，建议游客优先前往" + \
                             f"{'、'.join([s['name'] for s in top3[1:3]]) if len(top3) > 1 else '其他区域'}游览。"
-                    Notification.objects.create(
-                        title=draft_title[:200], content=draft_content[:500],
-                        is_active=True,
-                        created_by=self.request.user if self.request.user.is_authenticated else None,
-                    )
                     return {
                         'action': 'draft_notification',
-                        'message': f"已根据热力图数据为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                        'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                         'draft_title': draft_title,
                         'draft_content': draft_content,
                     }
@@ -1012,14 +997,9 @@ class AdminAssistantView(views.APIView):
                         draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
                     elif '内容：' in line or '内容:' in line:
                         draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
-                Notification.objects.create(
-                    title=draft_title[:200], content=draft_content[:500],
-                    is_active=True,
-                    created_by=self.request.user if self.request.user.is_authenticated else None,
-                )
                 return {
                     'action': 'draft_notification',
-                    'message': f"已为您生成通知并发布：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n游客端首页已可见，点击下方按钮跳转到消息通知页面管理。",
+                    'message': f"已为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                     'draft_title': draft_title,
                     'draft_content': draft_content,
                 }
@@ -1107,14 +1087,9 @@ class AdminAssistantView(views.APIView):
                     if not draft_title:
                         draft_title = f"{top3[0]['name']}人流较多" if top3 else "景区温馨提示"
                         draft_content = f"当前{top3[0]['name']}区域人流较为密集。"
-                    Notification.objects.create(
-                        title=draft_title[:200], content=draft_content[:500],
-                        is_active=True,
-                        created_by=self.request.user if self.request.user.is_authenticated else None,
-                    )
                     return Response({
                         'action': 'draft_notification',
-                        'message': f"已生成通知并发布：\n📌 {draft_title}\n📝 {draft_content}\n游客端首页已可见，点击跳转管理。",
+                        'message': f"已根据热力图数据为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                         'draft_title': draft_title,
                         'draft_content': draft_content,
                     })
@@ -1133,14 +1108,9 @@ class AdminAssistantView(views.APIView):
                         draft_title = line.split('：', 1)[-1].split(':', 1)[-1].strip()
                     elif '内容：' in line or '内容:' in line:
                         draft_content = line.split('：', 1)[-1].split(':', 1)[-1].strip()
-                Notification.objects.create(
-                    title=draft_title[:200], content=draft_content[:500],
-                    is_active=True,
-                    created_by=self.request.user if self.request.user.is_authenticated else None,
-                )
                 return Response({
                     'action': 'draft_notification',
-                    'message': f"已生成通知并发布：\n📌 {draft_title}\n📝 {draft_content}\n游客端首页已可见，点击跳转管理。",
+                    'message': f"已为您生成通知草稿：\n\n📌 标题：{draft_title}\n📝 内容：{draft_content}\n\n请审核确认后点击下方按钮前往填写并发送。",
                     'draft_title': draft_title,
                     'draft_content': draft_content,
                 })

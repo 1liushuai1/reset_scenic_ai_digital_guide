@@ -45,7 +45,7 @@ class JWTAuthentication(BaseAuthentication):
                 user = TUser.objects.get(pk=userid)
                 setattr(request,'user', user)
                 return user, jwt_token
-            except:
+            except TUser.DoesNotExist:
                 msg = '用户不存在！'
                 raise exceptions.AuthenticationFailed(msg)
         except ExpiredSignatureError:

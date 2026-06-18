@@ -436,6 +436,8 @@ function renderSatisfactionChart() {
 
   const option = {
     backgroundColor: 'transparent',
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'cross' },
@@ -531,6 +533,8 @@ function renderHourlyChart() {
   const data = dashboardData.hourly_interactions || []
   const option = {
     backgroundColor: 'transparent',
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: {
       trigger: 'axis',
       backgroundColor: '#2b2b2b',
@@ -579,6 +583,8 @@ function renderLatencyPieChart() {
   const data = dashboardData.latency_distribution || []
   const option = {
     backgroundColor: 'transparent',
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: {
       trigger: 'item',
       backgroundColor: '#2b2b2b',
@@ -644,8 +650,11 @@ const handleResize = () => {
   if (latencyPieChart) latencyPieChart.resize()
 }
 
+let pollingTimer = null
+
 onMounted(() => {
   fetchDashboardData()
+  pollingTimer = setInterval(fetchDashboardData, 30000)
   window.addEventListener('resize', handleResize)
   document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
@@ -653,6 +662,8 @@ onMounted(() => {
 watch(chartType, renderSatisfactionChart)
 
 onUnmounted(() => {
+  clearInterval(pollingTimer)
+  pollingTimer = null
   if (satisfactionChart) {
     satisfactionChart.dispose()
     satisfactionChart = null

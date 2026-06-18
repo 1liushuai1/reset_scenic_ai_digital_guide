@@ -67,6 +67,33 @@
       </template>
     </el-dialog>
 
+    <!-- 文档预览弹窗 -->
+    <el-dialog
+      v-model="previewVisible"
+      :title="previewDoc?.title || '文档预览'"
+      width="680px"
+      :close-on-click-modal="true"
+    >
+      <div v-if="previewDoc" class="preview-body">
+        <div class="preview-meta">
+          <el-tag :type="getCategoryTagType(previewDoc.category)" size="small">
+            {{ getCategoryLabel(previewDoc.category) }}
+          </el-tag>
+          <span class="preview-info">
+            {{ previewDoc.file_type?.toUpperCase() || '-' }}
+            &nbsp;·&nbsp;
+            {{ formatFileSize(previewDoc.file_size) }}
+            &nbsp;·&nbsp;
+            {{ formatDateTime(previewDoc.created_at) }}
+          </span>
+        </div>
+        <div class="preview-content">
+          <div v-if="previewDoc.content" class="content-text">{{ previewDoc.content }}</div>
+          <div v-else class="content-empty">暂无文本内容</div>
+        </div>
+      </div>
+    </el-dialog>
+
     <!-- 文档列表 -->
     <div class="neon-border">
       <el-card class="list-card" shadow="never">
@@ -94,7 +121,7 @@
         >
           <el-table-column prop="title" label="标题" min-width="200">
             <template #default="scope">
-              <div class="title-cell">
+              <div class="title-cell title-link" @click="handlePreview(scope.row)">
                 <el-icon style="margin-right: 8px"><Document /></el-icon>
                 <span>{{ scope.row.title }}</span>
               </div>
@@ -117,9 +144,9 @@
               <span>{{ formatFileSize(scope.row.file_size) }}</span>
             </template>
           </el-table-column>
-          <el-table-column prop="upload_time" label="上传时间" width="180">
+          <el-table-column prop="created_at" label="上传时间" width="180">
             <template #default="scope">
-              <span>{{ formatDateTime(scope.row.upload_time) }}</span>
+              <span>{{ formatDateTime(scope.row.created_at) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="120" fixed="right">
@@ -170,6 +197,13 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const deletingId = ref(null)
+const previewVisible = ref(false)
+const previewDoc = ref(null)
+
+const handlePreview = (doc) => {
+  previewDoc.value = doc
+  previewVisible.value = true
+}
 
 // ================== 上传弹窗相关 ==================
 const uploadRef = ref()
@@ -505,6 +539,50 @@ onMounted(() => {
 .title-cell {
   display: flex;
   align-items: center;
+}
+
+/* 标题可点击 */
+.title-link {
+  cursor: pointer;
+}
+.title-link:hover span {
+  color: #4080ff;
+}
+
+/* 预览弹窗 */
+.preview-body {
+  padding: 4px 0;
+}
+.preview-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #333;
+}
+.preview-info {
+  font-size: 13px;
+  color: #999;
+}
+.preview-content {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #2b2b2b;
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+.content-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #ddd;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.content-empty {
+  text-align: center;
+  color: #666;
+  padding: 40px 0;
 }
 
 /* 按钮 */

@@ -419,7 +419,7 @@
           </div>
           <div class="error-msg" id="admin-captcha-err">请输入验证码</div>
         </div>
-        <button class="login-btn" onclick="adminLogin()">进入后台</button>
+        <button class="login-btn" onclick="adminLogin()">登 录</button>
       </div>
 
       <div class="form-footer">
@@ -619,7 +619,7 @@
           toast("非管理员账号", true);
           refreshCaptcha('admin');
           btn.disabled = false;
-          btn.textContent = "进入后台";
+          btn.textContent = "登 录";
           return;
         }
         setCookie("jwt", data.token, 7);
@@ -631,7 +631,7 @@
         toast(msg, true);
         refreshCaptcha('admin');
         btn.disabled = false;
-        btn.textContent = "进入后台";
+        btn.textContent = "登 录";
       }
     }
 

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+import os
 from .models import KnowledgeDocument, DigitalHumanConfig, Notification
 from apps.users.models import TUser
 
@@ -28,11 +29,53 @@ class KnowledgeDocumentSerializer(serializers.ModelSerializer):
         label='状态'
     )
 
+    # 文件大小（从磁盘读取）
+    file_size = serializers.SerializerMethodField(label='文件大小')
+    # 文件类型（从路径提取扩展名）
+    file_type = serializers.SerializerMethodField(label='文件类型')
+    # 文档内容（优先读磁盘，兜底 DB）
+    content = serializers.SerializerMethodField(label='文档内容')
+
+    def get_file_size(self, obj):
+        try:
+            if obj.file_path and os.path.exists(obj.file_path):
+                return os.path.getsize(obj.file_path)
+        except Exception:
+            pass
+        return None
+
+    def get_file_type(self, obj):
+        if obj.file_path:
+            return obj.file_path.rsplit('.', 1)[-1].lower() if '.' in obj.file_path else None
+        return None
+
+    def _read_file_text(self, file_path, max_chars=2000):
+        """从磁盘读取文本文件内容，上限 max_chars"""
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f:
+                text = f.read(max_chars)
+                if len(text) >= max_chars:
+                    text += '\n\n...（内容过长，已截断）'
+                return text
+        except Exception:
+            return None
+
+    def get_content(self, obj):
+        # 优先从磁盘读取（因为上传时未存入 DB），兜底用 DB 字段
+        if obj.file_path and os.path.exists(obj.file_path):
+            ext = os.path.splitext(obj.file_path)[1].lower()
+            if ext in ('.txt',):
+                text = self._read_file_text(obj.file_path)
+                if text is not None:
+                    return text
+        return obj.content or ''
+
     class Meta:
         model = KnowledgeDocument
         fields = [
             'id', 'title', 'content', 'category', 'category_display',
-            'tags', 'file_path', 'status', 'status_display',
+            'tags', 'file_path', 'file_type', 'file_size',
+            'status', 'status_display',
             'created_by', 'created_by_name', 'created_at', 'updated_at'
         ]
         read_only_fields = ['id', 'status', 'created_by', 'created_at', 'updated_at']

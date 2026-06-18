@@ -6,26 +6,28 @@
     </div>
 
     <!-- 文件上传区域 -->
-    <el-card class="upload-card">
-      <template #header>
-        <div class="card-header">
-          <span>上传文档</span>
-        </div>
-      </template>
-      <el-upload
-        ref="uploadRef"
-        class="upload-demo"
-        drag
-        :auto-upload="false"
-        :show-file-list="false"
-        :on-change="handleFileSelect"
-        accept=".txt,.pdf,.docx,.doc"
-      >
-        <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
-        <div class="el-upload__text">拖拽文件到此处或 <em>点击选择文件</em></div>
-        <div class="el-upload__tip">支持 .txt, .pdf, .docx 格式文件，单个文件不超过 50MB</div>
-      </el-upload>
-    </el-card>
+    <div class="card-wrapper">
+      <el-card class="upload-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>上传文档</span>
+          </div>
+        </template>
+        <el-upload
+          ref="uploadRef"
+          class="upload-demo"
+          drag
+          :auto-upload="false"
+          :show-file-list="false"
+          :on-change="handleFileSelect"
+          accept=".txt,.pdf,.docx,.doc"
+        >
+          <el-icon class="el-icon--upload"><UploadFilled /></el-icon>
+          <div class="el-upload__text">拖拽文件到此处或 <em>点击选择文件</em></div>
+          <div class="el-upload__tip">支持 .txt, .pdf, .docx 格式文件，单个文件不超过 50MB</div>
+        </el-upload>
+      </el-card>
+    </div>
 
     <!-- 上传信息填写弹窗 -->
     <el-dialog
@@ -65,48 +67,73 @@
       </template>
     </el-dialog>
 
-    <!-- 文档列表 -->
-    <el-card class="list-card">
-      <template #header>
-        <div class="card-header">
-          <span>文档列表</span>
-          <div class="header-actions">
-            <el-input
-              v-model="searchQuery"
-              placeholder="搜索文档标题或分类"
-              style="width: 200px; margin-right: 10px"
-              @input="handleSearch"
-            />
-            <el-button type="primary" @click="fetchKnowledgeList">刷新</el-button>
-          </div>
+    <!-- 文档预览弹窗 -->
+    <el-dialog
+      v-model="previewVisible"
+      :title="previewDoc?.title || '文档预览'"
+      width="680px"
+      :close-on-click-modal="true"
+    >
+      <div v-if="previewDoc" class="preview-body">
+        <div class="preview-meta">
+          <el-tag :type="getCategoryTagType(previewDoc.category)" size="small">
+            {{ getCategoryLabel(previewDoc.category) }}
+          </el-tag>
+          <span class="preview-info">
+            {{ previewDoc.file_type?.toUpperCase() || '-' }}
+            &nbsp;·&nbsp;
+            {{ formatFileSize(previewDoc.file_size) }}
+            &nbsp;·&nbsp;
+            {{ formatDateTime(previewDoc.created_at) }}
+          </span>
         </div>
-      </template>
+        <div class="preview-content">
+          <div v-if="previewDoc.content" class="content-text">{{ previewDoc.content }}</div>
+          <div v-else class="content-empty">暂无文本内容</div>
+        </div>
+      </div>
+    </el-dialog>
 
-      <el-table
-        v-loading="loading"
-        :data="filteredDocuments"
-        style="width: 100%"
-        empty-text="暂无文档"
-      >
-        <el-table-column prop="title" label="标题" width="250">
-          <template #default="scope">
-            <div class="title-cell">
-              <el-icon style="margin-right: 8px">
-                <Document v-if="scope.row.file_type === 'txt'" />
-                <Document v-else-if="scope.row.file_type === 'pdf'" />
-                <Document v-else />
-              </el-icon>
-              <span>{{ scope.row.title }}</span>
+    <!-- 文档列表 -->
+    <div class="card-wrapper">
+      <el-card class="list-card" shadow="never">
+        <template #header>
+          <div class="card-header">
+            <span>文档列表</span>
+            <div class="header-actions">
+              <el-input
+                v-model="searchQuery"
+                placeholder="搜索文档标题或分类"
+                style="width: 200px; margin-right: 10px"
+                @input="handleSearch"
+              />
+              <el-button type="primary" @click="fetchKnowledgeList">刷新</el-button>
             </div>
-          </template>
-        </el-table-column>
-        <el-table-column prop="category" label="分类" width="120">
-          <template #default="scope">
-            <el-tag :type="getCategoryTagType(scope.row.category)">
-              {{ scope.row.category || '未分类' }}
-            </el-tag>
-          </template>
-        </el-table-column>
+          </div>
+        </template>
+
+        <el-table
+          v-loading="loading"
+          :data="filteredDocuments"
+          style="width: 100%"
+          empty-text="暂无文档"
+          :stripe="false"
+        >
+          <el-table-column prop="title" label="标题" min-width="200">
+            <template #default="scope">
+              <div class="title-cell title-link" @click="handlePreview(scope.row)">
+                <el-icon style="margin-right: 8px"><Document /></el-icon>
+                <span>{{ scope.row.title }}</span>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="category" label="分类" width="120">
+            <template #default="scope">
+              <el-tag :type="getCategoryTagType(scope.row.category)">
+                {{ getCategoryLabel(scope.row.category) || '未分类' }}
+              </el-tag>
+            </template>
+          </el-table-column>
         <el-table-column prop="file_type" label="文件类型" width="100">
           <template #default="scope">
             <span>{{ scope.row.file_type?.toUpperCase() || '-' }}</span>
@@ -117,9 +144,9 @@
             <span>{{ formatFileSize(scope.row.file_size) }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="upload_time" label="上传时间" width="180">
+        <el-table-column prop="created_at" label="上传时间" width="180">
           <template #default="scope">
-            <span>{{ formatDateTime(scope.row.upload_time) }}</span>
+            <span>{{ formatDateTime(scope.row.created_at) }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="120" fixed="right">
@@ -148,7 +175,8 @@
           @current-change="handleCurrentChange"
         />
       </div>
-    </el-card>
+      </el-card>
+    </div>
   </div>
 </template>
 
@@ -166,6 +194,14 @@ const currentPage = ref(1)
 const pageSize = ref(10)
 const total = ref(0)
 const deletingId = ref(null)
+const previewVisible = ref(false)
+const previewDoc = ref(null)
+
+// ================== 文档预览 ==================
+const handlePreview = (doc) => {
+  previewDoc.value = doc
+  previewVisible.value = true
+}
 
 // ================== 上传弹窗状态 ==================
 const uploadRef = ref()
@@ -374,6 +410,11 @@ const handleCurrentChange = (page) => {
 }
 
 // 工具函数
+const getCategoryLabel = (value) => {
+  const item = categoryOptions.find((opt) => opt.value === value)
+  return item ? item.label : value
+}
+
 const getCategoryTagType = (category) => {
   const types = {
     scenic_intro: 'primary',
@@ -407,34 +448,76 @@ onMounted(() => {
 </script>
 
 <style scoped>
+/* ========== 浅色主题 — 与深色版同等级精致度 ========== */
 .knowledge-manage {
-  padding: 20px;
-}
-
-.page-header {
-  margin-bottom: 24px;
-}
-
-.page-header h2 {
-  margin: 0 0 8px 0;
-  font-size: 24px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #f0f2f5;
   color: #303133;
 }
 
+/* 滚动条 */
+.knowledge-manage::-webkit-scrollbar {
+  width: 6px;
+}
+.knowledge-manage::-webkit-scrollbar-track {
+  background: #e8e8e8;
+  border-radius: 3px;
+}
+.knowledge-manage::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+.knowledge-manage::-webkit-scrollbar-thumb:hover {
+  background: #a0a4ac;
+}
+
+/* 页面标题 */
+.page-header {
+  margin-bottom: 24px;
+}
+.page-header h2 {
+  margin: 0 0 8px 0;
+  color: #1d2129;
+  font-size: 24px;
+  font-weight: 600;
+}
 .page-header p {
   margin: 0;
-  color: #909399;
+  color: #86909c;
   font-size: 14px;
 }
 
-.upload-card {
+/* 卡片容器 */
+.card-wrapper {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
   margin-bottom: 24px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* 卡片 */
+:deep(.el-card) {
+  background: transparent !important;
+  border: none !important;
+}
+:deep(.el-card__header) {
+  background: #fafbfc !important;
+  border-bottom: 1px solid #e5e6eb !important;
+  padding: 16px 20px !important;
 }
 
 .card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1d2129;
 }
 
 .header-actions {
@@ -442,8 +525,75 @@ onMounted(() => {
   align-items: center;
 }
 
-.list-card {
-  margin-bottom: 24px;
+/* 上传拖拽区 */
+:deep(.upload-demo .el-upload) {
+  width: 100%;
+}
+:deep(.el-upload-dragger) {
+  width: 100% !important;
+  height: 180px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  background: #fafbfc !important;
+  border: 2px dashed #d0d5dd !important;
+  border-radius: 8px !important;
+  transition: border-color 0.3s, background 0.3s;
+}
+:deep(.el-upload-dragger:hover) {
+  border-color: #165dff !important;
+  background: #f0f5ff !important;
+}
+:deep(.el-upload__text) {
+  color: #4e5969 !important;
+}
+:deep(.el-upload__text em) {
+  color: #165dff;
+  font-style: normal;
+}
+:deep(.el-upload__tip) {
+  color: #86909c !important;
+}
+
+/* 输入框 */
+:deep(.el-input__wrapper) {
+  background: #fff !important;
+  border: 1px solid #d0d5dd !important;
+  border-radius: 6px !important;
+  box-shadow: none !important;
+  transition: border-color 0.3s;
+}
+:deep(.el-input__wrapper:hover) {
+  border-color: #a0a7b4 !important;
+}
+:deep(.el-input__wrapper.is-focus) {
+  border-color: #165dff !important;
+  box-shadow: 0 0 0 2px rgba(22, 93, 255, 0.1) !important;
+}
+
+/* 表格 */
+:deep(.el-table) {
+  background: transparent !important;
+  --el-table-border-color: #e5e6eb;
+}
+:deep(.el-table__header-wrapper th) {
+  background: #f7f8fa !important;
+  color: #4e5969 !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  border-bottom: 1px solid #e5e6eb !important;
+}
+:deep(.el-table td) {
+  color: #1d2129 !important;
+  border-bottom: 1px solid #f0f1f3 !important;
+  background: #fff !important;
+}
+:deep(.el-table__body tr:hover > td) {
+  background: #f7f8fa !important;
+}
+:deep(.el-table__empty-text) {
+  color: #86909c;
 }
 
 .title-cell {
@@ -451,33 +601,79 @@ onMounted(() => {
   align-items: center;
 }
 
+/* 按钮 */
+:deep(.el-button--primary) {
+  background: #165dff !important;
+  border: none !important;
+  border-radius: 6px !important;
+}
+:deep(.el-button--primary:hover) {
+  background: #4080ff !important;
+}
+:deep(.el-button--danger) {
+  border-radius: 6px !important;
+}
+
+/* 分页 */
 .pagination-wrapper {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
-:deep(.upload-demo .el-upload) {
-  width: 100%;
+/* 标题可点击 */
+.title-link {
+  cursor: pointer;
+}
+.title-link:hover span {
+  color: #165dff;
 }
 
-:deep(.upload-demo .el-upload-dragger) {
-  width: 100%;
-  height: 200px;
+/* 预览弹窗 */
+.preview-body {
+  padding: 4px 0;
+}
+.preview-meta {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
   align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5e6eb;
+}
+.preview-info {
+  font-size: 13px;
+  color: #86909c;
+}
+.preview-content {
+  max-height: 420px;
+  overflow-y: auto;
+  background: #f7f8fa;
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+.content-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #1d2129;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.content-empty {
+  text-align: center;
+  color: #86909c;
+  padding: 40px 0;
 }
 
-/* 上传弹窗中的文件信息 */
+/* 弹窗文件信息 */
 .dialog-file-info {
   margin: 0 0 0 100px;
   padding: 8px 12px;
-  background: #f5f7fa;
+  background: #f7f8fa;
+  border: 1px solid #e5e6eb;
   border-radius: 6px;
   font-size: 13px;
-  color: #606266;
+  color: #4e5969;
   display: inline-flex;
   align-items: center;
 }

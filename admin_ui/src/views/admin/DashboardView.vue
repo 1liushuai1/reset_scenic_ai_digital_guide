@@ -435,6 +435,8 @@ function renderSatisfactionChart() {
   const rate = trendData.map((item) => item.satisfaction_rate)
 
   const option = {
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'cross' },
@@ -526,6 +528,8 @@ function renderHourlyChart() {
 
   const data = dashboardData.hourly_interactions || []
   const option = {
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: { trigger: 'axis' },
     grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
     xAxis: {
@@ -566,6 +570,8 @@ function renderLatencyPieChart() {
 
   const data = dashboardData.latency_distribution || []
   const option = {
+    animationDuration: 800,
+    animationEasing: 'cubicOut',
     tooltip: { trigger: 'item' },
     legend: { orient: 'vertical', left: 'left', textStyle: { color: '#606266' } },
     series: [
@@ -626,8 +632,11 @@ const handleResize = () => {
   if (latencyPieChart) latencyPieChart.resize()
 }
 
+let pollingTimer = null
+
 onMounted(() => {
   fetchDashboardData()
+  pollingTimer = setInterval(fetchDashboardData, 30000)
   window.addEventListener('resize', handleResize)
   document.addEventListener('fullscreenchange', handleFullscreenChange)
 })
@@ -635,6 +644,8 @@ onMounted(() => {
 watch(chartType, renderSatisfactionChart)
 
 onUnmounted(() => {
+  clearInterval(pollingTimer)
+  pollingTimer = null
   if (satisfactionChart) {
     satisfactionChart.dispose()
     satisfactionChart = null
