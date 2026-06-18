@@ -37,7 +37,7 @@ class RAGService:
         初始化 RAG 服务
         """
         self.api_key = api_key
-        self.api_base = "https://api.deepseek.com/v1"
+        self.api_base = os.environ.get("LLM_API_BASE", "https://api.deepseek.com/v1")
         self.headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json"
@@ -625,7 +625,7 @@ class RAGService:
             messages.append({"role": "user", "content": question})
 
             data = {
-                "model": "deepseek-v4-flash",
+                "model": os.environ.get("LLM_MODEL", "deepseek-v4-flash"),
                 "messages": messages,
                 "temperature": 0.1,
                 "max_tokens": 80,
@@ -775,7 +775,7 @@ class RAGService:
                 else:
                     max_tok = 256
                 data = {
-                    "model": "deepseek-v4-flash",
+                    "model": os.environ.get("LLM_MODEL", "deepseek-v4-flash"),
                     "messages": messages,
                     "temperature": 0.2,
                     "max_tokens": max_tok
@@ -857,7 +857,7 @@ class RAGService:
             else:
                 max_tok = 256
             data = {
-                "model": "deepseek-v4-flash",
+                "model": os.environ.get("LLM_MODEL", "deepseek-v4-flash"),
                 "messages": messages,
                 "temperature": 0.2,
                 "max_tokens": max_tok,

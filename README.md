@@ -30,7 +30,7 @@ digital_human (Flask :5000) ───────┘
 |------|------|
 | **多模态交互** | 文字输入 + 语音输入（FunASR），文字输出 + 语音输出（Edge-TTS / Qwen-TTS，14 款精选音色） |
 | **多模态情感分析** | 语音情感（emotion2vec）+ 文本情感（LLM）→ 双通道融合 → Live2D 表情实时驱动 |
-| **RAG 增强问答** | ChromaDB 向量检索 + BM25 关键词检索 → RRF 融合 → Qwen-Plus 流式生成 |
+| **RAG 增强问答** | ChromaDB 向量检索 + BM25 关键词检索 → RRF 融合 → DeepSeek 流式生成 |
 | **Live2D 数字人** | 3 款精选 Live2D 角色（March7th / Haru / Natori），支持拖拽、动作触发、口型同步、情感表情实时驱动 |
 | **多会话管理** | 会话永不过期，侧边栏历史查看与切换，消息点赞/踩反馈 |
 | **管理后台** | Vue 3 双主题，知识库文档上传与管理、数字人配置、数据仪表盘、分析报表、Excel 导出 |
@@ -52,16 +52,30 @@ digital_human (Flask :5000) ───────┘
 
 ```bash
 git clone <repo-url>
-cd scenic_ai_digital_guide
+cd reset_scenic_ai_digital_guide
 ```
 
 ### 2. 配置环境变量
 
-在项目根目录创建 `.env` 文件（可从 `.env.example` 复制后修改）：
+在项目根目录创建 `.env` 文件（可从 `.env.example` 复制后修改）。
+
+首先需要生成一个 Django 密钥（纯 Python，无需安装任何依赖）：
+
+```bash
+python -c "import secrets; print('django-insecure-' + secrets.token_urlsafe(50))"
+```
+
+> 也可以在步骤 3 创建虚拟环境后，用 Django 内置工具生成：
+> ```bash
+> cd backend && backend_venv\Scripts\activate
+> python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+> ```
+
+将生成的密钥填入 `.env`：
 
 ```env
 # Django 配置
-DJANGO_SECRET_KEY=你的密钥
+DJANGO_SECRET_KEY=<将上面生成的密钥粘贴到这里>
 DJANGO_DEBUG=True
 DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1
 
@@ -76,7 +90,13 @@ DB_PORT=3306
 # Redis
 REDIS_URL=redis://127.0.0.1:6379/1
 
-# AI 大模型 API（阿里云百炼 DashScope）
+# AI 大模型 API（DeepSeek，用于 RAG 知识库问答）
+# DEEPSEEK_API_KEY 未设置时自动复用 DASHSCOPE_API_KEY
+DEEPSEEK_API_KEY=sk-你的DeepSeek密钥
+LLM_API_BASE=https://api.deepseek.com/v1
+LLM_MODEL=deepseek-v4-flash
+
+# AI 大模型 API（阿里云百炼 DashScope，用于 TTS 语音合成）
 DASHSCOPE_API_KEY=sk-你的阿里云API_Key
 
 # TTS 提供者: edge_tts (微软免费，默认) | qwen_tts (阿里云百炼)
@@ -93,7 +113,9 @@ CORS_ALLOWED_ORIGINS=http://localhost:3000,http://localhost:5000,http://127.0.0.
 
 > `.env` 已被 `.gitignore` 忽略，不会提交到仓库。
 >
-> ⚠️ **`DASHSCOPE_API_KEY` 必须填写**，否则 AI 对话和知识库问答无法正常工作。
+> ⚠️ **`DEEPSEEK_API_KEY` 必须填写**（RAG 知识库问答依赖 DeepSeek），未设置时自动复用 `DASHSCOPE_API_KEY`。`DASHSCOPE_API_KEY` 同时用于 TTS 语音合成。
+>
+> ⚠️ **`DJANGO_SECRET_KEY` 必须设置**，否则 Django 启动时会报错退出。生产环境请使用随机强密钥，切勿使用示例值。
 
 ### 3. 创建 Python 虚拟环境
 
@@ -169,8 +191,26 @@ cd ..
 
 ### 6. 一键下载模型和工具
 
+> 向量模型下载需要 `huggingface_hub`，该包已在步骤 3 的虚拟环境中安装，因此请用**虚拟环境 Python** 执行。
+
+**Windows：**
+
+```powershell
+backend\backend_venv\Scripts\python.exe download_models.py --all
+```
+
+**Linux：**
+
 ```bash
-python download_models.py --all
+backend/backend_venv/bin/python download_models.py --all
+```
+
+也可单独下载向量模型（其余已内置）：
+
+```bash
+# 仅下载向量模型 (~185MB)
+backend\backend_venv\Scripts\python.exe download_models.py --embedding   # Windows
+backend/backend_venv/bin/python download_models.py --embedding           # Linux
 ```
 
 下载内容：
@@ -224,11 +264,7 @@ sudo systemctl start redis        # 启动
 
 ### 9. 启动全部服务
 
-```bash
-python deploy_scripts/start_all.py
-```
-
-或分别启动三个终端：
+分别打开三个终端启动：
 
 **Windows：**
 
@@ -268,11 +304,12 @@ cd admin_ui && npm run dev
 ## 下载脚本用法
 
 ```bash
-python download_models.py --ffmpeg        # 下载 ffmpeg
-python download_models.py --redis         # 下载/安装 Redis
-python download_models.py --embedding     # 下载向量模型
-python download_models.py --all           # 全部依赖
-python download_models.py --force         # 强制重新下载
+# 用虚拟环境 Python 执行（Windows 示例）
+backend\backend_venv\Scripts\python.exe download_models.py --ffmpeg        # 下载 ffmpeg
+backend\backend_venv\Scripts\python.exe download_models.py --redis         # 下载/安装 Redis
+backend\backend_venv\Scripts\python.exe download_models.py --embedding     # 下载向量模型
+backend\backend_venv\Scripts\python.exe download_models.py --all           # 全部依赖
+backend\backend_venv\Scripts\python.exe download_models.py --force         # 强制重新下载
 ```
 
 > Live2D 模型已内置在 `digital_human/static/model/` 中，无需额外下载。
@@ -280,7 +317,7 @@ python download_models.py --force         # 强制重新下载
 ## 项目结构
 
 ```
-scenic_ai_digital_guide/
+reset_scenic_ai_digital_guide/
 ├── admin_ui/                     # Vue 3 管理后台
 │   └── src/
 │       ├── api/                  # 后端接口封装（axios 实例）
@@ -342,15 +379,14 @@ scenic_ai_digital_guide/
 │   │   ├── preview.html          # 数字人预览（管理后台 iframe）
 │   │   └── home.html             # 登录后中转页
 │   ├── static/
-│   │   ├── model/                # Live2D 模型（3个，脚本下载）
+│   │   ├── model/                # Live2D 模型（3个，已内置仓库）
 │   │   ├── js/                   # Live2D SDK（Cubism 4 + PIXI.js）
 │   │   └── preview/              # TTS 音色试听文件（14 音色 × 4 句式预生成）
 │   ├── app.py                    # Flask 主程序（TTS/ASR 端点 + JWT 校验）
 │   ├── generated_audio/          # TTS 音频缓存（MD5 命名，3 天自动清理）
 │   ├── temp_audio/               # ASR 临时文件
 │   └── requirements.txt
-├── deploy_scripts/
-│   └── start_all.py              # 三服务一键启动（彩色日志 + 崩溃恢复）
+├── deploy_scripts/              # 部署辅助脚本
 ├── download_models.py            # 模型/工具一键下载（Live2D + ffmpeg + Redis + Embedding）
 ├── test_edge_tts_concurrency.py  # Edge-TTS 并发性能测试
 ├── config.json                   # 服务编排配置
@@ -380,7 +416,7 @@ scenic_ai_digital_guide/
          → BM25 关键词检索（jieba 分词）
          → RRF 融合排序
          → System Prompt（导游人设）+ 历史 15 轮 + 检索上下文
-         → Qwen-Plus 流式生成（temperature=0.4，3 次重试）
+         → DeepSeek 流式生成（temperature=0.4，3 次重试）
          → SSE 逐 token 推送
          → Redis 缓存（TTL 1h）
          → TTS 合成 → Live2D 播放
@@ -401,7 +437,7 @@ scenic_ai_digital_guide/
 | 组件 | 模型 | 说明 |
 |------|------|------|
 | 语音情感 | emotion2vec (iic/emotion2vec_plus_large) | 阿里达摩院自监督语音情感模型，输出 8 种情绪 + 置信度，~1.9GB |
-| 文本情感 | Qwen-Plus LLM | 11 种细腻情感标签（happy/sad/angry/surprised/worried/neutral/grateful/curious/confused/disappointed/hopeful）|
+| 文本情感 | DeepSeek LLM | 11 种细腻情感标签（happy/sad/angry/surprised/worried/neutral/grateful/curious/confused/disappointed/hopeful）|
 | 降级路径 | librosa 声学特征 | emotion2vec 加载失败时自动切换规则映射（positive/negative/neutral）|
 | 表情驱动 | Live2D Cubism 4 | SSE 实时推送情感结果 → setModelEmotion() 驱动角色表情 |
 
@@ -433,7 +469,7 @@ DASHSCOPE_API_KEY=sk-...       # 阿里云 API Key
 
 ### Q: 向量模型需要自己下载吗？
 
-运行 `python download_models.py --embedding` 即可预下载（~185MB）。下载完成后 `embedding_provider.py` 在 `HF_HUB_OFFLINE=1` 离线模式下可直接加载缓存，无需联网。`.env` 中已配置 `HF_ENDPOINT=https://hf-mirror.com`（国内镜像），下载速度快很多。
+运行 `backend\backend_venv\Scripts\python.exe download_models.py --embedding` 即可预下载（~185MB）。下载完成后 `embedding_provider.py` 在 `HF_HUB_OFFLINE=1` 离线模式下可直接加载缓存，无需联网。若 HF 镜像下载失败，脚本会自动切换 ModelScope（魔搭）备用渠道。
 
 ### Q: ffmpeg 下载失败？
 
@@ -449,8 +485,8 @@ DASHSCOPE_API_KEY=sk-...       # 阿里云 API Key
 ### Q: 知识库问答不工作？
 
 确保：
-1. `.env` 中 `DASHSCOPE_API_KEY` 已配置
-2. 向量模型已预下载（运行 `python download_models.py --embedding`）
+1. `.env` 中 `DEEPSEEK_API_KEY` 已配置（或 `DASHSCOPE_API_KEY` 作为 fallback）
+2. 向量模型已预下载（运行 `backend\backend_venv\Scripts\python.exe download_models.py --embedding`）
 3. 已执行 `init_knowledge_base.py` 初始化向量库
 4. Redis 服务正在运行
 

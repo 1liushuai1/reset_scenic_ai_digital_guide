@@ -23,8 +23,45 @@ if env_path.exists():
                 os.environ[key] = value.strip()
 
 # 设置 HuggingFace 缓存目录（必须在导入 rag_service 之前）
-os.environ['HF_HOME'] = str(Path(__file__).resolve().parent / 'huggingface')
-os.environ['HF_HUB_OFFLINE'] = '1'
+_hf_home = os.environ.setdefault('HF_HOME', str(Path(__file__).resolve().parent / 'huggingface'))
+# 将相对路径转为绝对路径（.env 中 ./huggingface 需相对于 backend/ 解析）
+if not os.path.isabs(_hf_home):
+    _hf_home = os.path.abspath(os.path.join(Path(__file__).resolve().parent, _hf_home))
+os.environ['HF_HOME'] = _hf_home
+
+# 离线模式由 .env 控制，此处不再硬编码
+# 在导入模型前检查缓存是否存在
+def _check_embedding_cache():
+    """检查向量模型是否已下载；未缓存且处于离线模式时给出明确指引"""
+    hf_home = os.environ['HF_HOME']
+    model_dir = os.path.join(hf_home, "hub", "models--BAAI--bge-small-zh")
+    if os.path.isdir(model_dir):
+        return True  # 已缓存
+
+    offline = os.environ.get("HF_HUB_OFFLINE", "").strip() == "1"
+    if offline:
+        print()
+        print("!" * 60)
+        print("!!  向量模型未下载，且当前处于离线模式 (HF_HUB_OFFLINE=1)")
+        print("!!")
+        print("!!  解决方法（任选其一）：")
+        print("!!")
+        print("!!  方案一 — 用虚拟环境 Python 预下载：")
+        print("!!    backend\\backend_venv\\Scripts\\python.exe download_models.py --embedding")
+        print("!!")
+        print("!!  方案二 — 临时允许在线下载（将 .env 中 HF_HUB_OFFLINE 改为 0）：")
+        print("!!    HF_HUB_OFFLINE=0")
+        print("!!    然后重新运行本脚本，模型会在首次使用时自动下载 (~185MB)")
+        print("!" * 60)
+        print()
+        return False
+    else:
+        # 非离线模式，允许在线下载
+        print("向量模型未缓存，将在首次使用时自动下载 (~185MB)...")
+        return True
+
+if not _check_embedding_cache():
+    sys.exit(1)
 
 # 添加当前目录到 Python 路径
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

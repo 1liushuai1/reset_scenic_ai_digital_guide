@@ -86,13 +86,14 @@ def _call_llm(prompt):
     if not api_key:
         logger.error('DEEPSEEK_API_KEY not configured, cannot call LLM')
         raise ValueError('DEEPSEEK_API_KEY 未配置')
-    url = 'https://api.deepseek.com/v1/chat/completions'
+    import os as _os
+    url = _os.environ.get('LLM_API_BASE', 'https://api.deepseek.com/v1') + '/chat/completions'
     headers = {
         'Authorization': f'Bearer {api_key}',
         'Content-Type': 'application/json',
     }
     data = {
-        'model': 'deepseek-v4-flash',
+        'model': _os.environ.get('LLM_MODEL', 'deepseek-v4-flash'),
         'messages': [
             {'role': 'system', 'content': '你是灵山胜境景区运营分析助手。用简洁专业的中文回答，不超过200字。'},
             {'role': 'user', 'content': prompt},

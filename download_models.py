@@ -556,9 +556,23 @@ def download_huggingface_model(force=False):
     try:
         import huggingface_hub
     except ImportError:
-        print("⚠️ 未安装 huggingface_hub，跳过向量模型下载。")
-        print("   请先安装: pip install huggingface_hub")
-        return
+        print()
+        print("!" * 60)
+        print("!!  错误：向量模型下载失败")
+        print("!!")
+        print("!!  原因: 当前 Python 环境未安装 huggingface_hub")
+        print("!!")
+        print("!!  你可能是用系统 Python 执行了本脚本。")
+        print("!!  请改用虚拟环境的 Python 重新执行：")
+        print("!!")
+        print("!!    Windows:")
+        print("!!      backend\\backend_venv\\Scripts\\python.exe download_models.py --embedding")
+        print("!!")
+        print("!!    Linux:")
+        print("!!      backend/backend_venv/bin/python download_models.py --embedding")
+        print("!" * 60)
+        print()
+        return False
 
     MODEL_NAME = "BAAI/bge-small-zh"
 
@@ -590,20 +604,77 @@ def download_huggingface_model(force=False):
             if has_weights:
                 print(f"  向量模型已缓存: {snapshot_dir}")
                 print(f"  跳过下载（使用 --force 强制重新下载）。")
-                return
+                return True
 
-    # 下载
+    # --- 下载（HF 镜像 → ModelScope 备用） ---
     print(f"正在下载向量模型（首次约 185MB）...")
-    try:
+
+    def _try_hf_download():
+        """通过 HuggingFace 镜像下载"""
         huggingface_hub.snapshot_download(
             MODEL_NAME,
             force_download=force,
             resume_download=not force,
         )
-        print("✓ 向量模型下载完成。")
-    except Exception as e:
-        print(f"⚠️ 向量模型下载失败: {e}")
-        print("   不影响其他依赖，后端首次启动时会自动重试（需关闭 HF_HUB_OFFLINE）。")
+
+    def _try_modelscope_download():
+        """通过 ModelScope（魔搭）下载，然后将文件放入 HF 缓存目录结构"""
+        try:
+            from modelscope.hub.snapshot_download import snapshot_download as ms_snapshot_download
+        except ImportError:
+            print("  ModelScope 未安装，尝试自动安装...")
+            import subprocess, sys as _sys
+            subprocess.check_call([_sys.executable, "-m", "pip", "install", "modelscope", "-q"])
+            from modelscope.hub.snapshot_download import snapshot_download as ms_snapshot_download
+
+        # ModelScope 上的模型名可能有 v1.5 后缀
+        ms_model_name = "BAAI/bge-small-zh-v1.5"
+        print(f"  从 ModelScope 下载: {ms_model_name}")
+        ms_cache = os.path.join(hf_home, "_modelscope_temp")
+        os.makedirs(ms_cache, exist_ok=True)
+        ms_dir = ms_snapshot_download(ms_model_name, cache_dir=ms_cache)
+        print(f"  ModelScope 下载完成: {ms_dir}")
+
+        # 将文件放入 HF 缓存目录结构，让 sentence-transformers 能直接使用
+        import hashlib, shutil
+        model_hash = hashlib.sha256(ms_dir.encode()).hexdigest()[:16]
+        hf_snapshot_dir = os.path.join(
+            hf_home, "hub", "models--BAAI--bge-small-zh", "snapshots", model_hash
+        )
+        os.makedirs(hf_snapshot_dir, exist_ok=True)
+
+        for fname in os.listdir(ms_dir):
+            src = os.path.join(ms_dir, fname)
+            dst = os.path.join(hf_snapshot_dir, fname)
+            if os.path.isfile(src) and not os.path.exists(dst):
+                shutil.copy2(src, dst)
+
+        # 清理 ModelScope 临时文件
+        shutil.rmtree(ms_cache, ignore_errors=True)
+        print(f"  已迁移至 HF 缓存: {hf_snapshot_dir}")
+
+    for attempt, (label, download_fn) in enumerate([
+        ("HF 镜像", _try_hf_download),
+        ("ModelScope", _try_modelscope_download),
+    ], 1):
+        try:
+            download_fn()
+            print(f"✓ 向量模型下载完成（{label}）。")
+            return True
+        except Exception as e:
+            print(f"  [{label}] 下载失败: {e}")
+            if attempt == 2:
+                print()
+                print("!" * 60)
+                print("!!  向量模型下载失败：HF 镜像和 ModelScope 均不可用")
+                print("!!")
+                print("!!  请检查网络连接后重试，或手动下载模型放入：")
+                print(f"!!    {hf_home}/hub/models--BAAI--bge-small-zh/")
+                print("!" * 60)
+                print()
+                return False
+            else:
+                print(f"  正在切换到备用渠道...")
 
 
 # ============================================================
@@ -650,19 +721,30 @@ def main():
     print(f"  Live2D 模型:          [内置]")
     print()
 
+    results = {}  # 收集各步骤结果
+
     if want_ffmpeg:
-        download_ffmpeg(force=args.force)
+        results["ffmpeg"] = download_ffmpeg(force=args.force)
 
     if want_redis:
-        download_redis(force=args.force)
+        results["redis"] = download_redis(force=args.force)
 
     if want_embedding:
-        download_huggingface_model(force=args.force)
+        results["embedding"] = download_huggingface_model(force=args.force)
 
     print()
     print("=" * 60)
-    print("全部就绪！")
-    print("=" * 60)
+
+    # 汇总失败项
+    failed = [name for name, ok in results.items() if ok is False]
+    if failed:
+        print(f"!!  以下 {len(failed)} 项下载失败: {', '.join(failed)}")
+        print("!!  请解决上述问题后重新执行对应命令。")
+        print("=" * 60)
+        sys.exit(1)
+    else:
+        print("全部就绪！")
+        print("=" * 60)
 
 
 if __name__ == "__main__":
